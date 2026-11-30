@@ -1,0 +1,37 @@
+#!/bin/bash
+#PBS -A S2Storm
+#PBS -q debug
+#PBS -l select=1
+#PBS -l walltime=00:40:00
+#PBS -l filesystems=home:flare
+#PBS -j oe
+#PBS -o /lus/flare/projects/S2Storm/s2storm/runs/bing/hc_v2/smoke/
+#PBS -N s2storm_S41b_smoke
+# Baseline-v2 smoke test: tip 78795b4 flags (mc_dropout on), v6 inputs, seed_offset per start; 2 starts x 2 members x 45 steps, one tile each.
+R=/lus/flare/projects/S2Storm/s2storm; B=$R/runs/bing/hc_v2/smoke
+module avail frameworks >/dev/null 2>&1; module load frameworks/2026.1.0
+C=$R/code/s41/v2b; W=$R/runs/bing/ext/S2S_prod_78795b4
+echo "job $PBS_JOBID host $(hostname) code $(git -C $C rev-parse --short HEAD) upstream $(git -C $W rev-parse --short HEAD) start $(date -u)"
+S=/dev/shm/s41b; rm -rf $S; mkdir -p $S
+cp -r $R/aurora_bundle_v5/checkpoints_plain_c16 $S/checkpoints_plain
+( cd $S/checkpoints_plain && grep -E '\./loaded/' SHA256SUMS | sha256sum -c - ) || { echo "SHA256 FAIL"; exit 3; }
+source $R/runs/bing/env/ucs2s-xpu/bin/activate
+export S2STORM_CODE=$C UCS2S_REPO=$W UCS2S_CLIMATOLOGY=$R/data/placeholder/climatology_placeholder.nc S2STORM_CLIM=
+export S2STORM_STATE=$B/state PYTHONPATH=$C OMP_NUM_THREADS=8 HDF5_USE_FILE_LOCKING=FALSE PYTHONPYCACHEPREFIX=$B/pycache
+cd $C
+python scripts/bing_hc_v2_tasks.py --only 2026-01-05 2019-01-07 --members 4 --hc_root $B/out_root --out $B/tasks.jsonl
+CORES=(1-8 9-16 17-24 25-32)
+i=0
+for m in 0 1; do for s in 2019-01-07 2026-01-05; do
+  python - "$s" "$m" "$i" <<'P' > $B/state/cmd_$i.sh
+import json,sys
+s,m=sys.argv[1],int(sys.argv[2])
+for l in open('/lus/flare/projects/S2Storm/s2storm/runs/bing/hc_v2/smoke/tasks.jsonl'):
+    t=json.loads(l)
+    if t['start']==s and t['member']==m: print(t['cmd'])
+P
+  ZE_AFFINITY_MASK=$i taskset -c ${CORES[$i]} bash -c "$(cat $B/state/cmd_$i.sh)" > $B/state/run_${s//-/}_m$m.log 2>&1 &
+  i=$((i+1))
+done; done
+wait
+echo "exit $(date -u)"; ls $B/out_root/plain/S2S/*/predictions/ 2>&1

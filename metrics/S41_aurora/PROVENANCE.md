@@ -1,0 +1,265 @@
+# Provenance of `metrics/S41_aurora/` (copied 2026-11-12, updated 2026-11-30)
+
+The table directly below is the **2026-11-12 copy**; every row that was regenerated on 2026-11-30 is marked "superseded by the 2026-11-30 table" (rows are kept so
+the history stays readable). The 2026-11-30 update is described at the end of this file (new table, rewrite rules, colours, new tests).
+
+Self-contained copy of the S41 evaluation code from the s2storm repository. Imports were rewritten mechanically
+(`s2storm.metrics.bing_eval` → `s41eval.bing_eval`, `s2storm.metrics.<mod>` → `s41eval.<mod>`, `s2storm.sci` → `s41eval.sci`,
+`s2storm.models.ucs2s_hindcast` → `s41eval.hindcast_grid`); no other change. Production-only scripts (hindcast task lists, ensemble
+statistics, start list) were left out. `loaders/format_s41.py`, `README.md`, this file and `environment.yml` are new.
+
+| File here | Source repo | Branch | Commit | Source file | Imports rewritten | Status |
+|---|---|---|---|---|---|---|
+| `metrics/S41_aurora/s41eval/bing_eval/__init__.py` | github.com/jhayron-perez/s2storm | bing-eval | `3cdf4a9763` | `s2storm/metrics/bing_eval/__init__.py` | no | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/s41eval/bing_eval/core.py` | github.com/jhayron-perez/s2storm | bing-eval | `3cdf4a9763` | `s2storm/metrics/bing_eval/core.py` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/s41eval/bing_eval/data.py` | github.com/jhayron-perez/s2storm | bing-eval | `3cdf4a9763` | `s2storm/metrics/bing_eval/data.py` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/s41eval/bing_eval/diffmaps.py` | github.com/jhayron-perez/s2storm | bing-eval | `3cdf4a9763` | `s2storm/metrics/bing_eval/diffmaps.py` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/s41eval/bing_eval/extremes.py` | github.com/jhayron-perez/s2storm | bing-eval | `3cdf4a9763` | `s2storm/metrics/bing_eval/extremes.py` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/s41eval/bing_eval/pipeline.py` | github.com/jhayron-perez/s2storm | bing-eval | `3cdf4a9763` | `s2storm/metrics/bing_eval/pipeline.py` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/s41eval/bing_eval/report.py` | github.com/jhayron-perez/s2storm | bing-eval | `3cdf4a9763` | `s2storm/metrics/bing_eval/report.py` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/s41eval/bing_eval/scorecard.py` | github.com/jhayron-perez/s2storm | bing-eval | `3cdf4a9763` | `s2storm/metrics/bing_eval/scorecard.py` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/s41eval/bing_eval/stats.py` | github.com/jhayron-perez/s2storm | bing-eval | `3cdf4a9763` | `s2storm/metrics/bing_eval/stats.py` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/s41eval/bing_weak.py` | github.com/jhayron-perez/s2storm | bing-eval | `3cdf4a9763` | `s2storm/metrics/bing_weak.py` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/s41eval/biascorr.py` | github.com/jhayron-perez/s2storm | bing-eval | `3cdf4a9763` | `s2storm/metrics/biascorr.py` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/s41eval/bing_modes.py` | github.com/jhayron-perez/s2storm | bing-modes-c | `e6e086500a` | `s2storm/metrics/bing_modes.py` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/s41eval/bing_scores.py` | github.com/jhayron-perez/s2storm | bing-modes-c | `e6e086500a` | `s2storm/metrics/bing_scores.py` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/s41eval/bing_waves.py` | github.com/jhayron-perez/s2storm | bing-modes-c | `e6e086500a` | `s2storm/metrics/bing_waves.py` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/s41eval/bing_helperc.py` | github.com/jhayron-perez/s2storm | bing-modes-c | `e6e086500a` | `s2storm/metrics/bing_helperc.py` | no | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/s41eval/sci/clim_trend.py` | github.com/jhayron-perez/s2storm | bing-eval | `3cdf4a9763` | `s2storm/sci/clim_trend.py` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/s41eval/sci/helperB_style.py` | github.com/jhayron-perez/s2storm | bing-eval | `3cdf4a9763` | `s2storm/sci/helperB_style.py` | no | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/s41eval/sci/helperc_style.py` | github.com/jhayron-perez/s2storm | bing-modes-c | `e6e086500a` | `s2storm/sci/helperc_style.py` | no | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/s41eval/hindcast_grid.py` | github.com/jhayron-perez/s2storm | bing-eval | `3cdf4a9763` | `s2storm/models/ucs2s_hindcast.py` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/scripts/bing_ablation_compare.py` | github.com/jhayron-perez/s2storm | bing-eval | `3cdf4a9763` | `scripts/bing_ablation_compare.py` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/scripts/bing_ablation_mjo.py` | github.com/jhayron-perez/s2storm | bing-eval | `3cdf4a9763` | `scripts/bing_ablation_mjo.py` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/scripts/bing_ablation_response.py` | github.com/jhayron-perez/s2storm | bing-eval | `3cdf4a9763` | `scripts/bing_ablation_response.py` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/scripts/bing_eval.py` | github.com/jhayron-perez/s2storm | bing-eval | `3cdf4a9763` | `scripts/bing_eval.py` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/scripts/bing_eval_stage.py` | github.com/jhayron-perez/s2storm | bing-eval | `3cdf4a9763` | `scripts/bing_eval_stage.py` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/scripts/bing_headline_mjo.py` | github.com/jhayron-perez/s2storm | bing-eval | `3cdf4a9763` | `scripts/bing_headline_mjo.py` | no | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/scripts/bing_helperA.py` | github.com/jhayron-perez/s2storm | bing-eval | `3cdf4a9763` | `scripts/bing_helperA.py` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/scripts/bing_helperA_figs.py` | github.com/jhayron-perez/s2storm | bing-eval | `3cdf4a9763` | `scripts/bing_helperA_figs.py` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/scripts/bing_helperA_mjo.py` | github.com/jhayron-perez/s2storm | bing-eval | `3cdf4a9763` | `scripts/bing_helperA_mjo.py` | no | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/scripts/bing_reseed_compare.py` | github.com/jhayron-perez/s2storm | bing-eval | `3cdf4a9763` | `scripts/bing_reseed_compare.py` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/scripts/bing_response_test.py` | github.com/jhayron-perez/s2storm | bing-eval | `3cdf4a9763` | `scripts/bing_response_test.py` | no | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/scripts/bing_scores.py` | github.com/jhayron-perez/s2storm | bing-eval | `3cdf4a9763` | `scripts/bing_scores.py` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/scripts/bing_slides_main.py` | github.com/jhayron-perez/s2storm | bing-eval | `3cdf4a9763` | `scripts/bing_slides_main.py` | no | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/scripts/bing_stage_era5.py` | github.com/jhayron-perez/s2storm | bing-eval | `3cdf4a9763` | `scripts/bing_stage_era5.py` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/scripts/bing_w7_extras.py` | github.com/jhayron-perez/s2storm | bing-eval | `3cdf4a9763` | `scripts/bing_w7_extras.py` | no | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/scripts/bing_weak.py` | github.com/jhayron-perez/s2storm | bing-eval | `3cdf4a9763` | `scripts/bing_weak.py` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/scripts/bing_weak_figs.py` | github.com/jhayron-perez/s2storm | bing-eval | `3cdf4a9763` | `scripts/bing_weak_figs.py` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/scripts/bing_modes.py` | github.com/jhayron-perez/s2storm | bing-modes-c | `e6e086500a` | `scripts/bing_modes.py` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/scripts/bing_modes_figs.py` | github.com/jhayron-perez/s2storm | bing-modes-c | `e6e086500a` | `scripts/bing_modes_figs.py` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/scripts/bing_modes_score.py` | github.com/jhayron-perez/s2storm | bing-modes-c | `e6e086500a` | `scripts/bing_modes_score.py` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/scripts/bing_modes_stage.py` | github.com/jhayron-perez/s2storm | bing-modes-c | `e6e086500a` | `scripts/bing_modes_stage.py` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/scripts/bing_modes_summary.py` | github.com/jhayron-perez/s2storm | bing-modes-c | `e6e086500a` | `scripts/bing_modes_summary.py` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/scripts/bing_waves.py` | github.com/jhayron-perez/s2storm | bing-modes-c | `e6e086500a` | `scripts/bing_waves.py` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/scripts/helperc_c01_mjo.py` | github.com/jhayron-perez/s2storm | bing-modes-c | `e6e086500a` | `scripts/helperc_c01_mjo.py` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/scripts/helperc_c02_hov.py` | github.com/jhayron-perez/s2storm | bing-modes-c | `e6e086500a` | `scripts/helperc_c02_hov.py` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/scripts/helperc_c03_waves.py` | github.com/jhayron-perez/s2storm | bing-modes-c | `e6e086500a` | `scripts/helperc_c03_waves.py` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/scripts/helperc_c04_tele.py` | github.com/jhayron-perez/s2storm | bing-modes-c | `e6e086500a` | `scripts/helperc_c04_tele.py` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/scripts/helperc_c05_strat.py` | github.com/jhayron-perez/s2storm | bing-modes-c | `e6e086500a` | `scripts/helperc_c05_strat.py` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/scripts/helperc_c06_enso.py` | github.com/jhayron-perez/s2storm | bing-modes-c | `e6e086500a` | `scripts/helperc_c06_enso.py` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/scripts/helperc_c07_era5exp.py` | github.com/jhayron-perez/s2storm | bing-modes-c | `e6e086500a` | `scripts/helperc_c07_era5exp.py` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/scripts/helperc_c07_windows.py` | github.com/jhayron-perez/s2storm | bing-modes-c | `e6e086500a` | `scripts/helperc_c07_windows.py` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/scripts/helperc_figs.py` | github.com/jhayron-perez/s2storm | bing-modes-c | `e6e086500a` | `scripts/helperc_figs.py` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/tests/test_bing_eval.py` | github.com/jhayron-perez/s2storm | bing-eval | `3cdf4a9763` | `tests/test_bing_eval.py` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/tests/test_bing_helperA.py` | github.com/jhayron-perez/s2storm | bing-eval | `3cdf4a9763` | `tests/test_bing_helperA.py` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/tests/test_bing_scores.py` | github.com/jhayron-perez/s2storm | bing-eval | `3cdf4a9763` | `tests/test_bing_scores.py` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/tests/test_bing_weak.py` | github.com/jhayron-perez/s2storm | bing-eval | `3cdf4a9763` | `tests/test_bing_weak.py` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/tests/test_bing_modes.py` | github.com/jhayron-perez/s2storm | bing-modes-c | `e6e086500a` | `tests/test_bing_modes.py` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/tests/test_bing_waves.py` | github.com/jhayron-perez/s2storm | bing-modes-c | `e6e086500a` | `tests/test_bing_waves.py` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/configs/bing_eval/aurora.yaml` | github.com/jhayron-perez/s2storm | bing-eval | `3cdf4a9763` | `configs/bing_eval/aurora.yaml` | yes | superseded by the 2026-11-30 table |
+| `metrics/S41_aurora/configs/bing_eval/derecho.yaml` | github.com/jhayron-perez/s2storm | bing-eval | `3cdf4a9763` | `configs/bing_eval/derecho.yaml` | yes | superseded by the 2026-11-30 table |
+
+New files: `loaders/format_s41.py`, `metrics/S41_aurora/README.md`, `metrics/S41_aurora/PROVENANCE.md`, `metrics/S41_aurora/environment.yml`,
+and empty `__init__.py` files for `s41eval/`, `s41eval/bing_eval/`, `s41eval/sci/` where the source had none.
+
+## Update 2026-11-30 (code that produced the v2b scoring, IFS, ITCZ, land, figures v4-v6b)
+
+All files below were regenerated from the s2storm repository (github.com/jhayron-perez/s2storm; Aurora clone `code/s41/eval`) with `git show <commit>:<path>`.
+Base = branch `bing-eval` tip `8c16f0ca99` (contains the modes branch, figures v2-v4, IFS and ITCZ scripts). Newer versions of single files come from the
+branch named in the row. Several figure helper branches carry identical copies of the same new files (they branched from the same commit `9f4a20c3b6`); the row
+names the first of `bing-figs-v6-A, -B, -B-itcz, -C, -M, -R, -S, -W, v5-A, v5-B, v5-C` that has the file (blobs verified identical across them).
+Branch tips used: bing-eval `8c16f0ca99`, bing-eval-v2b `72657b9d`, bing-modes-v2b-extract `54557d2dd1`, bing-itcz-v2b-extract `aac9701`, bing-figs-v4 `9f4a20c3b6`
+(ancestor of bing-eval), v5-A `11087f8`, v5-B `fad1c46`, v5-C `286c863`, v6-A `6db9d30e52`, v6-B `08821c11ac`, v6-B-itcz `83c8975`, v6-C `83bb9e55e1`,
+v6-M `8bb5590`, v6-R `4988c2b`, v6-S `8293512`, v6-W `68ef533`. Files taken from `bing-eval-v2b`, `bing-itcz-v2b-extract`, `bing-modes-v2b-extract` are the
+only parts of those branches that are newer than `bing-eval` (their other files are older copies of files that `bing-eval` has since changed).
+The v6b scripts (`bing_v6b_A_land*.py`, `bing_v6b_C_corrmse.py`) are on the v6-A and v6-C tips.
+
+Rewrite rules (mechanical, applied by script, nothing else changed):
+1. **imports**: `s2storm.metrics.bing_eval` -> `s41eval.bing_eval`, `s2storm.metrics.<mod>` -> `s41eval.<mod>`, `s2storm.sci` -> `s41eval.sci`,
+   `s2storm.models.ucs2s_hindcast` -> `s41eval.hindcast_grid` (also in docstrings and strings, as in the 2026-11-12 copy).
+2. **S41_ROOT**: a hard-coded `/lus/flare/projects/S2Storm/s2storm` in code (not in comments, docstrings or f-strings) became
+   `os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm')` (+ `import os` where missing); existing `os.environ.get('S2STORM_ROOT', <default>)` became
+   `os.environ.get('S41_ROOT', os.environ.get('S2STORM_ROOT', <default>))`, so one variable, `S41_ROOT`, moves everything (the old `S2STORM_ROOT` still works). Strings that are
+   shell/PBS text generated by a script (e.g. `bing_v5_A_run.py`) and `.yaml` configs keep the Aurora path (documented default in each config: edit `root`).
+3. **colours via palette.py**: module-level system colours replaced by `PAL.<role>` of `s41eval/sci/palette.py` (see README, "Colours"); import line added.
+   Wired: bing_slides_v5_A (FuXi, IFS), bing_slides_v5_C, bing_v5_cfg, bing_v5_itcz_analysis, bing_v5_itcz_figs, bing_slides_v6_A, bing_slides_v6_C, bing_v6_M_lib,
+   bing_v6_M_figs (hatch edge), bing_v6_S_figs, bing_v6_R_rel, bing_v6_W_figs, bing_v6b_C_corrmse, bing_v6_itcz_figs. **Not wired** (colour logic keyed on the colour
+   value or old/new pairs that need a dash/hatch redesign): bing_slides_v5_B, bing_slides_v6_B (dashes keyed on the old-run colour), the old/new bars in bing_slides_v5_A
+   (`OLD, NEW = ...`), and the frozen figure sets v2-v4 (`bing_slides_v2_*`, `v3_*`, `v4_*`, `helperA/B/C` style modules, `bing_modes_figs.py`): they keep their original
+   colours; `S41_PALETTE=legacy_v6|legacy_v5|legacy_v4` reproduces the v6/v5/v4 colours in the wired scripts. Figures were not regenerated.
+
+`Status` = relation to the 2026-11-12 copy: `new` (file did not exist), `content unchanged` (identical after the same import rewrite), `content changed` (source changed).
+
+| File here | Source repo | Branch | Commit | Source file | Rewrites | Status |
+|---|---|---|---|---|---|---|
+| `metrics/S41_aurora/configs/bing_eval/aurora.yaml` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `configs/bing_eval/aurora.yaml` | imports | content unchanged |
+| `metrics/S41_aurora/configs/bing_eval/aurora_ablation.yaml` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `configs/bing_eval/aurora_ablation.yaml` | none | new |
+| `metrics/S41_aurora/configs/bing_eval/aurora_ifs.yaml` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `configs/bing_eval/aurora_ifs.yaml` | none | new |
+| `metrics/S41_aurora/configs/bing_eval/aurora_reseed.yaml` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `configs/bing_eval/aurora_reseed.yaml` | none | new |
+| `metrics/S41_aurora/configs/bing_eval/aurora_v15fix.yaml` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `configs/bing_eval/aurora_v15fix.yaml` | none | new |
+| `metrics/S41_aurora/configs/bing_eval/aurora_v2b.yaml` | github.com/jhayron-perez/s2storm | bing-eval-v2b | `72657b9e9d` | `configs/bing_eval/aurora_v2b.yaml` | imports | new |
+| `metrics/S41_aurora/configs/bing_eval/derecho.yaml` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `configs/bing_eval/derecho.yaml` | imports | content unchanged |
+| `metrics/S41_aurora/configs/bing_eval/v0reg.yaml` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `configs/bing_eval/v0reg.yaml` | imports | new |
+| `metrics/S41_aurora/s41eval/biascorr.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `s2storm/metrics/biascorr.py` | imports | content unchanged |
+| `metrics/S41_aurora/s41eval/bing_eval/__init__.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `s2storm/metrics/bing_eval/__init__.py` | none | content unchanged |
+| `metrics/S41_aurora/s41eval/bing_eval/core.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `s2storm/metrics/bing_eval/core.py` | imports | content unchanged |
+| `metrics/S41_aurora/s41eval/bing_eval/data.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `s2storm/metrics/bing_eval/data.py` | imports | content unchanged |
+| `metrics/S41_aurora/s41eval/bing_eval/diffmaps.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `s2storm/metrics/bing_eval/diffmaps.py` | imports | content unchanged |
+| `metrics/S41_aurora/s41eval/bing_eval/extremes.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `s2storm/metrics/bing_eval/extremes.py` | imports | content unchanged |
+| `metrics/S41_aurora/s41eval/bing_eval/pipeline.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `s2storm/metrics/bing_eval/pipeline.py` | imports | content changed |
+| `metrics/S41_aurora/s41eval/bing_eval/report.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `s2storm/metrics/bing_eval/report.py` | imports | content unchanged |
+| `metrics/S41_aurora/s41eval/bing_eval/scorecard.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `s2storm/metrics/bing_eval/scorecard.py` | imports | content unchanged |
+| `metrics/S41_aurora/s41eval/bing_eval/stats.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `s2storm/metrics/bing_eval/stats.py` | imports | content unchanged |
+| `metrics/S41_aurora/s41eval/bing_helperc.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `s2storm/metrics/bing_helperc.py` | S41_ROOT | content unchanged |
+| `metrics/S41_aurora/s41eval/bing_modes.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-C | `83bb9e55e1` | `s2storm/metrics/bing_modes.py` | imports | content changed |
+| `metrics/S41_aurora/s41eval/bing_scores.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `s2storm/metrics/bing_scores.py` | imports, S41_ROOT | content changed |
+| `metrics/S41_aurora/s41eval/bing_waves.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `s2storm/metrics/bing_waves.py` | imports | content unchanged |
+| `metrics/S41_aurora/s41eval/bing_weak.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-B | `08821c11ac` | `s2storm/metrics/bing_weak.py` | imports, S41_ROOT | content changed |
+| `metrics/S41_aurora/s41eval/hindcast_grid.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `s2storm/models/ucs2s_hindcast.py` | imports | content unchanged |
+| `metrics/S41_aurora/s41eval/sci/clim_trend.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `s2storm/sci/clim_trend.py` | imports | content unchanged |
+| `metrics/S41_aurora/s41eval/sci/helperB_style.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `s2storm/sci/helperB_style.py` | S41_ROOT | content unchanged |
+| `metrics/S41_aurora/s41eval/sci/helperc_style.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `s2storm/sci/helperc_style.py` | S41_ROOT | content unchanged |
+| `metrics/S41_aurora/scripts/bing_ablation_compare.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/bing_ablation_compare.py` | imports | content unchanged |
+| `metrics/S41_aurora/scripts/bing_ablation_mjo.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/bing_ablation_mjo.py` | imports, S41_ROOT | content unchanged |
+| `metrics/S41_aurora/scripts/bing_ablation_response.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/bing_ablation_response.py` | imports, S41_ROOT | content unchanged |
+| `metrics/S41_aurora/scripts/bing_eval.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/bing_eval.py` | imports, S41_ROOT | content unchanged |
+| `metrics/S41_aurora/scripts/bing_eval_stage.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/bing_eval_stage.py` | imports, S41_ROOT | content unchanged |
+| `metrics/S41_aurora/scripts/bing_headline_mjo.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/bing_headline_mjo.py` | none | content unchanged |
+| `metrics/S41_aurora/scripts/bing_helperA.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-A | `6db9d30e52` | `scripts/bing_helperA.py` | imports, S41_ROOT | content changed |
+| `metrics/S41_aurora/scripts/bing_helperA_figs.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/bing_helperA_figs.py` | imports, S41_ROOT | content unchanged |
+| `metrics/S41_aurora/scripts/bing_helperA_mjo.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-A | `6db9d30e52` | `scripts/bing_helperA_mjo.py` | none | content changed |
+| `metrics/S41_aurora/scripts/bing_ifs_compare.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/bing_ifs_compare.py` | imports, S41_ROOT | new |
+| `metrics/S41_aurora/scripts/bing_ifs_conversion_test.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/bing_ifs_conversion_test.py` | imports, S41_ROOT | new |
+| `metrics/S41_aurora/scripts/bing_ifs_diag_B.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/bing_ifs_diag_B.py` | imports | new |
+| `metrics/S41_aurora/scripts/bing_ifs_rf_split.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/bing_ifs_rf_split.py` | S41_ROOT | new |
+| `metrics/S41_aurora/scripts/bing_itcz_analysis.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/bing_itcz_analysis.py` | imports, S41_ROOT | new |
+| `metrics/S41_aurora/scripts/bing_itcz_caps_v4.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/bing_itcz_caps_v4.py` | S41_ROOT | new |
+| `metrics/S41_aurora/scripts/bing_itcz_extract.py` | github.com/jhayron-perez/s2storm | bing-itcz-v2b-extract | `aac97016e8` | `scripts/bing_itcz_extract.py` | imports, S41_ROOT | new |
+| `metrics/S41_aurora/scripts/bing_itcz_figs.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/bing_itcz_figs.py` | none | new |
+| `metrics/S41_aurora/scripts/bing_itcz_figs_v4.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/bing_itcz_figs_v4.py` | none | new |
+| `metrics/S41_aurora/scripts/bing_modes.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/bing_modes.py` | imports | content changed |
+| `metrics/S41_aurora/scripts/bing_modes_figs.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/bing_modes_figs.py` | imports | content unchanged |
+| `metrics/S41_aurora/scripts/bing_modes_score.py` | github.com/jhayron-perez/s2storm | bing-modes-v2b-extract | `54557d2dd1` | `scripts/bing_modes_score.py` | imports | content changed |
+| `metrics/S41_aurora/scripts/bing_modes_stage.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/bing_modes_stage.py` | imports, S41_ROOT | content unchanged |
+| `metrics/S41_aurora/scripts/bing_modes_summary.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/bing_modes_summary.py` | imports | content unchanged |
+| `metrics/S41_aurora/scripts/bing_reseed_compare.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/bing_reseed_compare.py` | imports, S41_ROOT | content unchanged |
+| `metrics/S41_aurora/scripts/bing_response_test.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/bing_response_test.py` | S41_ROOT | content unchanged |
+| `metrics/S41_aurora/scripts/bing_scores.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/bing_scores.py` | imports | content unchanged |
+| `metrics/S41_aurora/scripts/bing_slides_main.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/bing_slides_main.py` | S41_ROOT | content unchanged |
+| `metrics/S41_aurora/scripts/bing_slides_v2_A.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/bing_slides_v2_A.py` | S41_ROOT | new |
+| `metrics/S41_aurora/scripts/bing_slides_v2_A_tables.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-A | `6db9d30e52` | `scripts/bing_slides_v2_A_tables.py` | imports, S41_ROOT | new |
+| `metrics/S41_aurora/scripts/bing_slides_v2_B.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-B | `08821c11ac` | `scripts/bing_slides_v2_B.py` | imports, S41_ROOT | new |
+| `metrics/S41_aurora/scripts/bing_slides_v2_C.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/bing_slides_v2_C.py` | imports, S41_ROOT | new |
+| `metrics/S41_aurora/scripts/bing_slides_v3_A.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/bing_slides_v3_A.py` | none | new |
+| `metrics/S41_aurora/scripts/bing_slides_v3_A_ifsbss.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/bing_slides_v3_A_ifsbss.py` | S41_ROOT | new |
+| `metrics/S41_aurora/scripts/bing_slides_v3_A_tables.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/bing_slides_v3_A_tables.py` | imports, S41_ROOT | new |
+| `metrics/S41_aurora/scripts/bing_slides_v3_B.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/bing_slides_v3_B.py` | none | new |
+| `metrics/S41_aurora/scripts/bing_slides_v3_C.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/bing_slides_v3_C.py` | imports | new |
+| `metrics/S41_aurora/scripts/bing_slides_v4_A.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/bing_slides_v4_A.py` | none | new |
+| `metrics/S41_aurora/scripts/bing_slides_v4_B.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/bing_slides_v4_B.py` | none | new |
+| `metrics/S41_aurora/scripts/bing_slides_v4_C.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/bing_slides_v4_C.py` | imports | new |
+| `metrics/S41_aurora/scripts/bing_slides_v5_A.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-A | `6db9d30e52` | `scripts/bing_slides_v5_A.py` | imports, colours via palette.py | new |
+| `metrics/S41_aurora/scripts/bing_slides_v5_B.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-B | `08821c11ac` | `scripts/bing_slides_v5_B.py` | none | new |
+| `metrics/S41_aurora/scripts/bing_slides_v5_C.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-B-itcz | `83c897598f` | `scripts/bing_slides_v5_C.py` | imports, colours via palette.py | new |
+| `metrics/S41_aurora/scripts/bing_slides_v6_A.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-A | `6db9d30e52` | `scripts/bing_slides_v6_A.py` | imports, colours via palette.py | new |
+| `metrics/S41_aurora/scripts/bing_slides_v6_B.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-B | `08821c11ac` | `scripts/bing_slides_v6_B.py` | none | new |
+| `metrics/S41_aurora/scripts/bing_slides_v6_C.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-C | `83bb9e55e1` | `scripts/bing_slides_v6_C.py` | imports, S41_ROOT, colours via palette.py | new |
+| `metrics/S41_aurora/scripts/bing_stage_era5.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/bing_stage_era5.py` | imports, S41_ROOT | content unchanged |
+| `metrics/S41_aurora/scripts/bing_v4_A_check.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/bing_v4_A_check.py` | S41_ROOT | new |
+| `metrics/S41_aurora/scripts/bing_v4_A_tables.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/bing_v4_A_tables.py` | none | new |
+| `metrics/S41_aurora/scripts/bing_v4_A_tables_v2pairs.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/bing_v4_A_tables_v2pairs.py` | none | new |
+| `metrics/S41_aurora/scripts/bing_v4_C_compare.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/bing_v4_C_compare.py` | S41_ROOT | new |
+| `metrics/S41_aurora/scripts/bing_v4_C_startcheck.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/bing_v4_C_startcheck.py` | imports, S41_ROOT | new |
+| `metrics/S41_aurora/scripts/bing_v4_C_tables.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/bing_v4_C_tables.py` | imports, S41_ROOT | new |
+| `metrics/S41_aurora/scripts/bing_v4_commonstart_check.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/bing_v4_commonstart_check.py` | imports, S41_ROOT | new |
+| `metrics/S41_aurora/scripts/bing_v4_land_compute.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/bing_v4_land_compute.py` | imports, S41_ROOT | new |
+| `metrics/S41_aurora/scripts/bing_v4_land_figs.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/bing_v4_land_figs.py` | imports | new |
+| `metrics/S41_aurora/scripts/bing_v4_land_masks.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/bing_v4_land_masks.py` | S41_ROOT | new |
+| `metrics/S41_aurora/scripts/bing_v5_A_changed.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-A | `6db9d30e52` | `scripts/bing_v5_A_changed.py` | none | new |
+| `metrics/S41_aurora/scripts/bing_v5_A_check.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-A | `6db9d30e52` | `scripts/bing_v5_A_check.py` | S41_ROOT | new |
+| `metrics/S41_aurora/scripts/bing_v5_A_commonstart_check.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-A | `6db9d30e52` | `scripts/bing_v5_A_commonstart_check.py` | imports | new |
+| `metrics/S41_aurora/scripts/bing_v5_A_extra_fields.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-A | `6db9d30e52` | `scripts/bing_v5_A_extra_fields.py` | imports | new |
+| `metrics/S41_aurora/scripts/bing_v5_A_paired_old_new.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-A | `6db9d30e52` | `scripts/bing_v5_A_paired_old_new.py` | imports | new |
+| `metrics/S41_aurora/scripts/bing_v5_A_run.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-A | `6db9d30e52` | `scripts/bing_v5_A_run.py` | none | new |
+| `metrics/S41_aurora/scripts/bing_v5_A_tables.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-A | `6db9d30e52` | `scripts/bing_v5_A_tables.py` | none | new |
+| `metrics/S41_aurora/scripts/bing_v5_B_aggregate.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-B | `08821c11ac` | `scripts/bing_v5_B_aggregate.py` | imports | new |
+| `metrics/S41_aurora/scripts/bing_v5_B_check_start.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-B | `08821c11ac` | `scripts/bing_v5_B_check_start.py` | none | new |
+| `metrics/S41_aurora/scripts/bing_v5_B_odd.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-B | `08821c11ac` | `scripts/bing_v5_B_odd.py` | S41_ROOT | new |
+| `metrics/S41_aurora/scripts/bing_v5_B_regions.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-B | `08821c11ac` | `scripts/bing_v5_B_regions.py` | S41_ROOT | new |
+| `metrics/S41_aurora/scripts/bing_v5_B_sst_lead.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-B | `08821c11ac` | `scripts/bing_v5_B_sst_lead.py` | imports | new |
+| `metrics/S41_aurora/scripts/bing_v5_C_cfg.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-B-itcz | `83c897598f` | `scripts/bing_v5_C_cfg.py` | S41_ROOT | new |
+| `metrics/S41_aurora/scripts/bing_v5_C_changed.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-B-itcz | `83c897598f` | `scripts/bing_v5_C_changed.py` | none | new |
+| `metrics/S41_aurora/scripts/bing_v5_C_compare.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-B-itcz | `83c897598f` | `scripts/bing_v5_C_compare.py` | none | new |
+| `metrics/S41_aurora/scripts/bing_v5_C_enso.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-B-itcz | `83c897598f` | `scripts/bing_v5_C_enso.py` | imports | new |
+| `metrics/S41_aurora/scripts/bing_v5_C_modes_score.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-B-itcz | `83c897598f` | `scripts/bing_v5_C_modes_score.py` | imports | new |
+| `metrics/S41_aurora/scripts/bing_v5_C_tables.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-B-itcz | `83c897598f` | `scripts/bing_v5_C_tables.py` | imports | new |
+| `metrics/S41_aurora/scripts/bing_v5_C_waves.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-B-itcz | `83c897598f` | `scripts/bing_v5_C_waves.py` | imports | new |
+| `metrics/S41_aurora/scripts/bing_v5_cfg.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-A | `6db9d30e52` | `scripts/bing_v5_cfg.py` | S41_ROOT, colours via palette.py | new |
+| `metrics/S41_aurora/scripts/bing_v5_itcz_analysis.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-B-itcz | `83c897598f` | `scripts/bing_v5_itcz_analysis.py` | imports, S41_ROOT, colours via palette.py | new |
+| `metrics/S41_aurora/scripts/bing_v5_itcz_caps.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-B-itcz | `83c897598f` | `scripts/bing_v5_itcz_caps.py` | S41_ROOT | new |
+| `metrics/S41_aurora/scripts/bing_v5_itcz_changed.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-B-itcz | `83c897598f` | `scripts/bing_v5_itcz_changed.py` | none | new |
+| `metrics/S41_aurora/scripts/bing_v5_itcz_figs.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-B-itcz | `83c897598f` | `scripts/bing_v5_itcz_figs.py` | colours via palette.py | new |
+| `metrics/S41_aurora/scripts/bing_v5_itcz_merge.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-B-itcz | `83c897598f` | `scripts/bing_v5_itcz_merge.py` | none | new |
+| `metrics/S41_aurora/scripts/bing_v6_A_check.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-A | `6db9d30e52` | `scripts/bing_v6_A_check.py` | S41_ROOT | new |
+| `metrics/S41_aurora/scripts/bing_v6_A_landocean.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-A | `6db9d30e52` | `scripts/bing_v6_A_landocean.py` | imports, S41_ROOT | new |
+| `metrics/S41_aurora/scripts/bing_v6_B_numbers.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-B | `08821c11ac` | `scripts/bing_v6_B_numbers.py` | imports, S41_ROOT | new |
+| `metrics/S41_aurora/scripts/bing_v6_C_numbers.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-C | `83bb9e55e1` | `scripts/bing_v6_C_numbers.py` | S41_ROOT | new |
+| `metrics/S41_aurora/scripts/bing_v6_M_analysis.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-M | `8bb55906ab` | `scripts/bing_v6_M_analysis.py` | imports | new |
+| `metrics/S41_aurora/scripts/bing_v6_M_extract.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-M | `8bb55906ab` | `scripts/bing_v6_M_extract.py` | imports | new |
+| `metrics/S41_aurora/scripts/bing_v6_M_figs.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-M | `8bb55906ab` | `scripts/bing_v6_M_figs.py` | colours via palette.py | new |
+| `metrics/S41_aurora/scripts/bing_v6_M_lib.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-M | `8bb55906ab` | `scripts/bing_v6_M_lib.py` | imports, S41_ROOT, colours via palette.py | new |
+| `metrics/S41_aurora/scripts/bing_v6_M_text.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-M | `8bb55906ab` | `scripts/bing_v6_M_text.py` | none | new |
+| `metrics/S41_aurora/scripts/bing_v6_R_counts.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-R | `4988c2b576` | `scripts/bing_v6_R_counts.py` | imports, S41_ROOT | new |
+| `metrics/S41_aurora/scripts/bing_v6_R_rel.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-R | `4988c2b576` | `scripts/bing_v6_R_rel.py` | imports, S41_ROOT, colours via palette.py | new |
+| `metrics/S41_aurora/scripts/bing_v6_S_extract.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-S | `8293512988` | `scripts/bing_v6_S_extract.py` | imports, S41_ROOT | new |
+| `metrics/S41_aurora/scripts/bing_v6_S_figs.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-S | `8293512988` | `scripts/bing_v6_S_figs.py` | colours via palette.py | new |
+| `metrics/S41_aurora/scripts/bing_v6_S_lib.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-S | `8293512988` | `scripts/bing_v6_S_lib.py` | none | new |
+| `metrics/S41_aurora/scripts/bing_v6_S_numbers.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-S | `8293512988` | `scripts/bing_v6_S_numbers.py` | none | new |
+| `metrics/S41_aurora/scripts/bing_v6_S_tests.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-S | `8293512988` | `scripts/bing_v6_S_tests.py` | none | new |
+| `metrics/S41_aurora/scripts/bing_v6_W_blocking.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-W | `68ef533946` | `scripts/bing_v6_W_blocking.py` | S41_ROOT | new |
+| `metrics/S41_aurora/scripts/bing_v6_W_figs.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-W | `68ef533946` | `scripts/bing_v6_W_figs.py` | S41_ROOT, colours via palette.py | new |
+| `metrics/S41_aurora/scripts/bing_v6_W_maps.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-W | `68ef533946` | `scripts/bing_v6_W_maps.py` | imports, S41_ROOT | new |
+| `metrics/S41_aurora/scripts/bing_v6_W_numbers.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-W | `68ef533946` | `scripts/bing_v6_W_numbers.py` | none | new |
+| `metrics/S41_aurora/scripts/bing_v6_W_tables.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-W | `68ef533946` | `scripts/bing_v6_W_tables.py` | imports, S41_ROOT | new |
+| `metrics/S41_aurora/scripts/bing_v6_itcz_figs.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-B-itcz | `83c897598f` | `scripts/bing_v6_itcz_figs.py` | colours via palette.py | new |
+| `metrics/S41_aurora/scripts/bing_v6b_A_land.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-A | `6db9d30e52` | `scripts/bing_v6b_A_land.py` | imports, S41_ROOT | new |
+| `metrics/S41_aurora/scripts/bing_v6b_A_landscore.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-A | `6db9d30e52` | `scripts/bing_v6b_A_landscore.py` | imports, S41_ROOT | new |
+| `metrics/S41_aurora/scripts/bing_v6b_C_corrmse.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-C | `83bb9e55e1` | `scripts/bing_v6b_C_corrmse.py` | imports, S41_ROOT, colours via palette.py | new |
+| `metrics/S41_aurora/scripts/bing_w7_extras.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/bing_w7_extras.py` | S41_ROOT | content unchanged |
+| `metrics/S41_aurora/scripts/bing_waves.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/bing_waves.py` | imports | content unchanged |
+| `metrics/S41_aurora/scripts/bing_weak.py` | github.com/jhayron-perez/s2storm | bing-figs-v6-B | `08821c11ac` | `scripts/bing_weak.py` | imports | content changed |
+| `metrics/S41_aurora/scripts/bing_weak_figs.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/bing_weak_figs.py` | imports | content unchanged |
+| `metrics/S41_aurora/scripts/helperc_c01_mjo.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/helperc_c01_mjo.py` | imports | content unchanged |
+| `metrics/S41_aurora/scripts/helperc_c02_hov.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/helperc_c02_hov.py` | imports | content unchanged |
+| `metrics/S41_aurora/scripts/helperc_c03_waves.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/helperc_c03_waves.py` | imports | content unchanged |
+| `metrics/S41_aurora/scripts/helperc_c04_tele.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/helperc_c04_tele.py` | imports | content unchanged |
+| `metrics/S41_aurora/scripts/helperc_c05_strat.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/helperc_c05_strat.py` | imports | content unchanged |
+| `metrics/S41_aurora/scripts/helperc_c06_enso.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/helperc_c06_enso.py` | imports | content unchanged |
+| `metrics/S41_aurora/scripts/helperc_c07_era5exp.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/helperc_c07_era5exp.py` | imports | content unchanged |
+| `metrics/S41_aurora/scripts/helperc_c07_windows.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/helperc_c07_windows.py` | imports | content unchanged |
+| `metrics/S41_aurora/scripts/helperc_figs.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/helperc_figs.py` | imports | content unchanged |
+| `metrics/S41_aurora/scripts/helperc_v3_ifs_eq.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/helperc_v3_ifs_eq.py` | imports | new |
+| `metrics/S41_aurora/scripts/helperc_v3_tables.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `scripts/helperc_v3_tables.py` | imports | new |
+| `metrics/S41_aurora/scripts/pbs/s41e_v6_R_counts.pbs` | github.com/jhayron-perez/s2storm | bing-figs-v6-R | `4988c2b576` | `pbs/s41e_v6_R_counts.pbs` | none | new |
+| `metrics/S41_aurora/scripts/v6W_env.sh` | github.com/jhayron-perez/s2storm | bing-figs-v6-W | `68ef533946` | `scripts/v6W_env.sh` | none | new |
+| `metrics/S41_aurora/tests/test_bing_eval.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `tests/test_bing_eval.py` | imports, S41_ROOT | content unchanged |
+| `metrics/S41_aurora/tests/test_bing_helperA.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `tests/test_bing_helperA.py` | imports | content unchanged |
+| `metrics/S41_aurora/tests/test_bing_modes.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `tests/test_bing_modes.py` | imports | content unchanged |
+| `metrics/S41_aurora/tests/test_bing_scores.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `tests/test_bing_scores.py` | imports, S41_ROOT | content unchanged |
+| `metrics/S41_aurora/tests/test_bing_waves.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `tests/test_bing_waves.py` | imports | content unchanged |
+| `metrics/S41_aurora/tests/test_bing_weak.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `tests/test_bing_weak.py` | imports | content unchanged |
+| `metrics/S41_aurora/tests/test_slides_v2_C_check.py` | github.com/jhayron-perez/s2storm | bing-eval | `8c16f0ca99` | `tests/test_slides_v2_C_check.py` | none | new |
+
+New files written for this update (not copied from s2storm): `s41eval/sci/palette.py`; tests `tests/test_palette.py`, `test_configs.py`, `test_v4_land_masks.py`, `test_v6_S_lib.py`, `test_v6_R_rel.py`; `configs/bing_eval/derecho_v2b.yaml` (derecho.yaml + the `ucs2s_v2b` system); `python-eccodes` line in `environment.yml`; README sections; `inference/baseline_v2/` (own `PROVENANCE.md` section in `inference/PROVENANCE.md`).
+Not copied from the s2storm branches: `docs/` (captions, number tables, figures: figure files and tables stay in s2storm / Drive), `runs/`, production scripts (`bing_hc_tasks.py`, `bing_start_list.py` are in `inference/`).

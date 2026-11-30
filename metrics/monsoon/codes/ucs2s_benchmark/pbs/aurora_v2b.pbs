@@ -1,0 +1,41 @@
+#!/bin/bash
+#PBS -N s2storm_S41e_unify_monsoon
+#PBS -A S2Storm
+#PBS -q debug
+#PBS -l select=1
+#PBS -l walltime=01:00:00
+#PBS -l filesystems=home:flare
+#PBS -j oe
+# Aurora CPU run of the onset + CMZ-rainfall benchmark for UC-S2S plain (old), UC-S2S v2b (fixed inputs) and FuXi.
+# Circulation indices need ERA5 1-deg indices that are not on Aurora, so indices/MOK are skipped.
+# Submit from this directory:  qsub pbs/aurora_v2b.pbs   (outputs under $OUTB)
+OUTB=${OUTB:-/lus/flare/projects/S2Storm/s2storm/runs/bing/monsoon_v2b}
+cd "${PBS_O_WORKDIR:-$(dirname "$0")/..}"
+module avail frameworks >/dev/null 2>&1; module load frameworks/2026.1.0
+source /lus/flare/projects/S2Storm/s2storm/runs/bing/env/ucs2s-xpu/bin/activate
+set -u
+export PYTHONPYCACHEPREFIX=/lus/flare/projects/S2Storm/s2storm/runs/bing/pycache HDF5_USE_FILE_LOCKING=FALSE
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+export MONSOON_RAW_ROOT=/lus/flare/projects/S2Storm/s2storm/runs/bing/hc
+export MONSOON_V2B_ROOT=/lus/flare/projects/S2Storm/s2storm/runs/bing/hc_v2
+export MONSOON_REGRID=$OUTB/regrid_out MONSOON_OUT=$OUTB/output
+# geopandas/seaborn (needed by the legacy onset scripts, absent from the Aurora venv):
+#   pip install --no-deps --target $OUTB/pylib geopandas pyogrio seaborn   (login node)
+export PYTHONPATH=$OUTB/pylib${PYTHONPATH:+:$PYTHONPATH}
+mkdir -p $OUTB/logs
+MODELS="ucs2s_v2b ucs2s_plain fuxi"
+W=${WORKERS:-100}
+if [ -z "${SKIP_PP:-}" ]; then
+for m in $MODELS; do
+  python postprocess_ucs2s.py --model $m --years 2019 2020 2021 2022 2023 2024 --months 5 6 7 --workers $W > $OUTB/logs/pp_$m.out 2>&1
+  echo "pp $m rc=$?"; date
+done
+fi
+# onset core steps 1-7 (one process each) + raw rain metrics, native init mode, in parallel
+TASKS=$OUTB/tasks.$PBS_JOBID; : > $TASKS
+for m in $MODELS; do
+  [ -z "${SKIP_RAW:-}" ] && echo "raw $m" >> $TASKS
+  for s in ${STEPS:-1 2 3 4 5 6 7}; do echo "onset $m $s" >> $TASKS; done
+done
+cat $TASKS | xargs -P 21 -L 1 sh -c 'if [ $0 = raw ]; then python raw_forecast_metrics.py --model $1 --init-mode native --skip indices mok > '$OUTB'/logs/raw_$1.out 2>&1; else python run_onset_core.py --model $1 --init-mode native --step $2 > '$OUTB'/logs/onset_$1_$2.out 2>&1; fi && echo "OK $0 $1 $2" || echo "FAILED $0 $1 $2"'
+date

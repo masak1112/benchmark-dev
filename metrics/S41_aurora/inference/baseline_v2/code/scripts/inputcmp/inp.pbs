@@ -1,0 +1,45 @@
+#!/bin/bash
+#PBS -A S2Storm
+#PBS -q debug
+#PBS -l select=1
+#PBS -l walltime=00:20:00
+#PBS -l filesystems=home:flare
+#PBS -j oe
+#PBS -o /lus/flare/projects/S2Storm/s2storm/runs/bing/inputcmp/
+#PBS -N s2storm_S41_inpcmp
+# Bing input files test: brev setup (her tip 831586d, her flags, mc_dropout off, wrapper 7641e9f), start 2019-01-03, members 0-1, plain model.
+# variants: a = day-0 file 2019_0008.h5 is hers; b = ours with skin_temperature NaN where hers is NaN (ocean), our land values; b2 = ours with
+# skin_temperature wholly hers; c = our files, 15-step control (checks that 15 steps == first 15 steps of the brev-test 45-step run).
+# --inference_steps 15 instead of 45 (walltime limit 0:20 < 45-step runtime of ~19 min); same seeds, steps sequential.
+R=/lus/flare/projects/S2Storm/s2storm; B=$R/runs/bing/inputcmp
+module avail frameworks >/dev/null 2>&1; module load frameworks/2026.1.0
+C=$R/code/s41/brev; W=$R/runs/bing/ext/S2S_brev_831586d
+echo "job $PBS_JOBID host $(hostname) code $(git -C $C rev-parse --short HEAD) upstream $(git -C $W rev-parse --short HEAD) start $(date -u)"
+S=/dev/shm/inp; rm -rf $S; mkdir -p $S
+cp -r $R/aurora_bundle_v5/checkpoints_plain_c16 $S/checkpoints_plain
+( cd $S/checkpoints_plain && grep -E '\./loaded/' SHA256SUMS | sha256sum -c - ) || { echo "SHA256 FAIL"; exit 3; }
+source $R/runs/bing/env/ucs2s-xpu/bin/activate
+export S2STORM_CODE=$C UCS2S_REPO=$W UCS2S_CLIMATOLOGY=$R/data/placeholder/climatology_placeholder.nc S2STORM_CLIM=
+export PYTHONPATH=$C OMP_NUM_THREADS=8 HDF5_USE_FILE_LOCKING=FALSE PYTHONPYCACHEPREFIX=$R/runs/bing/brevtest/pycache
+cd $C
+HER="--num_members 4 --inference_steps 15 --blend 1.0 --feedback base --base_latent si --mc_dropout off"
+CORES=(1-8 9-16 17-24 25-32 33-40 41-48 53-60 61-68 69-76 77-84 85-92 93-100)
+run () {  # tile variant data_dir member
+  local t=$1 v=$2 dd=$3 m=$4
+  local id=inp_${v}_20190103_m$(printf %02d $m)
+  ZE_AFFINITY_MASK=$t S2STORM_MEMBER_SHARD=$m/4 taskset -c ${CORES[$t]} python -m s2storm.models.ucs2s_xpu --mode dsi --out $B/state/$id.json -- \
+    --run_name inp_${v}_20190103 --init_dates 2019-01-03 --save_mode hindcast --full_members 0 1 2 3 \
+    --yaml $W/v2.0/config/exp16_nvidia_v3_full.yaml --section S2S \
+    --base_ckpt_rel loaded/3_base_full_state_rollout_finetuned/rollout_ckpt_1000.tar --pp_ckpt_rel loaded/4_postprocess_si/pp_si_ckpt_10800.tar \
+    --ckpt_dir $S/checkpoints_plain --data_dir $dd --out_root $B/out --timing_json $B/state/timing/$id \
+    -- $HER > $B/state/$id.log 2>&1 &
+}
+run 0 a  $B/data_a  0
+run 1 a  $B/data_a  1
+run 2 b  $B/data_b  0
+run 3 b  $B/data_b  1
+run 4 b2 $B/data_b2 0
+run 5 b2 $B/data_b2 1
+run 6 c  $R/aurora_bundle_v5/h5data 0
+wait
+echo "exit $(date -u)"; ls -la $B/out/S2S/*/predictions/ 2>&1

@@ -1,0 +1,16 @@
+#!/bin/bash
+#PBS -N s2storm_S41b_inputs_test
+#PBS -A S2Storm
+#PBS -q debug
+#PBS -l select=1
+#PBS -l walltime=00:10:00
+#PBS -l filesystems=home:flare
+#PBS -j oe
+#PBS -o /lus/flare/projects/S2Storm/s2storm/aurora_bundle_v6/logs/
+module avail frameworks >/dev/null 2>&1; module load frameworks/2026.1.0
+export HDF5_USE_FILE_LOCKING=FALSE OMP_NUM_THREADS=1
+R=/lus/flare/projects/S2Storm/s2storm
+cd $R/code/s41/v2b/scripts/v6
+for k in $(seq 0 31); do python test_v6.py $k 32 > $R/aurora_bundle_v6/logs/test_v6_$k.log 2>&1 & done
+wait
+cat $R/aurora_bundle_v6/logs/test_v6_*.log | grep -c '"skt_ok": true'; grep -h "task .* \(PASSED\|FAILED\)" $R/aurora_bundle_v6/logs/test_v6_*.log | sort | uniq -c; grep -h bing_skt $R/aurora_bundle_v6/logs/test_v6_0.log

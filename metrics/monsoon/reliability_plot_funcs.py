@@ -704,6 +704,7 @@ max_forecast_day = 15
 day_bins = [(1, 5), (6, 10), (11, 15)]
 forecast_obs_df = multi_year_reliability_analysis(years, s2s_data_dir, imd_folder, thres_file, max_forecast_day, day_bins)
 
+
 fig,ax = plot_reliability_diagram(forecast_obs_df, years=years, n_bins=10, title_suffix="", save_path=f'reliability_{max_forecast_day}.png')
 
 
