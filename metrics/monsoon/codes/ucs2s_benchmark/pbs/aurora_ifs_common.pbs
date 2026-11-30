@@ -1,0 +1,47 @@
+#!/bin/bash
+#PBS -N s2storm_S41e_unify_monsoon_ifs
+#PBS -A S2Storm
+#PBS -q debug
+#PBS -l select=1
+#PBS -l walltime=01:00:00
+#PBS -l filesystems=home:flare
+#PBS -j oe
+# (1) blocking repro of the 30-member native v2b numbers, (2) regrid IFS reforecast, (3) matched comparison on the
+# common starts of ucs2s_v2b, ucs2s_plain, fuxi, ifs_rf with the first 11 members (IFS has 11).  Outputs under $OUTB.
+OUTB=${OUTB:-/lus/flare/projects/S2Storm/s2storm/runs/bing/monsoon_v2b}
+S=/lus/flare/projects/S2Storm/s2storm
+cd "${PBS_O_WORKDIR:-$(dirname "$0")/..}"
+module avail frameworks >/dev/null 2>&1; module load frameworks/2026.1.0
+source $S/runs/bing/env/ucs2s-xpu/bin/activate
+set -u
+export PYTHONPATH=$OUTB/pylib:$S/envs/bing_pylib PYTHONPYCACHEPREFIX=$S/runs/bing/pycache HDF5_USE_FILE_LOCKING=FALSE
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+export MONSOON_RAW_ROOT=$S/runs/bing/hc MONSOON_V2B_ROOT=$S/runs/bing/hc_v2 MONSOON_REGRID=$OUTB/regrid_out
+mkdir -p $OUTB/logs
+# (1) repro, unchanged code path, native, 30 members
+export MONSOON_OUT=$OUTB/output_repro
+python raw_forecast_metrics.py --model ucs2s_v2b --init-mode native --skip indices mok > $OUTB/logs/repro_raw.out 2>&1 &
+python run_onset_core.py --model ucs2s_v2b --init-mode native --step 7 > $OUTB/logs/repro_onset7.out 2>&1 &
+wait
+python - <<'P' || { echo "REPRO MISMATCH, stop"; exit 1; }
+import pandas as pd, numpy as np, os
+B=os.environ["OUTB"] if "OUTB" in os.environ else "/lus/flare/projects/S2Storm/s2storm/runs/bing/monsoon_v2b"
+a=pd.read_csv(f"{B}/output/raw_metrics/native_m567/ucs2s_v2b/scores.csv"); b=pd.read_csv(f"{B}/output_repro/raw_metrics/native_m567/ucs2s_v2b/scores.csv")
+n=f"binned_skill_scores_ucs2s_v2b_native_weekly_28day.csv"
+c=pd.read_csv(f"{B}/output/onset/native/ucs2s_v2b/{n}"); d=pd.read_csv(f"{B}/output_repro/onset/native/ucs2s_v2b/{n}")
+num=a.select_dtypes("number").columns
+ok1=np.allclose(a[num].values,b[num].values,equal_nan=True,rtol=1e-6,atol=1e-9); ok2=np.allclose(c.iloc[:,1:].values,d.iloc[:,1:].values,rtol=1e-6)
+w=b[(b.target=="rain_cmz")&(b.window=="weekly")&(b.lead==3)].crpss.iloc[0]
+print("repro raw equal",ok1,"onset7 equal",ok2,"v2b wk3 CRPSS",round(w,3)); raise SystemExit(0 if ok1 and ok2 else 1)
+P
+# (2) IFS regrid
+python ifs_rf_to_tp.py --workers 40 > $OUTB/logs/ifs_to_tp.out 2>&1; echo "ifs_to_tp rc=$?"; cat $OUTB/logs/ifs_to_tp.out | tail -n 7
+# (3) matched comparison, common starts, 11 members
+export MONSOON_OUT=$OUTB/output_common11 MONSOON_MEM_NUM=11 MONSOON_COMPARISON_SET=ucs2s_v2b,ucs2s_plain,fuxi,ifs_rf
+TASKS=$OUTB/tasks_ifs.$PBS_JOBID; : > $TASKS
+for m in ucs2s_v2b ucs2s_plain fuxi ifs_rf; do
+  echo "raw $m" >> $TASKS
+  for s in 1 2 3 4 5 6 7; do echo "onset $m $s" >> $TASKS; done
+done
+cat $TASKS | xargs -P 28 -L 1 sh -c 'if [ $0 = raw ]; then python raw_forecast_metrics.py --model $1 --init-mode common --skip indices mok > '$OUTB'/logs/c11_raw_$1.out 2>&1; else python run_onset_core.py --model $1 --init-mode common --step $2 > '$OUTB'/logs/c11_onset_$1_$2.out 2>&1; fi && echo "OK $0 $1 $2" || echo "FAILED $0 $1 $2"'
+date

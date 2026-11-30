@@ -70,6 +70,12 @@ metrics (`raw_forecast_metrics.py --skip indices mok`) for v2b, plain and FuXi o
 The ERA5 1-deg index file (`era5_indices.py`, Derecho path) is not available on Aurora, so circulation
 indices and LLJ onset are not run there. Methods are unchanged.
 
+IFS reforecast (`ifs_rf`, 11 members, 1.5 deg, GRIB `tp` accumulated from step 0): `ifs_rf_to_tp.py` takes the 24 h total ending
+at init + k days 00 UTC and regrids it conservatively (same weights code) to the 2-deg India grid; `day_offset` 0 (lead check:
+`lead_alignment.csv` peaks at offset 0, r = 0.96 at step 1). `MONSOON_MEM_NUM` (default 30) sets the member count,
+`MONSOON_COMPARISON_SET` (comma list) overrides `COMPARISON_SET`. `pbs/aurora_ifs_common.pbs` (11-member check + repro gate) and
+`pbs/aurora_ifs_common_all.pbs` (all members of each system) score v2b, plain, FuXi and IFS on their common starts (`--init-mode common`).
+
 ## Postprocessing the new format
 
 - Each init has 30 members `..._ens_<m>_h25.nc` on the native 1° grid. `tp24` is in **m** and is
