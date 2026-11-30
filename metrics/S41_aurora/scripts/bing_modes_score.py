@@ -84,9 +84,9 @@ def part_mjo(systems, commit):
                 M = band[ix.fields[0]].shape[0]
                 F[i, :M] = ix.forecast(ms, d, band)
                 O[i] = ix.obs(ms, BM.valid_dates(d))
-            if sysn == 'ifs':
+                init[i] = ix.obs('day', [d])[0]                  # fix 2026-11-12 (helper C): was inside the IFS branch, outside the loop
+            if sysn.startswith('ifs'):
                 F = F[:, :11]                                    # IFS: ensemble-mean scores from members 0-10 (plan section 2)
-                init[i] = ix.obs('day', [d])[0]
             r, per = BM.mjo_scores(F, O, st, init, BM.SYSTEM_LABEL[sysn])
             for x in r:
                 x.update(index=nm, system_key=sysn)
@@ -124,7 +124,10 @@ def part_tele(systems, commit):
         st = starts_of(sysn)
         samp = BM.SAMPLING[sysn]
         S = len(st)
-        F = {k: np.full((S, 30, len(W)), np.nan) for k in ('nao', 'pna', 'ao', 'sam')}
+        # member slots: 30 for the AI systems; IFS reforecast 11, IFS real time first 30 of 101 (fix 2026-11-13: the fixed 30-slot axis
+        # left IFS slots 11-29 NaN, so every member mean / CRPS was NaN)
+        M = min(30, int(np.load(BM.extract_path(sysn, st[0]))['w_z500'].shape[0])) if S else 30
+        F = {k: np.full((S, M, len(W)), np.nan) for k in ('nao', 'pna', 'ao', 'sam')}
         O = {k: np.full((S, len(W)), np.nan) for k in F}
         Cl = {k: np.full((S, 30, len(W)), np.nan) for k in F}
         ser, dix = dser[BM.state_samp(samp)]
@@ -135,7 +138,7 @@ def part_tele(systems, commit):
                            for a, b in BM.WINDOWS.values()])
             r = BM.tele_window_index(TP, Z - cw[None], d)
             for k in F:
-                F[k][i, :Z.shape[0]] = r[k]
+                F[k][i, :min(M, Z.shape[0])] = r[k][:M]
             for j, w in enumerate(W):
                 m = BM.window_mid(d, w).month
                 for k in F:
@@ -153,7 +156,7 @@ def part_tele(systems, commit):
                     Fk = Fk - b[:, None]
                 per[f'{k}_{corr}'] = Fk
                 em30 = Fk.mean(1)
-                em11 = [Fk[:, ix].mean(1) for ix in BM.draws11(30)]
+                em11 = [Fk[:, ix].mean(1) for ix in BM.draws11(M)] if M > 11 else [Fk.mean(1)]
                 crps_f = np.stack([BM.fair_crps_1d(Fk[:, :, j], O[k][:, j]) for j in range(len(W))], 1)    # [S, W]
                 crps_c = np.stack([BM.fair_crps_1d(Cl[k][:, :, j], O[k][:, j]) for j in range(len(W))], 1)
                 per[f'{k}_{corr}_crps'] = crps_f
@@ -170,7 +173,7 @@ def part_tele(systems, commit):
                         for j, w in enumerate(W):
                             ok = sel & np.isfinite(O[k][:, j]) & np.isfinite(em30[:, j])
                             rows.append(dict(system=BM.SYSTEM_LABEL[sysn], system_key=sysn, index=k, correction=corr, period=pn,
-                                             group=g, window=w, n=int(ok.sum()),
+                                             group=g, window=w, n=int(ok.sum()), members=M,
                                              cor30=BM.pearson(em30[ok, j], O[k][ok, j]),
                                              cor11=float(np.nanmean([BM.pearson(e[ok, j], O[k][ok, j]) for e in em11])),
                                              rmse30=float(np.sqrt(np.nanmean((em30[ok, j] - O[k][ok, j]) ** 2))),
@@ -184,7 +187,7 @@ def part_tele(systems, commit):
         dv['crps_clim'] = (('index', 'start', 'window'), np.stack([per[f'{k}_clim_crps'] for k in F]))
         dv['clim_members'] = (('index', 'start', 'year', 'window'), np.stack([Cl[k] for k in F]).astype(np.float32))
         save_nc(od / f'perstart_tele_{sysn}.nc', dv,
-                coords=dict(index=list(F), start=np.array(st, 'datetime64[D]'), window=W, member=np.arange(30),
+                coords=dict(index=list(F), start=np.array(st, 'datetime64[D]'), window=W, member=np.arange(M),
                             year=np.arange(1991, 2021)),
                 attrs=dict(system=BM.SYSTEM_LABEL[sysn], sampling=samp, commit=commit,
                            note='indices standardised by the ERA5 7-day-mean index std (1979-2018) of the window-middle month; '

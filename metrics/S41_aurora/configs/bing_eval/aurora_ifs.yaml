@@ -1,0 +1,102 @@
+# S41 IFS pass (brief 2026-11-13_aurora_bing-ifs): IFS reforecasts 2019-24 (Bing, model version 2025, 11 members) and IFS real-time ENS 2025-26
+# (ECDS, 101 members) scored with the v1.5 package; AI systems' reduce/verif/score hard-linked from v1.5 (tag 'ifs' = v1.5 + IFS).
+# Paths: ${root} is substituted. Everything the package reads or writes is here (no hard-coded paths in the code).
+site: aurora
+root: /lus/flare/projects/S2Storm/s2storm
+python: /opt/aurora/26.181.0/frameworks/aurora_frameworks-2026.1.0/bin/python3
+out_root: ${root}/runs/bing/eval
+starts_csv: ${root}/runs/bing/starts/starts.csv
+first: '2019-01-01'
+last: '2026-12-31'
+fields: [t2m, tp24, z500, sst, olr, u850, u200, msl]
+grids: [g15, g30]
+g30_fields: [t2m, tp24, z500, sst, olr, u850]
+n_draws: 10                                        # random 11-member draws
+run_systems: [ifs_rf, ifs_rt, ifs_rtgap, ifs_rt_loyo, ifs_rt30]
+est_s: {reduce: 900, verif: 3000, score: 3200}
+verification:
+  source: store                                    # 'store' = data/era5_bing_1p5 (scripts/bing_eval_stage.py); 'v0' = bing_scores v0 inputs
+  store: ${root}/data/era5_bing_1p5
+  lsm: ${root}/data/era5_bing_1p5/lsm.npy
+
+climatology:
+  member_years: [1991, 2020]                       # 30-member same-calendar-date reference ensembles (fixed and trend-adjusted)
+  stage_dirs: [${root}/data/clim_trend/stage, ${root}/data/clim_trend_bing/stage, ${root}/data/clim_trend_bing_v1/stage]
+  trend_dirs: [${root}/data/clim_trend, ${root}/data/clim_trend_bing, ${root}/data/clim_trend_bing_v1]
+
+systems:
+  ifs_rf:
+    label: IFS reforecasts 2019-24 (model version 2025, 11 members)
+    format: ifs_ecds_grib                          # per-start parts written by scripts/bing_ifs_rf_split.py (byte copies of Bing's GRIB)
+    path: ${root}/runs/bing/ifs_rf/data/{date}
+    members: 11
+    time: 00z
+    sampling_override: {t2m: prev}                 # 2t = daily mean of the 24 h ending at the step
+    last: '2024-12-31'
+    sources: [ifs, monday]                         # 305 IFS-matched starts + the 2 gap Mondays Bing's reforecast dates cover
+    missing_fields: [sst, msl]
+  # IFS real time = every Monday start of starts.csv (91 in 2025-26 + 8 gap Mondays 2019-24). SWAP POINT: to use Bing's real-time folder
+  # when it arrives, change only this block's `path` (and `format` / `members` if her layout differs: `ifs_ecds_grib` reads a per-start
+  # directory of GRIB parts, see data.read_ifs_start; per-member NetCDF -> `netcdf_generic` with var_map). Everything downstream (scores,
+  # bing_ifs_compare.py, figures) refers to the system name `ifs_rt` only.
+  ifs_rt:
+    label: IFS ENS real-time (ECDS s2s-forecasts download; 101 members 2025-26, 51 before)
+    format: ifs_ecds_grib
+    path: ${root}/runs/bing/ifs/data/{date}
+    members: 101
+    time: 00z
+    sampling_override: {t2m: prev, sst: prev}
+    sources: [monday]
+    first: '2025-01-01'
+    drift_from: ifs_rf                             # operational practice: real time corrected with the 2019-24 reforecast drift (+-30 d)
+  ifs_rt_loyo:                                     # check: the same real-time forecasts, LOYO 2025 <-> 2026 drift (package default)
+    label: IFS ENS real-time 2025-26, LOYO drift (check)
+    format: ifs_ecds_grib
+    path: ${root}/runs/bing/ifs/data/{date}
+    reduce_from: ifs_rt
+    members: 101
+    time: 00z
+    sampling_override: {t2m: prev, sst: prev}
+    sources: [monday]
+    first: '2025-01-01'
+  ifs_rt30:                                        # IFS real time, first 30 of 101 members (control + 29), to match the AI member count
+    label: IFS ENS real-time 2025-26, 30-member subsample
+    format: ifs_ecds_grib
+    path: ${root}/runs/bing/ifs/data/{date}
+    reduce_from: ifs_rt
+    members: 101
+    members_use: 30
+    time: 00z
+    sampling_override: {t2m: prev, sst: prev}
+    sources: [monday]
+    first: '2025-01-01'
+    drift_from: ifs_rf
+  ifs_rtgap:                                       # the 6 gap Mondays 2019-24 Bing's reforecast does not cover, from the ECDS download
+    label: IFS ENS real-time gap Mondays 2019-24 (ECDS; 51 members, 101 from 2023-06; separate so the 2025-26 set keeps 101 members)
+    format: ifs_ecds_grib
+    path: ${root}/runs/bing/ifs/data/{date}
+    members: 51
+    time: 00z
+    sampling_override: {t2m: prev, sst: prev}
+    sources: [monday]
+    last: '2024-12-31'
+    drift_from: ifs_rf                             # reforecast drift, other years (the reforecast is model version 2025, these are not)
+  ucs2s_sstanom:
+    label: UC-S2S SST-anomaly
+    format: ucs2s_h25
+    path: ${root}/runs/bing/hc/sstanom/S2S_SSTANOM/S41u_sstanom_{date}/predictions/pangu_plasim_S41u_sstanom_{date}_24h_45step_{date}00_ens_{member}_h25.nc
+    members: 30
+    time: 00z
+  ucs2s_plain:
+    label: plain UC-S2S
+    format: ucs2s_h25
+    path: ${root}/runs/bing/hc/plain/S2S/S41u_plain_{date}/predictions/pangu_plasim_S41u_plain_{date}_24h_45step_{date}00_ens_{member}_h25.nc
+    members: 30
+    time: 00z
+  fuxi:
+    label: FuXi-S2S
+    format: fuxi_h25
+    path: ${root}/runs/bing/hc/fuxi/{date}/m{member:02d}_h25.nc
+    members: 30
+    time: day
+    missing_fields: [swvl1]

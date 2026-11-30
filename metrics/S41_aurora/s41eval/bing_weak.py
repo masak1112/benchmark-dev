@@ -25,7 +25,7 @@ import numpy as np
 
 from s41eval.bing_eval import core as K
 
-R = Path('/lus/flare/projects/S2Storm/s2storm')
+R = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
 K.FIELDS.setdefault('v250', dict(units='m s-1'))          # member reader (read_h25_daily) needs a FIELDS entry; local only
 H5 = R / 'aurora_bundle_v5' / 'h5data'
 STORE = R / 'data' / 'era5_bing_1p5'
@@ -48,6 +48,10 @@ SYSTEMS = {
     'ucs2s_plain': dict(ens=str(R / 'runs/bing/hc/plain/S2S/S41u_plain_{d}/ensstats/ensstats_{d}00.nc'),
                         member=str(R / 'runs/bing/hc/plain/S2S/S41u_plain_{d}/predictions/'
                                    'pangu_plasim_S41u_plain_{d}_24h_45step_{d}00_ens_{m}_h25.nc'), kind='ucs2s', time='00z'),
+    # baseline v2b (v5 figures): hc_v2, corrected inputs, MC dropout on; same file layout as ucs2s_plain
+    'ucs2s_v2b': dict(ens=str(R / 'runs/bing/hc_v2/plain/S2S/S41b_plain_{d}/ensstats/ensstats_{d}00.nc'),
+                      member=str(R / 'runs/bing/hc_v2/plain/S2S/S41b_plain_{d}/predictions/'
+                                 'pangu_plasim_S41b_plain_{d}_24h_45step_{d}00_ens_{m}_h25.nc'), kind='ucs2s', time='00z'),
     'fuxi': dict(ens=str(R / 'runs/bing/hc/fuxi/{d}/ensstats_{d}.nc'), member=str(R / 'runs/bing/hc/fuxi/{d}/m{m:02d}_h25.nc'),
                  kind='fuxi', time='day'),
 }

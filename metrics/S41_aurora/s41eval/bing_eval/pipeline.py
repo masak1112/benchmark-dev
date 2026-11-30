@@ -87,6 +87,10 @@ def system_starts(cfg, system):
     st = D.list_starts(cfg['starts_csv'], cfg.get('first', '2019-01-01'), cfg.get('last', '2026-12-31'))
     if sc.get('first') or sc.get('last'):
         st = [s for s in st if str(s) >= sc.get('first', '0') and str(s) <= sc.get('last', '9')]
+    if sc.get('sources'):           # restrict to rows of starts.csv whose ``source`` column is listed (e.g. [monday] for IFS real time)
+        import csv as _csv
+        src = {r['start']: r['source'] for r in _csv.DictReader(open(cfg['starts_csv']))}
+        st = [s for s in st if src.get(str(s)) in sc['sources']]
     return st
 
 
@@ -283,7 +287,11 @@ class Scorer:
                 X = np.clip(X, 0, None)
         return X
 
+    ext_bias = None     # [S, W, y, x] drift from another system (config ``drift_from``), used instead of the LOYO estimate
+
     def bias_for(self, em):
+        if self.ext_bias is not None:
+            return self.ext_bias
         return K.drift_bias(em, np.asarray(self.V['O']), self.starts, self.valid)
 
     def use(self, corr, b):
@@ -521,7 +529,7 @@ def task_score(cfg, tag, system, field, grid, corr='raw', log=print):
     if (sd / f'done_{corr}.json').exists():
         return 'cached'
     t0 = time.time()
-    rb = reduce_root(cfg, tag) / system
+    rb = reduce_root(cfg, tag) / sc.get('reduce_from', system)          # ``reduce_from``: score another system's reduce output
     starts_all = system_starts(cfg, system)
     starts, dropped = [], []
     Ms = []
@@ -545,6 +553,8 @@ def task_score(cfg, tag, system, field, grid, corr='raw', log=print):
         write_json(sd / f'done_{corr}.json', dict(system=system, field=field, grid=grid, starts=[], dropped=dropped, note='no data'))
         return 'no data'
     M = min(Ms)
+    if sc.get('members_use'):       # member subsample (first N), e.g. IFS real time at 30 members to match the AI systems
+        M = min(M, int(sc['members_use']))
     if len(set(Ms)) > 1:
         log(f'member counts differ {sorted(set(Ms))}: using the first {M}')
     samp = D.sampling(sc, field)
@@ -559,6 +569,9 @@ def task_score(cfg, tag, system, field, grid, corr='raw', log=print):
     import zlib
     seed = zlib.crc32(f'{system}|{field}|{grid}'.encode())
     sco = Scorer(F, V, starts, grid, clip=K.FIELDS[field].get('clip', False), seed=seed)
+    if sc.get('drift_from') and corr == 'dc':
+        sco.ext_bias = external_drift(cfg, tag, sc['drift_from'], field, grid, starts, int(sc.get('drift_window', 30)))
+        log(f'drift from {sc["drift_from"]}: finite share {np.isfinite(sco.ext_bias).mean():.3f}')
     rows, per, maps, keep, b = sco.run(log=log, n_draws=int(cfg.get('n_draws', 10)), do_infl=True, do_maps=True,
                                        keep_maps=(grid == 'g15'), corrs=(corr,))
     lab = sc.get('label', system)
@@ -583,6 +596,29 @@ def task_score(cfg, tag, system, field, grid, corr='raw', log=print):
                                       starts=[str(s) for s in starts], dropped=dropped, verif=str(verif_dir(cfg, tag, field, samp)),
                                       seconds=round(time.time() - t0, 1), rows=len(rows)))
     return f'{S} starts, {len(rows)} rows, {time.time() - t0:.0f}s'
+
+
+def external_drift(cfg, tag, src, field, grid, starts, window=30):
+    """operational-practice drift: for each target start, the mean (ensemble mean - ERA5) of system ``src`` (e.g. the 2019-24 IFS
+    reforecasts) over its starts within +-window days of calendar date, excluding starts of the target's own year (leave-one-year-out
+    when the years overlap, e.g. the 2019-24 gap Mondays). Uses ``src``'s raw ensemble means (score dir em_raw.npy, 1.5 deg; regridded for g30) and its own verification sampling.
+    -> [S, W, y, x] float32 (NaN where no training start)."""
+    from s41eval.biascorr import _doy_dist
+    sd = out_dir(cfg, tag) / 'score' / src / f'{field}_g15'
+    dj = json.loads((sd / 'done_raw.json').read_text())
+    tst = [date.fromisoformat(x) for x in dj['starts']]
+    em = np.load(sd / 'em_raw.npy', mmap_mode='r')
+    V, _ = load_verif(cfg, tag, field, D.sampling(cfg['systems'][src], field), tst, 'g15')
+    d = np.asarray(em, np.float64) - np.asarray(V['O'], np.float64)
+    if grid != 'g15':
+        d = np.stack([K.regrid(x, 'g15', grid) for x in d])
+    out = np.full((len(starts),) + d.shape[1:], np.nan, np.float32)
+    for i, s in enumerate(starts):
+        idx = [j for j, t in enumerate(tst) if t.year != s.year and _doy_dist(s, t) <= window]
+        if idx:
+            with np.errstate(invalid='ignore'):
+                out[i] = np.nanmean(d[idx], 0)
+    return out
 
 
 def task_climcheck(cfg, tag, field, samp, n=24):
@@ -681,6 +717,8 @@ def make_tasks(cfg, tag, phase, script, cfg_path, est=None):
     phase = str(phase)
     if phase in ('1', 'reduce', 'verif'):
         for sy in (cfg['run_systems'] if phase != 'verif' else []):
+            if cfg['systems'][sy].get('reduce_from'):
+                continue                                                    # scores another system's reduce output
             for s in system_starts(cfg, sy):
                 tid = f'reduce:{sy}:{s:%Y%m%d}'
                 tasks.append(dict(id=tid.replace(':', '_'), cmd=pre + tid, est_s=(est or {}).get('reduce', 900)))

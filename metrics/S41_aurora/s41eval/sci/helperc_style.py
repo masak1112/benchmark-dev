@@ -3,9 +3,10 @@ branch ``aurora-port``, with the model colours fixed by v1.5/HELPERS.md for this
 green, no figure-level title, small grey footer, grades written on the figure."""
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
-R = Path('/lus/flare/projects/S2Storm/s2storm')
+R = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
 V15 = R / 'runs' / 'bing' / 'eval' / 'v1.5'
 SLIDES = V15 / 'slides'
 EXTRA = V15 / 'helperC' / 'figs'

@@ -287,9 +287,9 @@ def cmd_extract(a):
         if out.exists() and not a.force:
             log('exists', out)
             continue
-        if a.system == 'ifs':
+        if a.system.startswith('ifs'):
             try:
-                BM.extract_ifs_start(d, BM.start_dir('ifs', d), out, log=log)
+                BM.extract_ifs_start(d, BM.start_dir(a.system, d), out, log=log)
             except Exception:  # noqa: BLE001
                 import traceback
                 log(f'ERROR ifs {d}: {traceback.format_exc()[-1500:]}')

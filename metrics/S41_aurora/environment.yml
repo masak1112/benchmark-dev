@@ -16,4 +16,5 @@ dependencies:
   - zarr=3.4           # ERA5 staging from ARCO / WeatherBench2 only
   - fsspec>=2025.1
   - gcsfs>=2025.1
+  - python-eccodes     # IFS GRIB reading only (bing_scores.read_ifs, scripts/bing_ifs_*.py, tests/test_bing_scores.py)
   - pytest=9.0

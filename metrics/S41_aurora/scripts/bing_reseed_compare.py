@@ -12,6 +12,7 @@ Per field (sst, t2m, tp24, z500, olr, u850), weeks 3-4 raw member window means (
 """
 from __future__ import annotations
 
+import os
 import argparse
 import csv
 import json
@@ -25,7 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from s41eval.bing_eval import core as K  # noqa: E402
 from s41eval.bing_eval import stats as S  # noqa: E402
 
-R = Path("/lus/flare/projects/S2Storm/s2storm")
+R = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
 FIELDS = ["sst", "t2m", "tp24", "z500", "olr", "u850"]
 
 

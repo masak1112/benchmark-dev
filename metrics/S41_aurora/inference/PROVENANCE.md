@@ -62,3 +62,36 @@ Later commits on `bing-hindcasts` (ablation hooks 3b22f49/2b2f607, reseed `--see
 
 ## Written for this package
 `README.md`, `PROVENANCE.md`, `KNOWN_ISSUES.md`, `hpc/README.md`, `selftest/selftest.pbs`, `selftest/compare_selftest.py` (2026-11-23).
+
+## Baseline v2 (added 2026-11-30): `baseline_v2/`
+Byte-identical copies from github.com/jhayron-perez/s2storm, branch `bing-baseline-v2`, tip commit `8763e68` (13 commits on top of 0b3e213, including the
+brev-test commits 7641e9f, 8104f76, 3ea639d; only the commits that touch these files matter, listed in the last column). No edits.
+Files that also exist in the first production (`code/`) supersede nothing there: the first production keeps its own copies.
+| file here | source file | what it is | key commits |
+|---|---|---|---|
+| `baseline_v2/code/s2storm/data/era5_h5.py` | `s2storm/data/era5_h5.py` | input builder; `LAND_ONLY` mask incl. skin_temperature | 0a39845 |
+| `baseline_v2/code/s2storm/models/ucs2s.py` | `s2storm/models/ucs2s.py` | launcher; `--seed_offset` hook, runs upstream tips without `--sst_cond_mode` | 7641e9f, fa9cb5e |
+| `baseline_v2/code/scripts/bing_ens_stats.py` | `scripts/bing_ens_stats.py` | per-start ensemble mean/SD (changed vs 0b3e213) | 8763e68 |
+| `baseline_v2/code/scripts/bing_hc_v2_tasks.py` | `scripts/bing_hc_v2_tasks.py` | task generator: tip 78795b4 flags, v6 inputs, per-start `--seed_offset` | dadef4c |
+| `baseline_v2/code/scripts/brevtest/brev.pbs` | `scripts/brevtest/brev.pbs` | brev-script test (job 9121623) | 8104f76 |
+| `baseline_v2/code/scripts/brevtest/brev_compare.py` | `scripts/brevtest/brev_compare.py` | brev-script test (job 9121623) | 8104f76 |
+| `baseline_v2/code/scripts/inputcmp/cmp_keys.py` | `scripts/inputcmp/cmp_keys.py` | input-file comparison (job 9121756) | 3ea639d |
+| `baseline_v2/code/scripts/inputcmp/inp.pbs` | `scripts/inputcmp/inp.pbs` | input-file comparison (job 9121756) | 3ea639d |
+| `baseline_v2/code/scripts/inputcmp/inp_compare.py` | `scripts/inputcmp/inp_compare.py` | input-file comparison (job 9121756) | 3ea639d |
+| `baseline_v2/code/scripts/v2b/chain_v2b.sh` | `scripts/v2b/chain_v2b.sh` | baseline-v2 production, guard, monitor, smoke | 6365af7, c0100d7, 4e35c80, cfb211a, 8763e68 |
+| `baseline_v2/code/scripts/v2b/guard_v2b.py` | `scripts/v2b/guard_v2b.py` | baseline-v2 production, guard, monitor, smoke | 6365af7, c0100d7, 4e35c80, cfb211a, 8763e68 |
+| `baseline_v2/code/scripts/v2b/hc_tile_v2.sh` | `scripts/v2b/hc_tile_v2.sh` | baseline-v2 production, guard, monitor, smoke | 6365af7, c0100d7, 4e35c80, cfb211a, 8763e68 |
+| `baseline_v2/code/scripts/v2b/jump_monitor.py` | `scripts/v2b/jump_monitor.py` | baseline-v2 production, guard, monitor, smoke | 6365af7, c0100d7, 4e35c80, cfb211a, 8763e68 |
+| `baseline_v2/code/scripts/v2b/monitor_loop.sh` | `scripts/v2b/monitor_loop.sh` | baseline-v2 production, guard, monitor, smoke | 6365af7, c0100d7, 4e35c80, cfb211a, 8763e68 |
+| `baseline_v2/code/scripts/v2b/s41b_hc.pbs` | `scripts/v2b/s41b_hc.pbs` | baseline-v2 production, guard, monitor, smoke | 6365af7, c0100d7, 4e35c80, cfb211a, 8763e68 |
+| `baseline_v2/code/scripts/v2b/s41b_post.pbs` | `scripts/v2b/s41b_post.pbs` | baseline-v2 production, guard, monitor, smoke | 6365af7, c0100d7, 4e35c80, cfb211a, 8763e68 |
+| `baseline_v2/code/scripts/v2b/smoke.pbs` | `scripts/v2b/smoke.pbs` | baseline-v2 production, guard, monitor, smoke | 6365af7, c0100d7, 4e35c80, cfb211a, 8763e68 |
+| `baseline_v2/code/scripts/v2b/smoke_check.py` | `scripts/v2b/smoke_check.py` | baseline-v2 production, guard, monitor, smoke | 6365af7, c0100d7, 4e35c80, cfb211a, 8763e68 |
+| `baseline_v2/code/scripts/v6/make_v6.pbs` | `scripts/v6/make_v6.pbs` | inputs v6 conversion and tests | fa9cb5e, 492d0d8, f8d055a |
+| `baseline_v2/code/scripts/v6/make_v6.py` | `scripts/v6/make_v6.py` | inputs v6 conversion and tests | fa9cb5e, 492d0d8, f8d055a |
+| `baseline_v2/code/scripts/v6/test_v6.pbs` | `scripts/v6/test_v6.pbs` | inputs v6 conversion and tests | fa9cb5e, 492d0d8, f8d055a |
+| `baseline_v2/code/scripts/v6/test_v6.py` | `scripts/v6/test_v6.py` | inputs v6 conversion and tests | fa9cb5e, 492d0d8, f8d055a |
+
+`baseline_v2/diffs/vs_0b3e213.diff` = `git diff 0b3e213 8763e68 -- s2storm/data/era5_h5.py s2storm/models/ucs2s.py scripts/bing_ens_stats.py`.
+Written for this update: `baseline_v2/README.md`, the §8 of `KNOWN_ISSUES.md`, the "Baseline v2" section of `README.md`.
+Absolute `/lus/flare/projects/S2Storm/s2storm` paths in these scripts are the Aurora paths as run (job scripts and one-off tools); they were not parameterised.

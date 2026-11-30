@@ -92,7 +92,14 @@ def era5_pl_window(init):
     return O
 
 
-def task_start(init, systems=tuple(B.SYSTEMS)):
+def sel_systems():
+    """BW_SYSTEMS (comma list) restricts the systems of the start / profile phases (default: all of B.SYSTEMS, as in v1.5)."""
+    e = os.environ.get('BW_SYSTEMS', '')
+    return tuple(x for x in e.split(',') if x) or tuple(B.SYSTEMS)
+
+
+def task_start(init, systems=None):
+    systems = systems or sel_systems()
     E, mk = store()
     todo = [s for s in systems if not (OUT / 'start' / s / f'{init:%Y%m%d}.npz').exists()]
     if not todo:
@@ -367,7 +374,7 @@ def tasks(ph):
     if ph == 'start':
         return starts_all()
     if ph == 'profile':
-        return [(s, v) for s in B.SYSTEMS for v in B.WIN_UA]
+        return [(s, v) for s in sel_systems() for v in B.WIN_UA]
     if ph == 'members':
         return [(s, f) for f in MEMBER_FIELDS for s in B.SYSTEMS]
     if ph == 'memberdiag':

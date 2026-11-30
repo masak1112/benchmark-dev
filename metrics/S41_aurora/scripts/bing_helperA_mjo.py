@@ -39,12 +39,14 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--modes', required=True)
     p.add_argument('--out', required=True)
+    p.add_argument('--pairs', default=None, help='a:b,a:b (default: the v1.5 pairs)')
     p.add_argument('--n_boot', type=int, default=1000)
     p.add_argument('--seed', type=int, default=20261111)
     a = p.parse_args(argv)
     rows = []
+    pairs = [tuple(x.split(':')) for x in a.pairs.split(',')] if a.pairs else PAIRS
     for index in ('full', 'winds'):
-        for sa, sb in PAIRS:
+        for sa, sb in pairs:
             A = xr.open_dataset(f'{a.modes}/mjo/perstart_mjo_{index}_{sa}.nc')
             B = xr.open_dataset(f'{a.modes}/mjo/perstart_mjo_{index}_{sb}.nc')
             common = np.intersect1d(A.start.values, B.start.values)
@@ -66,7 +68,7 @@ def main(argv=None):
                 excl = lo > 0 or hi < 0
                 same_sign = np.sign(sub['2019-24']) == np.sign(sub['2025-26']) == np.sign(d)
                 grade = 'robust' if excl and same_sign else ('suggestive' if excl else 'noise')
-                pre = index == 'full' and wn == 'w34' and (sa, sb) == PAIRS[0]
+                pre = index == 'full' and wn == 'w34' and (sa, sb) == ('ucs2s_sstanom', 'ucs2s_plain')
                 rows.append(dict(field=f'mjo_{index}', window=wn, metric='mean_daily_cor', a_sys=sa, b_sys=sb, a=ma, b=mb, diff=d,
                                  ci_lo=lo, ci_hi=hi, n_starts=n, diff_2019_24=sub['2019-24'], diff_2025_26=sub['2025-26'],
                                  diff_no2019=sub['no2019'], grade=grade, same_obs=same,

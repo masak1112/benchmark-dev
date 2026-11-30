@@ -19,7 +19,7 @@ os.environ.setdefault('OMP_NUM_THREADS', '4')
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np  # noqa: E402
 
-R = Path('/lus/flare/projects/S2Storm/s2storm')
+R = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
 OD = R / 'runs/bing/eval/v1.5'
 HA = Path(os.environ.get('HELPERA_DIR', OD / 'helperA'))
 SLIDES = Path(os.environ.get('HELPERA_SLIDES', OD / 'slides'))

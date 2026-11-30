@@ -60,7 +60,7 @@ from pathlib import Path
 
 import numpy as np
 
-R = Path(os.environ.get('S2STORM_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
+R = Path(os.environ.get('S41_ROOT', os.environ.get('S2STORM_ROOT', '/lus/flare/projects/S2Storm/s2storm')))
 DATA = R / 'data'
 V00 = DATA / 'era5_verif00'
 VDAY = DATA / 'era5_verif'
@@ -548,6 +548,10 @@ def h25_members(root: Path, init: date):
 
 IFS_PART = {'t2m': 'p1sfc', 'msl': 'p1sfc', 'tp24': 'p1sfc', 'olr': 'p1sfc', 'z500': 'p1pl', 'u850': 'p1pl', 'u200': 'p1pl',
             'sst': 'p2sfc', 'v850': 'p2plb', 't850': 'p2plb', 'v200': 'p2plb', 't200': 'p2plb'}
+# candidate part files per variable: measurement / reforecast layout (p1sfc, p1pl) or the real-time ECDS split (p1d, p1i, p1z, p1u;
+# runs/bing/ifs/scripts/ifs_ext.py). Fix 2026-11-12: the real-time parts were not found before (only p1sfc/p1pl were looked up).
+IFS_PARTS = {v: (p,) + {'t2m': ('p1d',), 'msl': ('p1i',), 'tp24': ('p1i',), 'olr': ('p1i',), 'z500': ('p1z',), 'u850': ('p1u',),
+                       'u200': ('p1u',)}.get(v, ()) for v, p in IFS_PART.items()}
 IFS_KEY = {'t2m': (('2t', 'avg_2t', 'mean2t'), 0), 'msl': (('msl',), 0), 'tp24': (('tp',), 0), 'olr': (('ttr',), 0),
            'sst': (('sst', 'avg_sst'), 0)}                    # avg_*: recent ecCodes name daily-mean 2t/sst (paramId 228004/...)
 
@@ -593,8 +597,7 @@ def ifs_var_daily(day_dir: Path, v):
     """one variable of one IFS start -> (members, [M, 46, 121, 240] by lead day, sampling kind) in our units, or None.
     Instantaneous fields at step 24k; tp/ttr accumulated from step 0 -> 24-h totals / means ending at step 24k (olr = -dttr/86400);
     2t/sst daily means (stepRange 24(k-1)-24k) at lead k."""
-    part = IFS_PART.get(v)
-    f = day_dir / f'{part}.grib' if part else None
+    f = next((day_dir / f'{p}.grib' for p in IFS_PARTS.get(v, ()) if (day_dir / f'{p}.grib').exists()), None)
     if f is None or not readable(f):
         return None
     sn, lev = _ifs_key(v)

@@ -14,7 +14,7 @@ import pytest
 
 from s41eval import bing_scores as B
 
-R = Path('/lus/flare/projects/S2Storm/s2storm')
+R = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
 WRITER = R / 'runs' / 'bing' / 'writer_test'
 Y, X = 121, 240
 

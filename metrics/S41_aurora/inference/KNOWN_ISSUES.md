@@ -104,3 +104,20 @@ below) and the fix-test summary (`runs/bing/eval/v1.5/fixtest/fixtest_summary.md
 - Bundle `exp16_nvidia_v3.yaml` (`S2S`) has `train_year_start: 1984`; upstream db18364 has 1979 (`configs/resolved_section_diff.txt`).
 - `--mc_dropout` was not passed, so MC dropout is on in the base model (`mc_dropout=True` in the job logs).
 - 9 task attempts failed (exit 1 within 2–29 s) and succeeded on retry. Their logs were overwritten (`hpc/jobs/logs/failed_attempts.jsonl`).
+
+## 8. Update 2026-11-30: causes found and fixed in baseline v2 (`baseline_v2/`)
+- **§1 (+1.1 K day-1 SST jump):** traced to our input files. In the v5 build (`era5_h5.py`, `aurora_bundle_v5/h5data`) `skin_temperature` was
+  finite over the ocean, while in Bing's training store it is NaN there (the loader fills NaN with 270). Only the two soil variables were
+  masked. Fix: `LAND_ONLY = SOIL_VARS + ['skin_temperature']` (`baseline_v2/code/s2storm/data/era5_h5.py`) and the batch conversion
+  `baseline_v2/code/scripts/v6/make_v6.py` → `aurora_bundle_v6/h5data` (everything else bitwise equal to v5; tests in `test_v6.py`).
+  Evidence of the cause: the input-file comparison in `baseline_v2/code/scripts/inputcmp/` (key-by-key against Bing's `.h5` files; variants a, b, b2,
+  c of the day-1 minus day-0 SST) and the brev-script test in `baseline_v2/code/scripts/brevtest/`. Numbers: research-os report
+  `projects/s2storm/reports/2026-11-11_aurora_bing-evaluation.md`, sections "Brev script test" and "Bing input files". The v2b smoke criterion was
+  day-1 minus day-0 global-ocean SST within +-0.1 K of ERA5's (`baseline_v2/code/scripts/v2b/smoke_check.py`); per-start values of the production
+  are logged by `jump_monitor.py` to `runs/bing/hc_v2/jump_log.csv` on Aurora (not copied here).
+- **§2 (seeds repeat across starts):** baseline v2 uses `--seed_offset N` with **N = 1 + 0-based row index of the start in `starts/starts.csv`**
+  (all 404 rows counted, also those not run). The launcher shifts every `torch.manual_seed` / `torch.cuda.manual_seed_all` call inside upstream
+  `predict()` by `100000 * N` (`baseline_v2/code/s2storm/models/ucs2s.py`, class method `predict`), so member m of start s has seed `100000 * N + m`;
+  `N = 0` reproduces upstream. The task generator `baseline_v2/code/scripts/bing_hc_v2_tasks.py` writes `--seed_offset` into every task and into
+  `tasks.jsonl` (`seed_offset` key); the value is also stored in the output file attributes (`seed_offset`).
+- Everything else of baseline v2 (upstream tip 78795b4, flags, yaml, `LAND_ONLY`) is in `baseline_v2/README.md`.

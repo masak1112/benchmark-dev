@@ -1,0 +1,45 @@
+#!/bin/bash
+#PBS -A S2Storm
+#PBS -q debug
+#PBS -l select=1
+#PBS -l walltime=00:40:00
+#PBS -l filesystems=home:flare
+#PBS -j oe
+#PBS -o /lus/flare/projects/S2Storm/s2storm/runs/bing/brevtest/
+#PBS -N s2storm_S41_brev_full
+# Bing's brev script (nvidia_brev_infer_full.sh, her tip 831586d) on Aurora: plain UC-S2S, her flags, one process per (start, member)
+# on its own tile, so batch_idx = 0 and seed = member id = production. Brief 2026-11-23_aurora_bing-brev-script-test.md.
+R=/lus/flare/projects/S2Storm/s2storm; B=$R/runs/bing/brevtest
+module avail frameworks >/dev/null 2>&1; module load frameworks/2026.1.0
+C=$R/code/s41/brev; W=$R/runs/bing/ext/S2S_brev_831586d
+echo "job $PBS_JOBID host $(hostname) code $(git -C $C rev-parse --short HEAD) upstream $(git -C $W rev-parse --short HEAD) start $(date -u)"
+S=/dev/shm/brev; rm -rf $S; mkdir -p $S
+cp -r $R/aurora_bundle_v5/checkpoints_plain_c16 $S/checkpoints_plain
+# blocking: checkpoints her script reads == production bundle (sha256)
+( cd $S/checkpoints_plain && grep -E '\./loaded/' SHA256SUMS | sha256sum -c - ) || { echo "SHA256 FAIL"; exit 3; }
+source $R/runs/bing/env/ucs2s-xpu/bin/activate
+export S2STORM_CODE=$C UCS2S_REPO=$W UCS2S_CLIMATOLOGY=$R/data/placeholder/climatology_placeholder.nc S2STORM_CLIM=
+export PYTHONPATH=$C OMP_NUM_THREADS=8 HDF5_USE_FILE_LOCKING=FALSE PYTHONPYCACHEPREFIX=$B/pycache
+cd $C
+# her flags (nvidia_brev_infer_full.sh) after the second --; --years/--max_dates replaced by --init_dates; --num_members 4 = her NUM_MEMBERS
+HER="--num_members 4 --inference_steps 45 --blend 1.0 --feedback base --base_latent si --mc_dropout off"
+CORES=(1-8 9-16 17-24 25-32 33-40 41-48 53-60 61-68 69-76 77-84 85-92 93-100)
+run () {  # tile tag start member extra-upstream-flags
+  local t=$1 tag=$2 d=$3 m=$4; shift 4
+  local id=${tag}_${d//-/}_m$(printf %02d $m)
+  ZE_AFFINITY_MASK=$t S2STORM_MEMBER_SHARD=$m/4 taskset -c ${CORES[$t]} python -m s2storm.models.ucs2s_xpu --mode dsi --out $B/state/$id.json -- \
+    --run_name ${tag}_${d//-/} --init_dates $d --save_mode hindcast --full_members 0 1 2 3 \
+    --yaml $W/v2.0/config/exp16_nvidia_v3_full.yaml --section S2S \
+    --base_ckpt_rel loaded/3_base_full_state_rollout_finetuned/rollout_ckpt_1000.tar --pp_ckpt_rel loaded/4_postprocess_si/pp_si_ckpt_10800.tar \
+    --ckpt_dir $S/checkpoints_plain --data_dir $R/aurora_bundle_v5/h5data --out_root $B/out --timing_json $B/state/timing/$id \
+    -- $HER "$@" > $B/state/$id.log 2>&1 &
+}
+run 0 brev_full_pp_si 2026-01-05 0
+run 1 brev_full_pp_si 2026-01-05 1
+run 2 brev_full_pp_si 2025-07-07 0
+run 3 brev_full_pp_si 2025-07-07 1
+run 4 brev_full_pp_si 2019-01-03 0
+run 5 brev_full_pp_si 2019-01-03 1
+run 6 brev_base_only 2026-01-05 0 --no_correction
+wait
+echo "exit $(date -u)"; ls -la $B/out/S2S/*/predictions/ 2>&1

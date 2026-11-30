@@ -3,12 +3,13 @@
 and same sign in 2019-24 and 2025-26; suggestive = CI only; noise otherwise), loaders of the modes per-start files."""
 from __future__ import annotations
 
+import os
 from datetime import date
 from pathlib import Path
 
 import numpy as np
 
-R = Path('/lus/flare/projects/S2Storm/s2storm')
+R = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
 MODES = R / 'runs' / 'bing' / 'eval' / 'modes'
 V15 = R / 'runs' / 'bing' / 'eval' / 'v1.5'
 OUTC = V15 / 'helperC'

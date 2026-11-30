@@ -19,7 +19,7 @@ from pathlib import Path
 
 import numpy as np
 
-R = Path("/lus/flare/projects/S2Storm/s2storm")
+R = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
 OUT = R / "runs/bing/eval/ablation/mjo"
 MODES = R / "runs/bing/eval/modes"
 SYS = {

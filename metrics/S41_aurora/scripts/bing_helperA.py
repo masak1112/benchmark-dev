@@ -30,8 +30,8 @@ from s41eval.bing_eval import core as K  # noqa: E402
 from s41eval.bing_eval import data as D  # noqa: E402
 from s41eval.bing_eval import pipeline as P  # noqa: E402
 
-R = Path('/lus/flare/projects/S2Storm/s2storm')
-OD = R / 'runs/bing/eval/v1.5'
+R = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
+OD = Path(os.environ.get('BING_EVAL_OD', R / 'runs/bing/eval/v1.5'))      # v5: BING_EVAL_OD=runs/bing/eval/v2b (v1.5 + ucs2s_v2b)
 CFG = Path(__file__).resolve().parents[1] / 'configs/bing_eval/aurora.yaml'
 SUBSETS = ['all', 'DJF', 'MAM', 'JJA', 'SON']
 MAP_WINDOWS = ['w34', 'w56']

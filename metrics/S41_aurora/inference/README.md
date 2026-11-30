@@ -22,6 +22,15 @@ paths and sha256 sums.
   Monday itself if there is none. All of 2025–26 are Mondays. Generator `code/scripts/bing_start_list.py` (s2storm 791545c), input
   `starts/ecmwf_hindcast_dates_<2019..2024>.yyyymmdd` (from Bing's `intial_dates.zip`), output `starts/starts.csv`.
 
+## Baseline v2 (2026-11-24): corrected inputs, upstream tip 78795b4, per-start seeds
+The rerun of the plain model with the skin-temperature fix is in **`baseline_v2/`** (code, job scripts, run commands; its `README.md`
+lists every difference to the production described above, and `KNOWN_ISSUES.md` §8 records what was found). In short: upstream branch
+`bing_issue_latent_si_c1_condition_full_state_samplers_rollout_anyc_save_v2` tip **78795b4** with Bing's `nvidia_brev_infer_full.sh` flags
+(`--blend 1.0 --feedback base --base_latent si --mc_dropout on --inference_steps 45`, yaml `exp16_nvidia_v3_full.yaml` section `S2S`),
+inputs `aurora_bundle_v6/h5data`, and **`--seed_offset N` with N = 1 + start index in `starts/starts.csv`** (seed of member m = `100000 * N + m`).
+Output `runs/bing/hc_v2/plain/S2S/S41b_plain_<date>/`, evaluated as system `ucs2s_v2b`. The sections above describe the first production only
+(db18364, inputs v5, seeds = member id).
+
 ## Upstream code
 - Repo `github.com/masak1112/S2S`, branch `uc-s2s_v3_multicond`, commit **db18364** (`db18364a9019a1c56caa1ad4910233a1d8a0096b`,
   2026-10-30 "Add DSI multicond inference scripts and ECMWF hindcast date sets"). The Aurora clone is `/lus/flare/projects/S2Storm/s2storm/ext/S2S`,

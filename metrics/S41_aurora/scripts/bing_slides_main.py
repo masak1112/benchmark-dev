@@ -8,13 +8,14 @@ ERA5 #7a7a7a).
 """
 from __future__ import annotations
 
+import os
 import argparse
 import csv
 from pathlib import Path
 
 import numpy as np
 
-R = Path("/lus/flare/projects/S2Storm/s2storm")
+R = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
 OUT = R / "runs/bing/eval/v1.5/slides"
 W, H = 13.33, 7.5
 C = {"sstanom": "#D55E00", "plain": "#0072B2", "fuxi": "#000000", "ifs": "#CC79A7", "era5": "#7a7a7a"}

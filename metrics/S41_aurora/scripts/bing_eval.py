@@ -40,7 +40,7 @@ def main(argv=None):
     p.add_argument('--match', default=None, help='local: only tasks whose id contains this')
     p.add_argument('--a', default='ucs2s_sstanom')
     p.add_argument('--b', default='ucs2s_plain')
-    p.add_argument('--v0', default='/lus/flare/projects/S2Storm/s2storm/runs/bing/scores/v0_ucs2s/scores.csv')
+    p.add_argument('--v0', default=os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm') + '/runs/bing/scores/v0_ucs2s/scores.csv')
     p.add_argument('--set', action='append', default=[], help='override a top-level config key: key=json')
     a = p.parse_args(argv)
     ov = {k: json.loads(v) for k, v in (s.split('=', 1) for s in a.set)}

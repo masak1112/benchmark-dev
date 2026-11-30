@@ -5,11 +5,12 @@ White, 16:9 (13.33 x 7.5 in), Open Sans / DejaVu, base 16 pt, no green, no figur
 """
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import numpy as np
 
-R = Path('/lus/flare/projects/S2Storm/s2storm')
+R = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
 V15 = R / 'runs/bing/eval/v1.5'
 SLIDES = V15 / 'slides'
 EXTRA = V15 / 'helperB' / 'figs'

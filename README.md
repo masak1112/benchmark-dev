@@ -101,8 +101,9 @@ and ERA5. Full description: [`metrics/monsoon/README.md`](metrics/monsoon/README
 
 ### S41 / Aurora evaluation (UC-S2S, FuXi-S2S)
 
-`metrics/S41_aurora/` holds the evaluation and inference code for the S41 UC-S2S hindcasts: fair
-CRPSS, ACC, modes of variability, waves, drift and bias correction, and scorecards. See its README.
+`metrics/S41_aurora/` holds the evaluation and inference code for the S41 UC-S2S hindcasts (including the fixed-input baseline v2b): fair
+CRPSS, ACC, modes of variability, waves, drift and bias correction, scorecards, IFS / ITCZ / land / reliability / spectra analyses and the figure
+scripts. See its README (how to run on Aurora and Derecho, folder map) and `PROVENANCE.md`.
 
 ### MJO
 

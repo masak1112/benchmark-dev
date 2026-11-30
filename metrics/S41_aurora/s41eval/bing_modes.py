@@ -68,8 +68,9 @@ BAND = 15.0
 FIRST = {'default': date(1991, 1, 1), 'mjo': date(1979, 1, 1), 'z500': date(1979, 1, 1)}
 CLIM_BASE = (1991, 2020)
 EOF_YEARS = (1979, 2018)
-SAMPLING = {'ucs2s_sstanom': '00z', 'ucs2s_plain': '00z', 'fuxi': 'day', 'ifs': 'ifs'}   # 'ifs': states 00 UTC, 2t/sst/fluxes (D-1, D]
-SYSTEM_LABEL = {'ucs2s_sstanom': 'UC-S2S SST-anomaly', 'ucs2s_plain': 'UC-S2S plain', 'fuxi': 'FuXi-S2S', 'ifs': 'IFS'}
+SAMPLING = {'ucs2s_sstanom': '00z', 'ucs2s_plain': '00z', 'ucs2s_v2b': '00z', 'fuxi': 'day', 'ifs': 'ifs', 'ifs_rf': 'ifs', 'ifs_rt': 'ifs'}   # 'ifs': states 00 UTC, 2t/sst/fluxes (D-1, D]
+SYSTEM_LABEL = {'ucs2s_sstanom': 'UC-S2S SST-anomaly', 'ucs2s_plain': 'UC-S2S plain', 'ucs2s_v2b': 'UC-S2S v2b', 'fuxi': 'FuXi-S2S', 'ifs': 'IFS',
+                'ifs_rf': 'IFS reforecasts 2019-24 (11 members)', 'ifs_rt': 'IFS real-time 2025-26 (101 members)'}
 NINO34 = (-5.0, 5.0, 190.0, 240.0)
 SEASONS = {'DJF': (12, 1, 2), 'MAM': (3, 4, 5), 'JJA': (6, 7, 8), 'SON': (9, 10, 11)}
 RNG_SEED = 11
@@ -837,7 +838,10 @@ def read_member(path, init: date):
             if v == 'u200' or v.startswith('z') and v != 'z500':
                 continue
             if v in names:
-                f15[v] = fast15(get(v))
+                xv = get(v)
+                if v in NATIVE_DOMAIN and xv.shape[-2:] == (180, 360):
+                    xv = np.where(native_mask(NATIVE_DOMAIN[v]), xv, np.nan).astype(np.float32)
+                f15[v] = fast15(xv)
         if 'olr' in f15:
             f15['olr'] = -f15['olr']
         if 'u150' in f15 and 'u250' in f15:
@@ -915,25 +919,44 @@ def extract_start(system, init: date, files, out_path: Path, log=print):
     return M
 
 
+HC_V2 = Path(os.environ.get('BING_HC_V2', '/lus/flare/projects/S2Storm/s2storm/runs/bing/hc_v2'))
+# (root, sub, run-name prefix); ucs2s_v2b = plain UC-S2S with corrected inputs (run names S41b_plain_<date>, root hc_v2)
+UC_SUB = {'ucs2s_sstanom': (BS.HC, 'sstanom/S2S_SSTANOM', 'S41u_sstanom'), 'ucs2s_plain': (BS.HC, 'plain/S2S', 'S41u_plain'),
+          'ucs2s_v2b': (HC_V2, 'plain/S2S', 'S41b_plain')}
+NATIVE_DOMAIN = {'sst': 'sea', 'swvl1': 'land', 'stl1': 'land'}   # mask fix of bing-eval 4b9a4ea (v1.5): NaN outside the ERA5 domain before the remap
+NATIVE_MASKS = os.environ.get('BING_NATIVE_MASKS', '/lus/flare/projects/S2Storm/s2storm/data/era5_bing_1p5/ucs2s_1deg_masks.npz')
+
+
+@lru_cache(maxsize=2)
+def native_mask(kind):
+    z = np.load(NATIVE_MASKS)
+    return z[kind].astype(bool)
+
+
 def member_files(system, init: date):
     """sorted member h25 files of a start (UC-S2S per-member dirs, FuXi per-start dir)."""
     import glob
     import re
     if system == 'fuxi':
         return BS.h25_members(BS.HC / 'fuxi', init)
-    sub, pre = {'ucs2s_sstanom': ('sstanom/S2S_SSTANOM', 'sstanom'), 'ucs2s_plain': ('plain/S2S', 'plain')}[system]
-    fs = glob.glob(str(BS.HC / sub / f'S41u_{pre}_{init:%Y%m%d}' / 'predictions' / f'*_{init:%Y%m%d}00_ens_*_h25.nc'))
+    root, sub, pre = UC_SUB[system]
+    fs = glob.glob(str(root / sub / f'{pre}_{init:%Y%m%d}' / 'predictions' / f'*_{init:%Y%m%d}00_ens_*_h25.nc'))
     key = lambda f: int(re.search(r'_ens_(\d+)_h25\.nc$', f).group(1))  # noqa: E731
     return sorted([f for f in fs if BS.readable(f)], key=key)
 
 
+IFS_RF_DIR = Path(os.environ.get('BING_IFS_RF_DIR', '/lus/flare/projects/S2Storm/s2storm/runs/bing/ifs_rf/data'))   # bing_ifs_rf_split.py
+
+
 def start_dir(system, init):
-    if system == 'ifs':
+    if system in ('ifs', 'ifs_rt'):
         return BS.IFS_DIR / f'{init:%Y%m%d}'
+    if system == 'ifs_rf':
+        return IFS_RF_DIR / f'{init:%Y%m%d}'
     if system == 'fuxi':
         return BS.HC / 'fuxi' / f'{init:%Y%m%d}'
-    sub, pre = {'ucs2s_sstanom': ('sstanom/S2S_SSTANOM', 'sstanom'), 'ucs2s_plain': ('plain/S2S', 'plain')}[system]
-    return BS.HC / sub / f'S41u_{pre}_{init:%Y%m%d}' / 'predictions'
+    root, sub, pre = UC_SUB[system]
+    return root / sub / f'{pre}_{init:%Y%m%d}' / 'predictions'
 
 
 def extract_path(system, init):

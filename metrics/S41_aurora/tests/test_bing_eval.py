@@ -18,7 +18,7 @@ from s41eval.bing_eval import data as D
 from s41eval.bing_eval import pipeline as P
 from s41eval.bing_eval import stats as ST
 
-R = Path('/lus/flare/projects/S2Storm/s2storm')
+R = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
 CFG = Path(__file__).resolve().parents[1] / 'configs' / 'bing_eval' / 'aurora.yaml'
 
 

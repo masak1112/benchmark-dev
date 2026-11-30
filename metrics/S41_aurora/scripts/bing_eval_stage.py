@@ -39,7 +39,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-R = Path(os.environ.get('S2STORM_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
+R = Path(os.environ.get('S41_ROOT', os.environ.get('S2STORM_ROOT', '/lus/flare/projects/S2Storm/s2storm')))
 VER = R / 'data' / 'era5_bing_1p5'
 CLIM1 = R / 'data' / 'clim_trend_bing_v1'
 STAGES = [R / 'data' / 'clim_trend' / 'stage', R / 'data' / 'clim_trend_bing' / 'stage', CLIM1 / 'stage']
