@@ -7,6 +7,7 @@ NGCM hindcast.
 | key | label | source |
 |---|---|---|
 | `ucs2s_plain` | UC-S2S plain | `hindcasts_bing/plain/S2S/S41u_plain_<YYYYMMDD>` |
+| `ucs2s_v2b` | UC-S2S fixed inputs (v2b, plain V2) | `$MONSOON_V2B_ROOT/plain/S2S/S41b_plain_<YYYYMMDD>` (same file format as plain) |
 | `ucs2s_sstanom` | UC-S2S SST-anomaly | `hindcasts_bing/sstanom/S2S_SSTANOM/S41u_sstanom_<YYYYMMDD>` |
 | `fuxi` | FuXi-S2S | `hindcasts_bing/fuxi/<YYYYMMDD>/mNN_h25.nc` (1.5°) |
 | `<key>_bc` | … (bias-corr.) | the three above after `bias_correct.py` |
@@ -55,6 +56,19 @@ python run_onset_core.py --model fuxi_bc --init-mode common --step 7     # weekl
 python raw_forecast_metrics.py --model ucs2s_sstanom --init-mode native --months 5 6 7 8 9
 python compare_models.py --init-mode common native
 ```
+
+## Running on Aurora / the fixed-input model (v2b)
+
+Roots are config values with environment overrides: `MONSOON_RAW_ROOT` (plain, sstanom, fuxi),
+`MONSOON_V2B_ROOT` (v2b), `MONSOON_REGRID` (2-deg files), `MONSOON_OUT` (results), `MONSOON_DATA`.
+Aurora: `MONSOON_RAW_ROOT=/lus/flare/projects/S2Storm/s2storm/runs/bing/hc`,
+`MONSOON_V2B_ROOT=/lus/flare/projects/S2Storm/s2storm/runs/bing/hc_v2`. Derecho: the v2b default
+(`/glade/derecho/scratch/jhayron/hindcasts_bing_v2b`) is a placeholder, TODO set it once the files are copied.
+`MONSOON_INCLUDE_V2B=1` adds `ucs2s_v2b` to `COMPARISON_SET` (off by default). `postprocess_ucs2s.py --months 5 6 7`
+processes only the May-Jul starts. `pbs/aurora_v2b.pbs` runs postprocess, onset core and the rainfall
+metrics (`raw_forecast_metrics.py --skip indices mok`) for v2b, plain and FuXi on one Aurora CPU node.
+The ERA5 1-deg index file (`era5_indices.py`, Derecho path) is not available on Aurora, so circulation
+indices and LLJ onset are not run there. Methods are unchanged.
 
 ## Postprocessing the new format
 

@@ -204,11 +204,15 @@ def main():
     ap.add_argument("--model", required=True, choices=[k for k, v in C.MODELS.items() if "raw_dir" in v])
     ap.add_argument("--years", nargs="+", default=["ALL"])
     ap.add_argument("--workers", type=int, default=32)
+    ap.add_argument("--months", nargs="+", type=int, default=None,
+                    help="only inits in these months (default: all); e.g. 5 6 7 for the onset benchmark")
     ap.add_argument("--overwrite", action="store_true")
     ap.add_argument("--check-cdo", action="store_true", help="compare regridding with CDO on one member and exit")
     a = ap.parse_args()
 
     inits_all = list_inits(a.model)
+    if a.months:
+        inits_all = inits_all[inits_all.month.isin(a.months)]
     years = sorted(set(inits_all.year)) if a.years == ["ALL"] else [int(y) for y in a.years]
     print(f"{a.model}: {len(inits_all)} inits in {inits_all.min():%Y-%m-%d}..{inits_all.max():%Y-%m-%d}; years {years}")
 

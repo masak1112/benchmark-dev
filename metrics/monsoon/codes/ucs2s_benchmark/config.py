@@ -49,7 +49,19 @@ CORE_RELIABILITY = _core("realibility_diagram", "onset_reliability_diagram_cmz.p
 CORE_SKILL = _core("probabilistic_skill_scores", "binned_skill_score_cmz.py")
 
 # Raw UC-S2S hindcasts (new format)
-RAW_ROOT = Path("/glade/derecho/scratch/jhayron/hindcasts_bing")
+# Derecho default; on Aurora set MONSOON_RAW_ROOT=/lus/flare/projects/S2Storm/s2storm/runs/bing/hc
+# (same plain/S2S, sstanom/S2S_SSTANOM, fuxi/<date>/mNN_h25.nc layout).
+RAW_ROOT = Path(_os.environ.get("MONSOON_RAW_ROOT", "/glade/derecho/scratch/jhayron/hindcasts_bing"))
+
+# UC-S2S with the fixed inputs ("v2b", plain V2): same file format as `plain`, own root.
+# Aurora: MONSOON_V2B_ROOT=/lus/flare/projects/S2Storm/s2storm/runs/bing/hc_v2
+#   (plain/S2S/S41b_plain_<YYYYMMDD>/predictions/pangu_plasim_S41b_plain_<YYYYMMDD>_24h_45step_<YYYYMMDD>00_ens_<k>_h25.nc,
+#    403 starts x 30 members).
+# TODO(Derecho): the default below is a placeholder; set it once the v2b files are copied there.
+V2B_ROOT = Path(_os.environ.get("MONSOON_V2B_ROOT", "/glade/derecho/scratch/jhayron/hindcasts_bing_v2b"))
+
+# Regridded 2-deg files; default inside the data folder, override to keep them out of the checkout.
+REGRID = Path(_os.environ.get("MONSOON_REGRID", str(DATA / "regrid_out")))
 
 # ERA5 at 1 deg (same 180x360 grid as UC-S2S), 6-hourly, one file per year
 ERA5_DIR = Path("/glade/campaign/univ/uchi0014/yqsun/pangu_s2s/newdata")
@@ -68,6 +80,8 @@ CLIM_YEARS = list(range(1991, 2019))      # anomaly + CRPSS reference climatolog
 
 # Models compared in "common" init mode (dates shared by all of them)
 COMPARISON_SET = ["ucs2s_plain", "ucs2s_sstanom", "fuxi", "ngcm"]   # matched on hindcast start date
+if _os.environ.get("MONSOON_INCLUDE_V2B"):        # opt-in: also require the fixed-input UC-S2S starts
+    COMPARISON_SET.append("ucs2s_v2b")
 
 # ----------------------------------------------------------------------------
 # Model registry
@@ -88,37 +102,49 @@ MODELS = {
         label="UC-S2S plain",
         raw_dir=RAW_ROOT / "plain" / "S2S",
         run_prefix="S41u_plain",
-        tp_dir=DATA / "regrid_out" / "ucs2s_plain",
+        tp_dir=REGRID / "ucs2s_plain",
         tp_var="tp",
         dims=dict(init="init_time", member="member", lead="day"),
         day_offset=0,
         n_members=30,
-        indices_dir=DATA / "regrid_out" / "ucs2s_plain" / "indices",
+        indices_dir=REGRID / "ucs2s_plain" / "indices",
         color="#1f77b4",
+    ),
+    "ucs2s_v2b": dict(
+        label="UC-S2S fixed inputs (v2b)",
+        raw_dir=V2B_ROOT / "plain" / "S2S",
+        run_prefix="S41b_plain",
+        tp_dir=REGRID / "ucs2s_v2b",
+        tp_var="tp",
+        dims=dict(init="init_time", member="member", lead="day"),
+        day_offset=0,
+        n_members=30,
+        indices_dir=REGRID / "ucs2s_v2b" / "indices",
+        color="#000000",
     ),
     "ucs2s_sstanom": dict(
         label="UC-S2S SST-anomaly",
         raw_dir=RAW_ROOT / "sstanom" / "S2S_SSTANOM",
         run_prefix="S41u_sstanom",
-        tp_dir=DATA / "regrid_out" / "ucs2s_sstanom",
+        tp_dir=REGRID / "ucs2s_sstanom",
         tp_var="tp",
         dims=dict(init="init_time", member="member", lead="day"),
         day_offset=0,
         n_members=30,
-        indices_dir=DATA / "regrid_out" / "ucs2s_sstanom" / "indices",
+        indices_dir=REGRID / "ucs2s_sstanom" / "indices",
         color="#d62728",
     ),
     "fuxi": dict(
         label="FuXi-S2S",
         raw_dir=RAW_ROOT / "fuxi",
         raw_layout="fuxi",                 # <raw_dir>/<YYYYMMDD>/mNN_h25.nc, 1.5 deg, lat N->S
-        tp_dir=DATA / "regrid_out" / "fuxi_s2s_bing",
+        tp_dir=REGRID / "fuxi_s2s_bing",
         tp_var="tp",
         dims=dict(init="init_time", member="member", lead="day"),
         day_offset=0,
         init_shift_days=1,                 # lead_day 0 = ERA5 daily mean of start day (dropped)
         n_members=30,
-        indices_dir=DATA / "regrid_out" / "fuxi_s2s_bing" / "indices",
+        indices_dir=REGRID / "fuxi_s2s_bing" / "indices",
         index_obs=dict(suffix="_day", shift=-1),   # FuXi fields are daily means of UTC day D+L
         color="#eda100",
     ),
@@ -160,11 +186,11 @@ BC_TRAIN_YEARS = list(range(2019, 2025))      # starts with verifying observatio
 for _b in BC_BASES:
     _m = {k: v for k, v in MODELS[_b].items() if k not in ("raw_dir", "raw_layout", "run_prefix")}
     _m.update(label=MODELS[_b]["label"] + " (bias-corr.)", bc_of=_b,
-              tp_dir=DATA / "regrid_out" / f"{_b}_bc", indices_dir=DATA / "regrid_out" / f"{_b}_bc" / "indices")
+              tp_dir=REGRID / f"{_b}_bc", indices_dir=REGRID / f"{_b}_bc" / "indices")
     MODELS[f"{_b}_bc"] = _m
 
 # Order used in tables and figures
-MODEL_ORDER = ["ucs2s_plain", "ucs2s_plain_bc", "ucs2s_sstanom", "ucs2s_sstanom_bc",
+MODEL_ORDER = ["ucs2s_plain", "ucs2s_plain_bc", "ucs2s_v2b", "ucs2s_sstanom", "ucs2s_sstanom_bc",
                "fuxi", "fuxi_bc", "ngcm"]
 
 # Weekly onset bins for the probabilistic skill scores (step 7 of run_onset_core.py)
