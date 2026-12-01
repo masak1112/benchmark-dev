@@ -74,13 +74,15 @@ OUT_ROOT = Path(_os.environ.get("MONSOON_OUT", str(REPO / "codes" / "output" / "
 # ----------------------------------------------------------------------------
 EVAL_YEARS = list(range(2019, 2025))      # IMD_2by2 and ERA5 both end in 2024
 ONSET_INIT_MONTHS = (5, 6, 7)             # inits 1 May - 31 Jul (as before)
-MEM_NUM = 30                              # UC-S2S has 30 members; NGCM subsampled
+MEM_NUM = int(_os.environ.get("MONSOON_MEM_NUM", 30))   # UC-S2S has 30 members; NGCM subsampled; env: matched-member runs (e.g. 11 for IFS)
 CLIM_YEARS = list(range(1991, 2019))      # anomaly + CRPSS reference climatology
                                           # (ends before the first verification year)
 
 # Models compared in "common" init mode (dates shared by all of them)
 COMPARISON_SET = ["ucs2s_plain", "ucs2s_sstanom", "fuxi", "ngcm"]   # matched on hindcast start date
-if _os.environ.get("MONSOON_INCLUDE_V2B"):        # opt-in: also require the fixed-input UC-S2S starts
+if _os.environ.get("MONSOON_COMPARISON_SET"):    # e.g. "ucs2s_v2b,ucs2s_plain,fuxi,ifs_rf" (NGCM data not on Aurora)
+    COMPARISON_SET[:] = _os.environ["MONSOON_COMPARISON_SET"].split(",")
+elif _os.environ.get("MONSOON_INCLUDE_V2B"):        # opt-in: also require the fixed-input UC-S2S starts
     COMPARISON_SET.append("ucs2s_v2b")
 
 # ----------------------------------------------------------------------------
@@ -121,6 +123,18 @@ MODELS = {
         n_members=30,
         indices_dir=REGRID / "ucs2s_v2b" / "indices",
         color="#000000",
+    ),
+    # ECMWF IFS reforecast (S2S database, control + 10 = 11 members), regridded by ifs_rf_to_tp.py.
+    # Aurora source: MONSOON_IFS_RF_ROOT=/lus/flare/projects/S2Storm/s2storm/runs/bing/ifs_rf/data (<date>/p1sfc.grib).
+    # tp = 24 h total ending at init + k days 00 UTC, as UC-S2S -> day_offset 0 (see README, lead check vs IMD).
+    "ifs_rf": dict(
+        label="IFS reforecast",
+        tp_dir=REGRID / "ifs_rf",
+        tp_var="tp",
+        dims=dict(init="init_time", member="member", lead="day"),
+        day_offset=0,
+        n_members=11,
+        color="#CC79A7",
     ),
     "ucs2s_sstanom": dict(
         label="UC-S2S SST-anomaly",
