@@ -1,0 +1,29 @@
+#!/bin/bash
+# Period evaluation 2025-26 on one debug node: (1) reduce the IFS real-time starts not reduced yet, (2) score all systems / fields (phase 2).
+# qsub -A S2Storm -q debug -l select=1 -l walltime=01:00:00 -l filesystems=home:flare -N s2storm_period2526_score scripts/pbs/period_2025_26.pbs
+#PBS -j oe
+cd "${PBS_O_WORKDIR:-$PWD}"
+module load frameworks/2026.1.0
+set -u
+export AURORA_ROOT=${AURORA_ROOT:-/lus/flare/projects/S2Storm/s2storm}
+export PYTHONPATH=$AURORA_ROOT/envs/bing_pylib
+export OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 HDF5_USE_FILE_LOCKING=FALSE
+CFG=configs/bing_eval/period_2025_26.yaml; TAG=period_2025_26; PAR=${PAR:-10}
+OD=$AURORA_ROOT/runs/bing/eval/$TAG
+python3 scripts/bing_eval.py tasks --config $CFG --tag $TAG --phase reduce >/dev/null
+python3 scripts/bing_eval.py tasks --config $CFG --tag $TAG --phase 2 >/dev/null
+echo "== reduce ifs_rt $(date -u +%T)"
+python3 - <<PY | xargs -P $PAR -I{} bash -c '{}'
+import json
+for l in open("$OD/tasks_phasereduce.jsonl"):
+    t = json.loads(l)
+    if t["id"].startswith("reduce_ifs_rt_"): print(t["cmd"])
+PY
+echo "== score $(date -u +%T)"
+python3 - <<PY | xargs -P $PAR -I{} bash -c '{}'
+import json
+for l in open("$OD/tasks_phase2.jsonl"):
+    t = json.loads(l)
+    if not t["id"].startswith("climcheck"): print(t["cmd"])
+PY
+echo "== done $(date -u +%T)"
