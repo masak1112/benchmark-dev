@@ -1,0 +1,2238 @@
+# Manifest of scripts/make_export.py (export of the pre-plot evaluation metrics). One entry per file group; descriptions end up in the README of the export.
+readme_header: '# export_metrics — evaluation metrics of the S2S hindcasts, before plotting
+
+
+  Made {made} on Aurora from branch `{branch}` of github.com/masak1112/benchmark-dev, commit `{commit}`, by `metrics/aurora/scripts/make_export.py` with the manifest
+
+  `metrics/aurora/configs/export_metrics.yaml`. For Bing, so that she does not recompute the metrics behind the v6 / v6b / v6c / v6d figures.
+
+  Source on Aurora (Globus collection alcf#dtn_flare): `/S2Storm/s2storm/runs/bing/export_metrics/` (= `/lus/flare/projects/S2Storm/s2storm/runs/bing/export_metrics/`).
+
+  Destination: `/glade/derecho/scratch/jhayron/data_bing/export_metrics/`. Checksums: `SHA256SUMS` (`sha256sum -c SHA256SUMS`). The run log (commit, checks) is `export_log.json`.
+
+  **MJO / RMM is not here**: it is in the separate export `/glade/derecho/scratch/jhayron/data_bing/export_rmm/` (on Aurora `runs/bing/export_rmm/`, README there).
+
+  The separate 2025–26 evaluation is in `period_2025_26/` (same layout, own README section at the end of this file).
+
+
+  ## Systems (labels used in the figures; the keys are the `system` values in the files)
+
+  | key | label | members | starts |
+
+  |---|---|---|---|
+
+  | `ucs2s_v2b` | UC-S2S fixed inputs (baseline v2b, corrected inputs, per-start seeds) | 30 | 403 weekly Mondays 2019-01-07 … 2026-09-21 |
+
+  | `ucs2s_plain` | UC-S2S old inputs (first production; inputs with the skin-temperature error) | 30 | 403 (402 in some helper caches) |
+
+  | `fuxi` | FuXi-S2S | 30 | 404 (to 2026-09-28) |
+
+  | `ifs_rf` | IFS reforecast 2019–24 (model version 2025) | 11 | 307 (IFS reforecast dates matched to the Mondays) |
+
+  | `ucs2s_sstanom` | UC-S2S SST-anomaly model, old inputs, affected by the skin-temperature bug (only where it already existed; optional entries) | 30 | 403 |
+
+  Tables labelled "v2b" / "plain" in some older CSVs mean fixed / old inputs. The IFS real-time forecasts (`ifs_rt`) are not part of this export (they are in `period_2025_26/`), except in the ITCZ tables, whose "ifs" rows
+  pool reforecast and real-time starts (see the ITCZ entries).
+
+
+  ## Conventions that hold for every file unless the entry says otherwise
+
+  - **Grid and regions:** conservative 1.5° grid (WeatherBench2 layout, 121 × 240; scores store lat 90…−90, lon 0…358.5); regions: `global`, `tropics` (20°S–20°N), `nh_extratropics`, `sh_extratropics`, `conus`, `land` (ERA5
+  land–sea mask ≥ 0.5; the v6b land tables use a stricter mask without Antarctica and the Greenland ice sheet, stated in their entries), `ocean`; cos-lat weighted area means.
+
+  - **Windows:** `w1` … `w6` = lead days 1–7 … 36–42, `w34` = days 15–28, `w56` = days 29–42 (window means).
+
+  - **Verification sampling:** UC-S2S 00 UTC states (daily means for fluxes), FuXi daily means, IFS 00 UTC states (2 m temperature, SST and fluxes: 24 h ending at the step). Each system is verified against ERA5 with its own
+  sampling.
+
+  - **Reference climatologies:** `fixed` = 30-member same-calendar-date ERA5 ensemble 1991–2020; `trend` = the same ensemble shifted along the 1991–2025 linear trend to the start year. Skill scores (CRPSS) are 1 − CRPS(forecast)/CRPS(reference),
+  fair CRPS (Ferro 2014).
+
+  - **Drift correction** (`dc`): the lead-dependent mean error (per grid point and window) is removed leave-one-year-out, estimated from the starts of the other years within ±30 days of calendar date; `raw` = not corrected.
+  For the AI systems the training set is all 403/404 starts (2019–26), also when the score is shown for the 307 common starts; `ifs_rf` is corrected with its own 2019–24 starts.
+
+  - **Start sets:** *own starts* = every start a system has (403/404; 307 for `ifs_rf`); *common starts* = the 307 starts shared with the IFS reforecast (OLR: 185); the entry says which one a file uses. IFS reforecast comparisons:
+  n = 307; AI-only comparisons: 403 starts 2019–26.
+
+  - **Ensemble sizes:** 30 members for the AI systems, 11 for the IFS reforecast. "11-member" scores of the AI systems are the mean over 10 random 11-member draws (numpy rng seed 11). The fair CRPS accounts for the member
+  count.
+
+  - **Bootstrap and grades:** confidence intervals are 95 % percentile intervals of a moving-block bootstrap over starts in date order (block 4, 1,000 draws; seeds are in the entries). Grade of a difference A − B (`aurora_eval.bing_eval.stats.grade`):
+  **robust** = the CI excludes 0 and the mean difference has the same sign in both halves of the record; **suggestive** = the CI excludes 0 but the halves disagree; **noise** = the CI includes 0. The halves are 2019–24 vs
+  2025–26 for the pairs with 403 starts (fixed vs old inputs, fixed vs FuXi) and 2019–21 vs 2022–24 for the IFS pairs (307 starts); `half1`/`half2` columns of `paired_by_week.csv` therefore mean different periods by pair (stated
+  in that entry).
+
+  - **Time axes in NetCDF files:** `start` = days since 1970-01-01 (proleptic Gregorian) of the 00 UTC initialisation; lead 0 … 45 days where a `lead` axis exists. Booleans are stored as 0/1 int8, strings as variable-length
+  strings.
+
+  - **No member-level forecast fields** are exported (only ensemble means, region means, histograms, counts and scores). Excluded on purpose (size or content): per-point CRPS / ensemble-mean / drift arrays of the score directories
+  (about 100 GB), the reduced member window means (574 GB), full `maps_*.nc`, 3° grid scores, daily field extracts.
+
+  - **How to recompute any file:** the `producer` line of each entry names the script in `metrics/aurora/` of the same commit; the export itself: `python scripts/make_export.py --manifest configs/export_metrics.yaml --out
+  <dir>` (reads only; runs on a login node, about 20 min).
+
+  - **Environment:** frameworks python 3.12 (`module load frameworks/2026.1.0`) with netCDF4, numpy, pandas, pyyaml (`metrics/aurora/environment.yml`).
+
+  '
+readme_footer: '
+
+  ## Open points / caveats
+
+  See the `notes` lines of the entries (UNVERIFIED marks what could not be checked against a script or file).
+
+  '
+entries:
+- id: doc_captions_numbers
+  family: skill
+  conv: copy
+  optional: false
+  srcs: []
+  dst: docs/
+  params:
+    pairs:
+    - - v1.5/slides_v6/{captions_v6_A,captions_v6_W,captions_v6_R,numbers_v6_A,numbers_v6_W,numbers_v6_R}.md
+      - docs/
+    - - v1.5/slides_v6b/{captions_v6b_A,numbers_v6b_A}.md
+      - docs/
+  what: Figure captions with the numbers drawn and the source table of each figure id (captions) and the full number tables in markdown (numbers). Text only; they are the mapping figure id -> source file.
+  dims_units: markdown
+  systems: four systems
+  starts: as in captions
+  members: as in captions
+  reference: as in captions
+  drift: dc
+  grading_rule: stated inside numbers_v6_W.md section 2 (package grade rule) and numbers_v6_R.md
+  producer: bing_slides_v6_A.py / bing_v6_W_figs.py / bing_v6_W_numbers.py / bing_v6_R_rel.py / bing_v6b_A_land.py figs
+  figures: all of A*, W*, A04L*, A09L*
+  notes: Source paths in captions are absolute Aurora paths; the exported tree uses the dst names above (a path map is needed in the README).
+- id: skill_crpss_by_week_4sys
+  family: skill
+  conv: copy
+  optional: false
+  srcs: []
+  dst: crpss_by_week/crpss_by_week_4sys_common_starts.csv
+  params:
+    pairs:
+    - - v1.5/slides_v6/tables_W/crpss_by_week_4sys.csv
+      - crpss_by_week/crpss_by_week_4sys_common_starts.csv
+  what: Pooled CRPSS with bootstrap CI for four systems, six fields, 8 windows, six regions, both references, on the IFS-reforecast common starts. 2208 rows. Source table of the by-week curves.
+  dims_units: columns system, field, window, region (conus,global,land,nh_extratropics,ocean,tropics), metric (crpss), reference (fixed|trend), value, ci_lo, ci_hi, v_half1 (2019-21), v_half2 (2022-24), n_starts, members,
+    first, last
+  systems: ucs2s_plain, ucs2s_v2b, fuxi, ifs_rf
+  starts: common n=307 (2019-01-07..2024-12-23); OLR n=185 for all four systems (ifs_rf has no sst rows)
+  members: 30 / 11
+  reference: fixed and trend
+  drift: dc
+  grading_rule: 'no grade. CI: 95 % percentile of moving-block bootstrap, block 4, 1,000 draws, seed 20261113; v_half = same statistic in 2019-21 and 2022-24'
+  producer: figures/bing_v6_W_tables.py (default mode; bing_slides_v3_A_tables.system_rows method; reads perstart_dc.nc through bing_ifs_compare.Sys)
+  figures: W01, W01a (by-week curves, 6 fields; all 12 pngs), W06 (w34 vs w56)
+  notes: Values are identical (max |diff| 0 on all 2208 key matches) to the crpss rows of skill_system_common_4s; keep both or drop one (W01 reads this file, A03/A09 the other).
+- id: skill_diffmaps
+  family: skill
+  conv: copy
+  optional: false
+  srcs: []
+  dst: maps/diffmaps/
+  params:
+    pairs:
+    - - v1.5/slides_v6/work_A/ha4/diffmaps/diff_ucs2s_v2b_vs_{ifs_rf,ucs2s_plain}_{t2m,tp24}.nc
+      - maps/diffmaps/
+    - - v1.5/slides_v5/work_A/diffmaps/diff_ucs2s_v2b_vs_fuxi_{t2m,tp24}.nc
+      - maps/diffmaps/
+  what: Paired per-grid-point differences UC-S2S fixed inputs (A) minus B (old inputs / FuXi / IFS reforecast) for CRPSS (each vs its own reference CRPS) and centred ACC, with bootstrap p-values and FDR significance, t2m and
+    rainfall, windows w34 and w56, seasons all/DJF/MAM/JJA/SON.
+  dims_units: 'vars {crpss,acc}_{fixed,trend}_{d (difference A-B), p (two-sided bootstrap-SE p), a (A score), b (B score)} and *_sig (int8 FDR flag) [subset(5: all,DJF,MAM,JJA,SON) x window(2: w34,w56) x lat(121, 90..-90)
+    x lon(240)], n_starts[subset,window], fdr_p_threshold[key(4),subset,window]; dimensionless; attrs a_sys, b_sys, field, same_verif, alpha_fdr=0.1, block=4, n_draws=1000, description'
+  systems: pairs ucs2s_v2b - {ucs2s_plain, fuxi, ifs_rf}
+  starts: 'pair starts: vs old inputs and vs FuXi n=403 (all 2019-26; subsets 99/105/106/93 per season), vs IFS n=307 (2019-24; seasons 76/78/76/77)'
+  members: 30 vs 30; vs IFS CRPSS 30 vs 11 and ACC at 11 members for both
+  reference: fixed and trend
+  drift: dc
+  grading_rule: No grade. p from bootstrap SE (block 4, 1,000 draws, seed 20261112, archive/bing_helperA.py diffmap), Wilks FDR alpha 0.1 per map; A06 figures show dots where *_sig=1 on the trend-reference CRPSS difference
+  producer: 'figures/archive/bing_helperA.py diffmap --a ucs2s_v2b --b <b> --field <f> --out slides_v6/work_A (BING_EVAL_OD=slides_v6/work_A/ev4; PBS job 9126034); FuXi pair: same script via figures/earlier_sets/bing_v5_A_run.py
+    stage1 (slides_v5/work_A)'
+  figures: A06a_4s, A06a_4s_w56 (t2m), A06b_4s, A06b_4s_w56 (rainfall)
+  notes: Maps are paired on each pair's own common starts (403 vs 307).
+- id: skill_fix6_old_new_fuxi
+  family: skill
+  conv: copy
+  optional: false
+  srcs: []
+  dst: paired/fix6_w34_old_new_fuxi_4s.csv
+  params:
+    pairs:
+    - - v1.5/slides_v6/work_A/tables_4s/fix6_w34_old_new_fuxi_4s.csv
+      - paired/fix6_w34_old_new_fuxi_4s.csv
+  what: Weeks 3-4 CRPSS (trend ref.) of old inputs, fixed inputs and FuXi per field (globe, tropics) with 95 % CI on the 403 pair starts and the paired fixed-minus-old difference with grade. 12 rows.
+  dims_units: columns field, region, n_starts, n_starts_fuxi, old/old_lo/old_hi, new/new_lo/new_hi, fuxi/fuxi_lo/fuxi_hi (CRPSS), diff/diff_lo/diff_hi (fixed - old), grade, paired_n
+  systems: ucs2s_plain (old), ucs2s_v2b (new), fuxi
+  starts: 403 (all 2019-26)
+  members: '30'
+  reference: trend
+  drift: dc
+  grading_rule: package grade rule with halves 2019-24 / 2025-26 (robust/suggestive/noise)
+  producer: figures/bing_slides_v6_A.py FIX6 (fix6_rows4; paired columns from slides_v5/tables_A/paired_v2b_minus_plain.csv)
+  figures: FIX6_4s
+- id: skill_land_perstart
+  family: skill
+  conv: land_perstart
+  optional: false
+  srcs: []
+  dst: land/perstart_land_masks_<system>.nc
+  params:
+    systems:
+    - ucs2s_v2b
+    - ucs2s_plain
+    - fuxi
+    - ifs_rf
+    fields:
+    - t2m
+    - tp24
+    - z500
+    - u850
+    - olr
+  what: OPTIONAL. Per-start cos-lat means over the 5 masks (all, land_pkg, ocean_pkg, land, land_tropics) of CRPS, reference CRPS (fixed/trend) and, for t2m/tp24, tercile RPS/RPS_clim and Brier scores of the 10th/90th-percentile
+    events; windows w34 and w56. Derived scores only.
+  dims_units: crps/cc_fixed/cc_trend [start,2 windows,5 masks]; rps_*, rpscl_* same; bs_f_*, bs_c_* [start,2,5,2 events(lo,hi)]; used [start,2] bool; starts, masks, windows, members (30; ifs 11)
+  systems: four systems
+  starts: 403 (FuXi 404; ifs_rf 307; ifs olr 185)
+  members: 30 / 11
+  reference: fixed, trend
+  drift: dc
+  grading_rule: none
+  producer: figures/bing_v6b_A_landscore.py <system> <field> [crps|full] (PBS, work_A/run_land.sh)
+  figures: inputs of skill_land_v6b / ensemble_bss_land_v6b
+  notes: Not needed to plot; allows recomputing land tables.
+- id: skill_land_v6b
+  family: skill
+  conv: copy
+  optional: false
+  srcs: []
+  dst: land/
+  params:
+    pairs:
+    - - v1.5/slides_v6b/work_A/tables/system_land_all.csv
+      - land/
+    - - v1.5/slides_v6b/work_A/tables/paired_land_crpss.csv
+      - land/
+  what: 'Land versions (v6b mask: lsm>=0.5 without Antarctica and Greenland): CRPSS and tercile RPSS with CI per system/field/window/mask (560 rows) and paired CRPSS differences fixed minus others on land and tropical land
+    (60 rows).'
+  dims_units: 'system_land_all: columns system, field (t2m,tp24,z500,u850,olr), window (w34,w56), region (all, land_pkg [package land], ocean_pkg, land [v6b], land_tropics), metric (crpss|rpss), reference, value, ci_lo, ci_hi,
+    v_half1, v_half2, n_starts, members, first, last. paired_land_crpss: a, b, field, window, region (land|land_tropics), diff, ci_lo, ci_hi, half1, half2, grade, n_starts'
+  systems: ucs2s_v2b, ucs2s_plain, fuxi, ifs_rf
+  starts: 'system_land_all: common n=307 (OLR 185). Paired: ucs2s_plain and fuxi pairs n=403 (halves 2019-24 / 2025-26, paired403 stage), ifs_rf pair n=307/185 (halves 2019-21 / 2022-24)'
+  members: 30 / 11
+  reference: fixed, trend
+  drift: dc
+  grading_rule: 'system rows: block 4, 1,000 draws, seed 20261113 (no grade); paired: seed 20261111, robust/suggestive/noise as above (halves depend on pair)'
+  producer: figures/bing_v6b_A_land.py tables (+ paired403) from per-start land npz of bing_v6b_A_landscore.py (work_A/land/*.npz)
+  figures: A09L_4s, A09L_4s_w56, A04La/Lb_4s(+_w56) (RPSS panels), numbers_v6b_A.md
+  notes: 'work_A/tables/system_common_4s.csv (v6b) is the same rows with region land renamed ''global'' and land_tropics renamed ''tropics'' so that v6 figure code is reused: same data, DIFFERENT meaning of ''global'': exported
+    only the *_land_all version (the renamed duplicate is excluded).'
+- id: skill_landocean_common_4s
+  family: skill
+  conv: copy
+  optional: false
+  srcs: []
+  dst: landocean/landocean_common_4s.csv
+  params:
+    pairs:
+    - - v1.5/slides_v6/work_A/tables_4s/landocean_common_4s.csv
+      - landocean/landocean_common_4s.csv
+  what: CRPSS over land and over ocean separately, per region (global, tropics, 20-90N, 90-20S, CONUS), t2m / tp24 / z500, w34 and w56.
+  dims_units: columns system, field, window (w34,w56), region (conus,global,nh_extratropics,sh_extratropics,tropics), surface (land|ocean), reference, crpss, ci_lo, ci_hi, v_half1, v_half2, n_starts; 480 rows
+  systems: four systems
+  starts: common n=307
+  members: 30 / 11
+  reference: fixed, trend
+  drift: dc
+  grading_rule: no grade; block 4, 1,000 draws, seed 20261113
+  producer: figures/bing_v6_A_landocean.py (bing_slides_v3_A_tables.landocean_rows with window loop; uses work_A/ha4/landocean per-start arrays lo_<sys>_<field>.npz)
+  figures: A07_4s, A07_4s_w56
+  notes: Here 'land' = package land (lsm>=0.5, includes Antarctica and Greenland); the v6b land tables use the stricter mask.
+- id: skill_maps_crpss_dc
+  family: skill
+  conv: maps_crpss
+  optional: false
+  srcs: []
+  dst: maps/crpss_maps_dc_<field>_g15.nc
+  params:
+    systems:
+      ucs2s_v2b: v2b/score
+      ucs2s_plain: v2b/score
+      fuxi: v2b/score
+      ifs_rf: ifs/score
+    fields: &id001
+    - t2m
+    - tp24
+    - z500
+    - u850
+    - olr
+    - sst
+    vars:
+    - crpss_fixed_dc
+    - crpss_trend_dc
+    subsets:
+    - pooled|all
+    - 2019-24|all
+    - 2025-26|all
+    dst_dir: maps
+  what: 'Per-grid-point CRPSS (fixed and trend-adjusted reference) on the 121x240 grid, per lead window, drift-corrected, for each system on ITS OWN starts. These are the ''CRPSS maps weeks 1-6, w34, w56'' (the v6 figures
+    draw only t2m/tp24 weeks 3-6 and w34/w56 difference maps, from other files: see skill_maps_w3to6_common and skill_diffmaps).'
+  dims_units: 'source: subset(7: pooled|all, 2019-24|all, 2025-26|all, pooled|DJF, pooled|MAM, pooled|JJA, pooled|SON) x window(8) x lat(121, 90..-90) x lon(240, 0..358.5, 1.5 deg); dimensionless; NaN where not scored. Verified:
+    no NaN in tp24 pooled|all trend w34.'
+  systems: ucs2s_v2b, ucs2s_plain, fuxi, ifs_rf
+  starts: 'OWN starts, NOT common: subset 2019-24|all = 313 (AI) / 307 (IFS; olr 185); pooled = 403 (FuXi 404), IFS 307'
+  members: 30 (AI), 11 (IFS)
+  reference: fixed, trend
+  drift: dc (LOYO +-30 d)
+  grading_rule: none (no significance in these files; significance + FDR exist in skill_maps_w3to6_common and skill_diffmaps)
+  producer: pipeline.py score task (maps_of) -> maps_dc.nc; converter to be written by caller
+  figures: v5 A05/A05sb/A05sc (slides_v5) only; none of v6 draws maps_dc.nc CRPSS directly (W02 uses skill_maps_w3to6_common, A06 uses skill_diffmaps)
+  notes: 'ASK: a common-start (n=307) version for w1,w2,w34,w56 and other fields does not exist; bing_v6_W_maps.py takes a field list but hard-codes windows w3..w6. maps_raw.nc has the same variables with suffix _raw (crpss_*_raw)
+    and is the same size; propose NOT exporting raw CRPSS maps unless asked (raw bias maps belong to the bias family).'
+- id: skill_maps_w3to6_common
+  family: skill
+  conv: maps_w3to6
+  optional: false
+  srcs: []
+  dst: maps/crpss_maps_w3to6_common307.nc
+  params: {}
+  what: Per-grid-point CRPSS vs trend-adjusted climatology for single weeks 3-6 for the four systems on the IFS-reforecast common starts, with a per-point two-sided p-value of CRPSS = 0 and Wilks (2016) FDR significance mask
+    (alpha 0.1). The W02 figures colour only significant points.
+  dims_units: 'npz keys: crpss float32 [4 system,121,240], p float32 [4,121,240] (two-sided normal approximation from bootstrap SE), sig bool [4,121,240], systems <U11 [4]=[''ucs2s_plain'',''ucs2s_v2b'',''fuxi'',''ifs_rf''],
+    n_starts int=307, starts [307], p_thr (empty), alpha 0.1. CRPSS dimensionless. Coordinates NOT stored in the npz.'
+  systems: ucs2s_plain, ucs2s_v2b, fuxi, ifs_rf
+  starts: IFS-reforecast common starts n=307, 2019-01-07..2024-12-23 (t2m, tp24)
+  members: 30 AI / 11 IFS
+  reference: trend only
+  drift: dc (per-start crps_dc.npy of the score dirs, AI LOYO fitted on all 403 starts)
+  grading_rule: 'No grade. Significance: moving-block bootstrap over starts in date order, block 4, 1,000 draws, seed 20261114; p = erfc(|a0|/se/sqrt(2)) with se = std of the 1,000 bootstrap CRPSS (ddof 1) (diffmaps.pvals);
+    FDR: Benjamini-Hochberg/Wilks 2016 at alpha 0.1 over all finite map points of that system (diffmaps.fdr_wilks)'
+  producer: 'figures/bing_v6_W_maps.py [t2m tp24] (reads score/<sys>/<field>_g15/crps_dc.npy and verif CCtrend.npy; PBS login helper), output E/v1.5/slides_v6/work_W/maps; check: v2b own-start 2019-24 map reproduces maps_dc.nc
+    (max |diff| 1.7e-6, check_vs_maps_dc.json)'
+  figures: W02 (crps_maps_week3|4|5|6 x t2m|rainfall; 8 figures)
+  notes: Only t2m and tp24 and only w3..w6 exist; other fields/windows would need re-running bing_v6_W_maps.py (needs the 18-24 GB crps_dc.npy files, compute job).
+- id: skill_paired_by_week_pkg
+  family: skill
+  conv: copy
+  optional: false
+  srcs: []
+  dst: paired/paired_crpss_by_week_fixed_minus_others.csv
+  params:
+    pairs:
+    - - v1.5/slides_v6/tables_W/paired_by_week.csv
+      - paired/paired_crpss_by_week_fixed_minus_others.csv
+  what: Paired CRPSS difference (trend reference) UC-S2S fixed minus {old inputs, FuXi, IFS reforecast} for every lead window (w1..w6, w34, w56) and region incl. land, with CI and grade. 664 rows. CRPSS only (no ACC).
+  dims_units: 'columns a (always ucs2s_v2b), b (ucs2s_plain|fuxi|ifs_rf), field (t2m,tp24,z500,sst,olr,u850; sst has no ifs_rf and no land: ocean instead), window(8), region(conus,global,land,nh_extratropics,ocean,tropics),
+    reference (trend), diff (CRPSS_a - CRPSS_b, each vs its own trend CRPS, dimensionless), ci_lo, ci_hi, half1, half2 (difference in the first / second half), grade, n_starts'
+  systems: ucs2s_v2b minus ucs2s_plain / fuxi / ifs_rf
+  starts: 'pair starts: vs old inputs and FuXi n=403 (halves 2019-24 vs 2025-26); vs IFS n=307 (OLR 185) 2019-24 (halves 2019-21 vs 2022-24). The columns half1/half2 therefore mean different periods by pair.'
+  members: 30 vs 30 / 11 (IFS)
+  reference: trend only
+  drift: dc
+  grading_rule: 'package rule stats.grade: robust = 95 % CI excludes 0 and half1 and half2 both have the CI sign; suggestive = CI excludes 0 only; noise = otherwise. Bootstrap block 4, 1,000 draws, seed 20261111 (bing_v6_W_tables.py
+    paired_pkg_rows)'
+  producer: figures/bing_v6_W_tables.py paired_pkg (last writer of the file; the file at the same path written by 'paired' mode = halves 2019-21/2022-24 is kept as ..._superseded.csv); equals the v5 scorecard rows (max |diff|
+    3e-7, 0 grade mismatches for global/tropics/20-90N/CONUS)
+  figures: numbers_v6_W.md (paired grades quoted in W captions); land/ocean rows are NOT in the scorecard files; A02/A08 heat maps use skill_scorecard_* files
+  notes: Caption text of A02/A08 scorecards says 'same sign in 2019-21 and 2022-24' for all pairs; per the code the FuXi and old-input pairs use 2019-24 vs 2025-26 (see questions).
+- id: skill_perstart_fuxi
+  family: skill
+  conv: perstart_copy
+  optional: false
+  srcs: []
+  dst: perstart/fuxi/
+  params:
+    systems:
+      fuxi: v2b/score
+    fields: *id001
+    dst_dir: perstart
+  what: Same structure for FuXi-S2S (daily-mean verification, sampling 'day').
+  dims_units: as above but start=404
+  systems: fuxi
+  starts: 404 (one extra start vs UC-S2S)
+  members: '30'
+  reference: fixed, trend
+  drift: dc and raw
+  grading_rule: none
+  producer: scripts/bing_eval.py run score:fuxi:<field>:g15:<corr> (v1.5, commit 3cdf4a9763, 2026-11-11 23:04); ifs/score/fuxi is a symlink to v1.5/score/fuxi
+  figures: same as skill_perstart_ucs2s_v2b
+  notes: FuXi verification sampling differs from UC-S2S (daily mean vs 00 UTC), so paired differences use each system's own reference CRPS (scorecard.py).
+- id: skill_perstart_ifs_rf
+  family: skill
+  conv: perstart_copy
+  optional: false
+  srcs: []
+  dst: perstart/ifs_rf/
+  params:
+    systems:
+      ifs_rf: ifs/score
+    fields:
+    - t2m
+    - tp24
+    - z500
+    - u850
+    - olr
+    dst_dir: perstart
+  what: Same structure for the IFS reforecast (11 members, model version 2025), 5 fields (no sst); no crps11 variable; rank dimension 12.
+  dims_units: start(307, 2019-01-07..2024-12-23) x window(8) x region(7); rank(12); other dims as above
+  systems: ifs_rf
+  starts: '307 (olr: used_dc flags 185)'
+  members: '11'
+  reference: fixed, trend
+  drift: dc (LOYO +-30 d within 2019-24) and raw
+  grading_rule: none
+  producer: scripts/bing_eval.py run score:ifs_rf:<field>:g15:<corr>, config configs/bing_eval/aurora_ifs.yaml, commit a3a9d50a87, 2026-11-12 21:08
+  figures: W01/W01a/W06, A03/A04/A07/A08/A09, W04/W05, A04L*/A09L*
+  notes: u200 and g30 exist but are not used by v6 figures (excluded).
+- id: skill_perstart_ucs2s_plain
+  family: skill
+  conv: perstart_copy
+  optional: false
+  srcs: []
+  dst: perstart/ucs2s_plain/
+  params:
+    systems:
+      ucs2s_plain: v2b/score
+    fields: *id001
+    dst_dir: perstart
+  what: Same content/structure as skill_perstart_ucs2s_v2b for the old-inputs UC-S2S run (plain; old inputs).
+  dims_units: as skill_perstart_ucs2s_v2b (start=403)
+  systems: ucs2s_plain
+  starts: 403 (2019-01-07..2026-09-21)
+  members: '30'
+  reference: fixed, trend
+  drift: dc and raw files
+  grading_rule: none
+  producer: scripts/bing_eval.py run score:ucs2s_plain:<field>:g15:<corr> (v1.5 scoring, commit 3cdf4a9763, 2026-11-12 00:57; identical copy under v1.5/score/ucs2s_plain; v2b/score/ucs2s_plain is the file used by v6)
+  figures: same as skill_perstart_ucs2s_v2b
+  notes: 'Caveat in all captions: old vs fixed = whole baseline change (input fix + boundary-fix code 7ceed2a + independent per-start seeds + MC dropout), not the input fix alone.'
+- id: skill_perstart_ucs2s_sstanom
+  family: skill
+  conv: perstart_copy
+  optional: true
+  srcs: []
+  dst: perstart/ucs2s_sstanom/
+  params:
+    systems:
+      ucs2s_sstanom: v2b/score
+    fields: *id001
+    dst_dir: perstart
+  what: Same structure; label 'old inputs, affected by the skin-temperature bug'. Not used in any v6 figure (v1-v5 only).
+  dims_units: as skill_perstart_ucs2s_v2b (start=403)
+  systems: ucs2s_sstanom
+  starts: '403'
+  members: '30'
+  reference: fixed, trend
+  drift: dc and raw
+  grading_rule: none
+  producer: scripts/bing_eval.py run score:ucs2s_sstanom:...:g15 (v1.5, commit 3cdf4a9763, 2026-11-12 00:57)
+  figures: none in v6; v1.5/slides_v2-v5
+  notes: 'Optional entry: include only if the PI wants sstanom; it is already inside skill_scores_long.'
+- id: skill_perstart_ucs2s_v2b
+  family: skill
+  conv: perstart_copy
+  optional: false
+  srcs: []
+  dst: perstart/ucs2s_v2b/
+  params:
+    systems:
+      ucs2s_v2b: v2b/score
+    fields: *id001
+    dst_dir: perstart
+  what: 'Per-start (forecast init date) cos-lat region-mean scores that all bootstrap tables are computed from: fair CRPS, CRPS of the 11-member subsets (crps11), CRPS of the inflated ensemble, squared error of the ensemble
+    mean, member variance, mean bias, CRPS of the fixed and trend reference ensembles, tercile RPS and climatological RPS, area-weighted rank histogram, w34 reliability counts. Contains NO member-level or gridded forecast
+    fields (region means only). Verified for t2m.'
+  dims_units: 'start(403, datetime64 2019-01-07..2026-09-21) x window(8: w1..w6,w34,w56) x region(7: global,tropics,nh_extratropics,sh_extratropics,conus,land,ocean); vars crps_<c>, crps_infl_<c>, se_<c> (squared error ens
+    mean, field units^2), var_<c> (member variance ddof 1), bias_<c>, crps11_<c>, cc_fixed_<c>, cc_trend_<c> (field units), rps_{fixed,trend}_<c>, rpscl_{fixed,trend}_<c> (tercile RPS; dimensionless), used_<c> (int8 [start,window];
+    0 = start/window not scored: NaN elsewhere), rank_hist_<c>[start,window,region,rank 0..30] (cos-lat weighted counts of ERA5 rank among 30 members), reliability_w34_<c>[start,region,reference,event(below_lower_tercile|above_upper_tercile),prob_bin(0,0.1..1.0),stat(sum_w,sum_w_p,sum_w_obs)];
+    <c> = dc or raw. attrs: system, field, grid, members, description.'
+  systems: ucs2s_v2b
+  starts: 403 per file (2019-01-07..2026-09-21); 1 start dropped (2026-09-28, no reduce output); used_* flags which windows are valid per start; common-start subsets (n=307) are obtained by intersecting with ifs_rf starts
+    (attrs/coordinate start)
+  members: 30 (crps11 = 11-member subsets)
+  reference: fixed and trend (cc_*, rps_* variables)
+  drift: dc and raw files separate (LOYO +-30 d)
+  grading_rule: none (inputs to the bootstrap tables)
+  producer: scripts/bing_eval.py run --task score:ucs2s_v2b:<field>:g15:<raw|dc> (aurora_eval/bing_eval/pipeline.py score phase; PBS taskfarm), commit 72657b9e9d, written 2026-11-24
+  figures: inputs of ALL of W01/W01a/W06 (via bing_v6_W_tables.py crpss_rows/paired_rows), A03/A04/A07/A09/FIX6 (v6 A tables), A04L*/A09L* (v6b land via bing_v6b_A_landscore.py), W04/W05 counts (used_dc), B06b rank histograms
+    (v5)
+  notes: 'Counts of the 11 ranks etc: rank dimension 31 = 30 members + 1. ''used'' must be applied before any averaging.'
+- id: skill_scorecard_vs_fuxi
+  family: skill
+  conv: copy
+  optional: false
+  srcs: []
+  dst: paired/vs_fuxi/
+  params:
+    pairs:
+    - - v1.5/slides_v5/work_A/scorecard/paired_ucs2s_v2b_vs_fuxi_*.csv
+      - paired/vs_fuxi/
+    - - v1.5/slides_v5/tables_A/v2pairs/paired_v2_ucs2s_v2b_vs_fuxi.csv
+      - paired/vs_fuxi/
+  what: 'Paired fixed-inputs minus FuXi: CRPSS, tercile RPSS and centred ACC (both references), windows w1..w6, w34, w56 (work_A files) and w12 (weeks 1-2 pooled), nino34 and acc_pattern (v2pairs file), regions global/tropics/nh_extratropics/conus.'
+  dims_units: 'columns field, window, a_sys, b_sys, n_starts, same_verif (False: different sampling), region (+nino34 in v2pairs), metric (crpss|rpss|acc [|acc_pattern in v2pairs]), reference, a, b (the two scores), diff (a-b),
+    ci_lo, ci_hi, diff_2019-24, diff_2025-26, diff_pooled, diff_pooled_no2019, grade, status (exploratory)'
+  systems: ucs2s_v2b minus fuxi
+  starts: 403 pair starts (2019-26)
+  members: 30 vs 30
+  reference: fixed, trend
+  drift: dc
+  grading_rule: 'package: robust = pooled CI excludes 0 and diff_2019-24 and diff_2025-26 both have the sign; suggestive = CI only; noise; bootstrap block 4, 1,000 draws, seed 20261111; each system against its own reference
+    CRPS; ACC recomputed per draw from sufficient statistics (stats.paired_acc_diff / scorecard.paired_acc_diff2)'
+  producer: archive/bing_helperA.py scorecard --a ucs2s_v2b --b fuxi --field <f> (bing_eval.scorecard.paired_rows) via figures/earlier_sets/bing_v5_A_run.py stage1; v2pairs by figures/earlier_sets/bing_v5_A_tables.py v2pairs
+  figures: A02a_4s, A02b_4s, A02e_4s_w56
+  notes: 'The MJO and Nino3.4 ACC rows of A02b come from other files (mjo_windows.csv, nino34 rows of v2pairs): MJO belongs to the modes family.'
+- id: skill_scorecard_vs_ifs
+  family: skill
+  conv: copy
+  optional: false
+  srcs: []
+  dst: paired/vs_ifs_reforecast/
+  params:
+    pairs:
+    - - v1.5/slides_v5/ev_ifs/compare/ifs_paired_acc11_ucs2s_v2b_ifs_rf.csv
+      - paired/vs_ifs_reforecast/
+    - - v1.5/slides_v5/tables_A/paired_w12_ucs2s_v2b_ifs_rf.csv
+      - paired/vs_ifs_reforecast/
+  what: 'Paired fixed inputs minus IFS reforecast: CRPSS and centred ACC (both at 11 members for ACC; CRPSS 30 vs 11 members) for windows w1, w2, w34, w56 (672 rows incl. u200, land/ocean/sh_extratropics regions) and w12 (40
+    rows).'
+  dims_units: columns a, b, field (t2m,tp24,z500,u850,olr,u200), region (conus,global,land,nh_extratropics,ocean,sh_extratropics,tropics), window, reference, n_starts, first, last, sampling_a, sampling_b, metric (acc|crpss),
+    members_a, members_b, value_a, value_b, diff, ci_lo, ci_hi, diff_half1, diff_half2, grade
+  systems: ucs2s_v2b minus ifs_rf
+  starts: n=307 (olr 185), 2019-01-07..2024-12-23
+  members: 30 (CRPSS) / 11 (ACC) vs 11
+  reference: fixed, trend (each system against its own reference CRPS / climatology)
+  drift: dc
+  grading_rule: 'grade: CI excludes 0 and the two halves 2019-21 / 2022-24 both have the CI sign (robust); CI only (suggestive); else noise (bing_ifs_compare.py, stats.grade); block 4, 1,000 draws, seed 20261111'
+  producer: 'scripts/bing_ifs_compare.py --eval slides_v5/ev_ifs --a ucs2s_v2b --b ifs_rf --fields <f> then bing_v5_A_run.py merge; w12 file: figures/earlier_sets/bing_slides_v3_A_tables.paired_w12'
+  figures: A08a_4s, A08b_4s, A08e_4s_w56
+  notes: ACC pairs use 11-member ensemble means for both systems (em11_dc); the per-field parts ifs_paired_acc11_..._<field>.csv are contained in the merged file (not exported separately).
+- id: skill_scorecard_vs_old
+  family: skill
+  conv: copy
+  optional: false
+  srcs: []
+  dst: paired/vs_old_inputs/
+  params:
+    pairs:
+    - - v1.5/slides_v5/work_A/scorecard/paired_ucs2s_v2b_vs_ucs2s_plain_*.csv
+      - paired/vs_old_inputs/
+    - - v1.5/slides_v5/tables_A/paired_v2b_minus_plain.csv
+      - paired/vs_old_inputs/
+  what: 'Paired fixed minus old inputs: CRPSS, RPSS, centred ACC for all windows (work_A files, regions global/tropics/nh_extratropics/conus) and the compact w12/w34/w56 table used by the scorecards (paired_v2b_minus_plain.csv,
+    288 rows, global/tropics/nh/conus).'
+  dims_units: 'work_A files: as skill_scorecard_vs_fuxi; paired_v2b_minus_plain.csv columns field, region, window(w12,w34,w56), metric (acc|crpss), reference, a_sys, b_sys, n_starts, a, b, diff, ci_lo, ci_hi, diff_2019-24,
+    diff_2025-26, grade, status'
+  systems: ucs2s_v2b minus ucs2s_plain
+  starts: 403 pair starts
+  members: 30 vs 30
+  reference: fixed, trend
+  drift: dc
+  grading_rule: package rule (halves 2019-24 / 2025-26), block 4, 1,000 draws, seed 20261111
+  producer: archive/bing_helperA.py scorecard --a ucs2s_v2b --b ucs2s_plain (stage1 of bing_v5_A_run.py); figures/earlier_sets/bing_v5_A_paired_old_new.py for paired_v2b_minus_plain.csv
+  figures: A08c_4s, A08d_4s, A08f_4s_w56 (via paired_v2b_minus_plain.csv), FIX6_4s
+  notes: 'Caveat: whole baseline change, not the input fix alone.'
+- id: skill_scores_long
+  family: skill
+  conv: scores_long
+  optional: false
+  srcs: []
+  dst: scores_long_g15.csv
+  params:
+    sources:
+    - - v2b/scores.csv
+      - - ucs2s_v2b
+        - ucs2s_plain
+        - fuxi
+        - ucs2s_sstanom
+    - - ifs/scores.csv
+      - - ifs_rf
+    fields: null
+    labels:
+      ucs2s_v2b: UC-S2S fixed inputs (baseline v2b)
+      ucs2s_plain: UC-S2S old inputs (plain, first production)
+      fuxi: FuXi-S2S
+      ucs2s_sstanom: UC-S2S SST-anomaly model, old inputs, affected by the skin-temperature bug
+      ifs_rf: IFS reforecast 2019-24 (11 members)
+  what: 'Long table of every package score: CRPS, CRPS of the reference (crps_clim), CRPSS (fixed/trend), inflated CRPSS, RPSS (tercile, Weigel-debiased, t2m/tp24 only, 30-member systems only), ACC (centred) and acc_pattern
+    (uncentred), RMSE, bias, spread, SSR, inflation_factor, by field x region x lead window x season x period x correction (raw/dc) x members. This is the source of every ''by system on its OWN starts'' number and of the SSR/spread
+    rows.'
+  dims_units: columns system, variable, grid, period (2019-24 | 2025-26 | pooled=2019-26 | pooled_no2019), season (all|DJF|MAM|JJA|SON), region (7), window (8), correction (dc|raw), members (11|30; 30 on crps_clim rows = reference
+    ensemble size), reference (''|fixed|trend), metric (acc, acc_pattern, bias, crps, crps_clim, crpss, crpss_inflated, inflation_factor, rmse, rpss, spread, ssr), value, n_starts, sampling (00z|prev|day). Units per field
+    in global facts. NO confidence intervals in this file.
+  systems: ucs2s_v2b, ucs2s_plain, fuxi, ifs_rf (+ ucs2s_sstanom, label 'old inputs, affected by the skin-temperature bug')
+  starts: 'each system on ITS OWN starts: AI 2019-24 n=313 (seasonal subsets 77-79 per season), 2025-26 n=90 (FuXi 91), pooled n=403 (FuXi 404), pooled_no2019 351 (352); ifs_rf 2019-24 n=307 (t2m,tp24,z500,u850; 185 olr prev-sampled
+    rows), pooled_no2019 256. NOT the common-start set: do not compare systems from this table without noting n_starts.'
+  members: 30 (AI), 11 (ifs_rf); rows members=11 for AI = mean of 10 random 11-member draws
+  reference: fixed and trend (rows with reference='' are reference-independent)
+  drift: dc (LOYO +-30 d) and raw both present
+  grading_rule: none (no CI, no grade in this table)
+  producer: 'scripts/bing_eval.py collect --config configs/bing_eval/aurora_v2b.yaml --tag v2b (v2b/scores.csv, concat of per-field rows_{raw,dc}.csv written by pipeline.py score:<system>:<field>:g15:<corr>); ifs: configs/bing_eval/aurora_ifs.yaml
+    --tag ifs. Package aurora_eval/bing_eval/pipeline.py (stats via core.py).'
+  figures: B06a_4s (spread_error, pooled rows ssr w34 etc.), W03/W03a (via ssr_by_week), headline numbers in captions of A09_4s / FIX6_4s checked against; most figure CIs come from the bootstrap tables, not from here
+  notes: 'v1.5/scores.csv equals v2b/scores.csv for fuxi, ucs2s_plain, ucs2s_sstanom (verified: identical data frames), so v2b/scores.csv is used. v2b/scores_v2b_only.csv is a subset duplicate (excluded). Scores on own starts
+    differ from the common-start tables (e.g. t2m global w34 trend CRPSS v2b: scores.csv 2019-24 n=313 = 0.0545 vs common-start table n=307 = 0.055). sst rows of FuXi use ''day'' sampling.'
+- id: skill_sstanom_pairs
+  family: skill
+  conv: copy
+  optional: true
+  srcs: []
+  dst: sstanom/
+  params:
+    pairs:
+    - - v1.5/helperA/scorecard/system_ucs2s_sstanom_*.csv
+      - sstanom/
+    - - v1.5/helperA/scorecard/paired_ucs2s_sstanom_vs_*.csv
+      - sstanom/
+    - - ifs/compare/ifs_paired_acc11_ucs2s_sstanom_ifs_rf.csv
+      - sstanom/
+  what: 'Older-set tables for ucs2s_sstanom (''old inputs, affected by the skin-temperature bug''): per-system CRPSS/RPSS with CI (403 starts), paired sstanom - plain and sstanom - FuXi, sstanom vs IFS, and the pre-registered
+    w34 headline v2b - sstanom.'
+  dims_units: 'system files: system, field, window, region, metric (crpss|rpss), reference, value, ci_lo, ci_hi, n_starts, v_2019-24, v_2025-26, v_pooled, v_pooled_no2019; paired: as skill_scorecard_vs_fuxi (status pre-registered
+    for the w34 sstanom-vs-plain rows)'
+  systems: ucs2s_sstanom (+ plain, fuxi, ifs_rf, ucs2s_v2b)
+  starts: 403 (own); IFS pair 307
+  members: '30'
+  reference: fixed, trend
+  drift: dc
+  grading_rule: package rule, halves 2019-24 / 2025-26 (IFS pair 2019-21 / 2022-24), seed 20261111
+  producer: archive/bing_helperA.py system|scorecard (v1.5), scripts/bing_eval.py headline (v2b), bing_ifs_compare.py
+  figures: none in v6 (v1-v5 figure sets)
+  notes: Include only if wanted; label every row 'old inputs, affected by the skin-temperature bug'.
+- id: skill_system_common_4s
+  family: skill
+  conv: copy
+  optional: false
+  srcs: []
+  dst: crpss_by_week/system_common_4s.csv
+  params:
+    pairs:
+    - - v1.5/slides_v6/work_A/tables_4s/system_common_4s.csv
+      - crpss_by_week/system_common_4s.csv
+  what: CRPSS (both references) and tercile RPSS (t2m, tp24; Weigel-debiased) with CI per system, field, window, region on the IFS common starts. 3680 rows.
+  dims_units: columns system, field, window(8), region(conus,global,land,nh_extratropics,ocean,tropics), metric (crpss|rpss), reference, value, ci_lo, ci_hi, v_half1, v_half2, n_starts, members, first, last
+  systems: ucs2s_v2b, ucs2s_plain, fuxi, ifs_rf
+  starts: common n=307; OLR 185
+  members: 30 / 11
+  reference: fixed, trend
+  drift: dc
+  grading_rule: no grade; block 4, 1,000 draws, seed 20261113, 95 % percentile; RPSS = 1 - mean RPS / (mean RPS_clim + D(M)) (Weigel et al 2007, K.rpss_debias_D)
+  producer: 'slides_v5/tables_A/system_common.csv (ucs2s_v2b, fuxi, ifs_rf; scripts figures/earlier_sets/bing_v5_A_tables.py system -> bing_slides_v3_A_tables.system_rows, run by bing_v5_A_run.py stage2) merged with slides_v5/blocking_test/ucs2s_plain/tables_A/system_common.csv
+    (ucs2s_plain); merge reproduces exactly (5440 key matches, max |value diff| 0) but the merge step itself is in no recorded script [UNVERIFIED: who merged]'
+  figures: A03_4s(+_w56), A04a/b_4s(+_w56) RPSS panels, A09_4s(+_w56)
+  notes: RPSS only for t2m, tp24 and only for 30/11-member systems at their own M.
+- id: ens_bss_common_4s
+  family: ensemble
+  conv: copy
+  optional: false
+  srcs: []
+  dst: rpss_bss/bss_common_4s.csv
+  params:
+    pairs:
+    - - v1.5/slides_v6/work_A/tables_4s/bss_common_4s.csv
+      - rpss_bss/bss_common_4s.csv
+  what: Debiased Brier skill score (BSS_D) of the 10th/90th-percentile events for t2m and tp24, globe and tropics, w34/w56, four systems, with CI. 128 rows. (Tercile RPSS is in skill_system_common_4s, metric rpss.)
+  dims_units: columns system, field, window, reference, region (global|tropics), event (lo = below q10, hi = above q90), bss_d, ci_lo, ci_hi, n_starts (307), members
+  systems: four systems
+  starts: common n=307
+  members: 30 / 11
+  reference: fixed and trend (reference ensemble quantile edges; reference BS = constant climatological probability 0.1)
+  drift: dc
+  grading_rule: BSS_D = 1 - mean BS / (mean BS_c + D), D = p_c(1-p_c)/M (Weigel et al 2007 analogue, extremes.bss_d); block 4, 1,000 draws, seed 20261113, 95 % percentile; no grade
+  producer: slides_v5/tables_A/bss_common.csv (bing_v5_A_tables.py bss -> bing_slides_v3_A_tables.bss_rows; inputs work_A/bss/bss_<sys>_<field>.npz made by archive/bing_helperA.py bss) merged with the plain blocking-test table
+    (same merge as skill_system_common_4s, merge script UNVERIFIED)
+  figures: A04a_4s, A04a_4s_w56, A04b_4s, A04b_4s_w56 (BSS panels)
+- id: ens_bss_land_v6b
+  family: ensemble
+  conv: copy
+  optional: false
+  srcs: []
+  dst: rpss_bss/bss_land_all.csv
+  params:
+    pairs:
+    - - v1.5/slides_v6b/work_A/tables/bss_land_all.csv
+      - rpss_bss/bss_land_all.csv
+  what: BSS_D of the 10th/90th percentile events for t2m and tp24 on masks all, land_pkg, ocean_pkg, land (v6b mask) and land_tropics, w34/w56, four systems. 320 rows. The land RPSS is in skill_land_v6b (system_land_all.csv,
+    metric rpss).
+  dims_units: columns system, field, window, reference, region (all|land_pkg|ocean_pkg|land|land_tropics), event (lo|hi), bss_d, ci_lo, ci_hi, n_starts (307), members
+  systems: four systems
+  starts: common n=307
+  members: 30 / 11
+  reference: fixed, trend
+  drift: dc
+  grading_rule: as ens_bss_common_4s (seed 20261113)
+  producer: figures/bing_v6b_A_land.py tables
+  figures: A04La_4s, A04La_4s_w56 (t2m), A04Lb_4s, A04Lb_4s_w56 (rainfall)
+  notes: 'The figure code reads the renamed copy work_A/tables/bss_common_4s.csv (land -> ''global''): excluded as duplicate.'
+- id: ens_rank_hist_perstart
+  family: ensemble
+  conv: pointer
+  optional: false
+  srcs: []
+  dst: (inside skill/perstart/*)
+  params: {}
+  what: Area-weighted rank histograms of ERA5 among the members (31 ranks for 30-member systems, 12 for the IFS reforecast), per start, window and region, drift-corrected and raw. Counts, no gridded forecast data.
+  dims_units: start x window(8) x region(7) x rank(31 | 12); cos-lat weighted counts (float32)
+  systems: ucs2s_v2b, ucs2s_plain, fuxi, ifs_rf (+ sstanom)
+  starts: 403 / 404 / 307
+  members: 30 / 11
+  reference: none
+  drift: dc and raw files
+  grading_rule: 'none; the figure statistic is the outer-bin ratio (core B.rank_flatness: mean of first and last bin over uniform)'
+  producer: pipeline.py score (rank_hist in perstart_<c>.nc)
+  figures: B06b, B06b12 (v5 only; slides_v5; UC-S2S old vs new, windows w34 / w1+w2, region global). Not in v6 (v6 B family has only B06a).
+  notes: ASK whether to export the rank histogram as a separate file or leave it inside perstart.
+- id: ens_reliability_counts
+  family: ensemble
+  conv: rel_counts
+  optional: false
+  srcs: []
+  dst: reliability/
+  params:
+    systems:
+    - ucs2s_v2b
+    - ucs2s_plain
+    - fuxi
+    - ifs_rf
+    fields:
+    - t2m
+    - tp24
+  what: 'Per-start histograms of the number k of members beyond an event threshold: sum of cos-lat weights (and weights x observed event) of grid points where exactly k of m members forecast the event. This is the reliability-diagram
+    input (forecast probability = k/m) and the Murphy decomposition input.'
+  dims_units: 'counts float64 [start(403|307), variant(2 for AI: 0=members 0..10 i.e. 11, 1=all 30; 1 for IFS), window(w34,w56), ref(fixed,trend), event(tlo=below lower tercile, thi=above upper tercile, q10=below 10th pct,
+    q90=above 90th pct), region(global,tropics,land), k(0..30), 2]; last dim (sum of weights, sum of weights*obs). used[start,window] bool, done[start]; npz scalars members, sampling'
+  systems: ucs2s_v2b, ucs2s_plain, fuxi, ifs_rf
+  starts: 'all starts the system scored: 403 (FuXi 404), ifs_rf 307; figures use the 307 common starts (used flag)'
+  members: 11 (matched) and 30 (variant 1, AI only); ifs_rf 11
+  reference: fixed and trend (events defined by the 30-member ERA5 reference ensemble; q10/q90 from helperA qedges, terciles from verif T<ref>)
+  drift: 'dc: members minus per-start LOYO drift (+-30 d) of the score dir; tp24 clipped at 0'
+  grading_rule: none (descriptive); per figure bars = bootstrap over starts, block 4, 1,000 draws, seed 20261125, percentiles 2.5-97.5 %
+  producer: figures/bing_v6_R_counts.py run --workers 40 (PBS job 9126053; reads member window-mean reductions work/reduce internally, writes only counts)
+  figures: W04 (reliability 16 figs), W04app (30-member appendix), W05, W05b, W05c
+  notes: work_R/smoke/ is a duplicate smoke-test set (excluded). The member-level reductions needed to recompute counts are NOT exported (excluded).
+- id: ens_reliability_package_w34
+  family: ensemble
+  conv: pointer
+  optional: false
+  srcs: []
+  dst: (inside skill/perstart/*)
+  params: {}
+  what: Package-level w34 reliability counts for tercile events (11 probability bins 0.0, 0.1 ... 1.0 of the forecast probability k/M; sums of weights, weights*p and weights*obs) per start, region and reference. Not used by
+    the v6 W04/W05 figures (those use ens_reliability_counts with exact k/m bins).
+  dims_units: '[start, region(7), reference(2), event(below_lower_tercile|above_upper_tercile), prob_bin(11), stat(sum_w|sum_w_p|sum_w_obs)]'
+  systems: all
+  starts: own starts
+  members: 30 / 11
+  reference: fixed, trend
+  drift: dc and raw
+  grading_rule: none
+  producer: pipeline.py score
+  figures: none in v6 (package diagnostic)
+  notes: Mention in README only.
+- id: ens_reliability_terms
+  family: ensemble
+  conv: copy
+  optional: false
+  srcs: []
+  dst: reliability/reliability_terms.csv
+  params:
+    pairs:
+    - - v1.5/slides_v6/tables_R/reliability_terms.csv
+      - reliability/reliability_terms.csv
+    - - v1.5/slides_v6/tables_R/w04_figures.json
+      - reliability/
+  what: Murphy decomposition of the Brier score BS = REL - RES + UNC for t2m and rainfall (tp24), w34/w56, regions global/tropics/land, four events, both references, 11 and 30 members, with bootstrap CIs. 672 rows. w04_figures.json
+    lists the number of starts (307) in each W04 figure id.
+  dims_units: columns system, field (t2m|tp24), window, region (global|land|tropics), event (tlo,thi,q10,q90), reference, members (11|30), n_starts (307), BS, REL, RES, UNC, obar (observed base rate), BSS_D_ref_pc (debiased
+    BSS vs constant climatological probability pc = 1/3 for terciles, 0.1 for q10/q90), REL_lo/hi, RES_lo/hi, BS_lo/hi (95 % CI), resolution_check (BS - (REL-RES+UNC), ~1e-16). Brier quantities dimensionless (the md tables
+    show them x1e3).
+  systems: 'ucs2s_v2b, ucs2s_plain, fuxi, ifs_rf (members=30 rows: AI only)'
+  starts: 307 common (IFS reforecast common), 2019-01-07..2024-12-23
+  members: '11 (matched: AI members 0..10, IFS 11) and 30 (AI)'
+  reference: fixed and trend
+  drift: dc (LOYO +-30 d)
+  grading_rule: no grade. CI = 2.5-97.5 % percentiles of a moving-block bootstrap of the pooled count histogram over starts (block 4, 1,000 draws, seed 20261125; resampling variability over starts, not a reliability-hypothesis
+    test). REL/RES exact because forecast probability takes only the m+1 values k/m (bins = values).
+  producer: figures/bing_v6_R_rel.py tables (stage after bing_v6_R_counts.py); numbers in numbers_v6_R.md
+  figures: 'W04/W04app (curves recomputed from counts, same bootstrap), W05, W05b (tropics), W05c (land): REL and RES by event'
+  notes: 'Event names: tlo/thi = below lower / above upper tercile; q10/q90 = below 10th / above 90th pct of the 30-member ERA5 reference ensemble.'
+- id: ens_ssr_by_week
+  family: ensemble
+  conv: copy
+  optional: false
+  srcs: []
+  dst: spread_skill/ssr_by_week.csv
+  params:
+    pairs:
+    - - v1.5/slides_v6/tables_W/ssr_by_week.csv
+      - spread_skill/ssr_by_week.csv
+  what: Spread, RMSE of the ensemble mean and spread/error ratio (SSR) by lead week for the four systems at 30 and 11 members, drift-corrected, 2019-24, per region. Rows copied from v2b/scores.csv and ifs/scores.csv without
+    recomputation. 6888 rows.
+  dims_units: columns system, variable (6 fields), grid g15, period 2019-24, season all, region (conus,global,land,nh_extratropics,ocean,sh_extratropics,tropics), window (w1..w6,w34,w56), correction dc, members (11|30), metric
+    (rmse|spread|ssr), value (rmse/spread in field units; ssr dimensionless), n_starts, sampling
+  systems: ucs2s_v2b, ucs2s_plain, fuxi, ifs_rf
+  starts: 'OWN starts, not common: AI n=313 (2019-24), ifs_rf n=307 (t2m, tp24, z500, u850) / 185 (OLR); ifs_rf has only members=11 rows'
+  members: '30 and 11 (AI: mean over 10 fixed random 11-member subsets of the 30)'
+  reference: none (reference-independent)
+  drift: dc (LOYO +-30 d)
+  grading_rule: none, no CI (exploratory)
+  producer: 'figures/bing_v6_W_tables.py ssr (filters scores.csv: metric in ssr/spread/rmse, grid g15, season all, correction dc, period 2019-24)'
+  figures: W03 (SSR, AI systems at 11 members, all 6 fields), W03a (same file, AI systems at 30 members)
+  notes: 'For the 2019-26 pooled SSR used in B06a_4s use skill_scores_long (period=pooled, season=all, region=global; AI n=403/404, ifs_rf 307) - not in this file. sst: no ifs_rf. ''sampling'' differs by field (00z, prev,
+    day).'
+- id: bias_drift_by_lead_fuxi
+  family: bias
+  conv: agg
+  optional: false
+  srcs: []
+  dst: drift_by_lead/drift_by_lead_fuxi.nc
+  params:
+    systems:
+      fuxi: v1.5/helperB/cache/agg_fuxi.npz
+    kind: drift
+    sfcvar:
+    - t2m
+    - msl
+    - sst
+    - tp24
+    - olr
+    sfcvar_units: t2m K; msl Pa; sst K; tp24 mm/day; olr W m-2 (positive up)
+    uavar:
+    - z
+    - t
+    - u
+    - v
+    - q
+    uavar_units: z m2 s-2; t K; u m/s; v m/s; q kg/kg
+    levels:
+    - 5
+    - 10
+    - 20
+    - 30
+    - 50
+    - 70
+    - 100
+    - 150
+    - 200
+    - 250
+    - 300
+    - 400
+    - 500
+    - 600
+    - 700
+    - 850
+    - 925
+    - 1000
+    regions: &id002
+    - global
+    - tropics
+    - nh_extratropics
+    - sh_extratropics
+  what: Same arrays for FuXi-S2S (404 starts). FuXi has no 5,10,20,30,70 hPa levels (those ua_* entries are NaN).
+  dims_units: sfc_bias(404, 46, 5, 4); ua_bias(404, 46, 5, 18, 4); same units as v2b
+  systems: '[fuxi]'
+  starts: 404, 2019-01-07 .. 2026-09-28
+  members: '30'
+  reference: ERA5 DAILY MEAN (FuXi outputs are daily means; B01 caption says 'FuXi vs daily-mean ERA5, UC-S2S vs 00 UTC'). Raw drift.
+  drift: raw
+  grading_rule: none
+  producer: same as bias_drift_by_lead_ucs2s_plain (cache written 2026-11-12 01:41)
+  figures: '[B01, B03, B03t]'
+  notes: 'ua_bias for FuXi vs ERA5 sampling of upper-air fields: UNVERIFIED (daily mean vs 00 UTC); sfc is daily mean per the caption.'
+- id: bias_drift_by_lead_ifs_rf
+  family: bias
+  conv: ifs_stack
+  optional: false
+  srcs: []
+  dst: drift_by_lead/drift_by_lead_ifs_rf.nc
+  params:
+    glob: v1.5/helperB/ifs/ifs_rf/*.npz
+    kind: drift
+    fields:
+      t2m: K
+      tp24: mm/day
+      z500: m2 s-2
+    regions: *id002
+  what: Per-start raw drift (ensemble mean of all 11 members minus ERA5) of the IFS reforecast by lead day 0..45, 3 variables x 4 regions.
+  dims_units: bias_t2m(start=307, lead=46, region=4 [global, tropics, nh_extratropics, sh_extratropics]) K; bias_tp24 mm/day; bias_z500 m2 s-2 (divide by 9.80665 for m). n_mem_<f> = members used (11). Lead 0 of t2m and tp24
+    is undefined (plot sets NaN). No SST/olr/upper-air-other in this file (IFS archive has no SST).
+  systems: '[ifs_rf]'
+  starts: 307 (IFS reforecast common starts, 2019-01-07 .. 2024-12-23)
+  members: 11 (all)
+  reference: 'ERA5 sampled as the IFS package: t2m ''prev'' (daily mean of the 24 h ending at the step), tp24 24 h ending 00 UTC, z500 00 UTC'
+  drift: raw (no LOYO correction)
+  grading_rule: none
+  producer: CODE/scripts/bing_ifs_diag_B.py [--nproc 8] (output EV/v1.5/helperB/ifs/ifs_rf/<date>.npz); log v1.5/helperB/ifs/logs/diag.log
+  figures: '[B03, B03t]'
+  notes: IFS real time (2025-26, v1.5/helperB/ifs/ifs_rt, 27 starts) is NOT drawn in B03 and is excluded.
+- id: bias_drift_by_lead_ucs2s_plain
+  family: bias
+  conv: agg
+  optional: false
+  srcs: []
+  dst: drift_by_lead/drift_by_lead_ucs2s_plain.nc
+  params:
+    systems:
+      ucs2s_plain: v1.5/helperB/cache/agg_ucs2s_plain.npz
+    kind: drift
+    sfcvar:
+    - t2m
+    - msl
+    - sst
+    - tp24
+    - olr
+    sfcvar_units: t2m K; msl Pa; sst K; tp24 mm/day; olr W m-2 (positive up)
+    uavar:
+    - z
+    - t
+    - u
+    - v
+    - q
+    uavar_units: z m2 s-2; t K; u m/s; v m/s; q kg/kg
+    levels:
+    - 5
+    - 10
+    - 20
+    - 30
+    - 50
+    - 70
+    - 100
+    - 150
+    - 200
+    - 250
+    - 300
+    - 400
+    - 500
+    - 600
+    - 700
+    - 850
+    - 925
+    - 1000
+    regions: *id002
+  what: Same arrays as bias_drift_by_lead_ucs2s_v2b for the old-inputs run (Slide label 'UC-S2S (old inputs)').
+  dims_units: 'sfc_bias(402, 46, 5, 4); ua_bias(402, 46, 5, 18, 4); same units/levels as the v2b entry. 402 starts: 2026-09-21 missing in the old cache.'
+  systems: '[ucs2s_plain]'
+  starts: 402, 2019-01-07 .. 2026-09-14
+  members: '30'
+  reference: ERA5 00 UTC sampling; raw drift
+  drift: raw
+  grading_rule: none
+  producer: CODE/scripts/bing_weak.py start (BW_OUT=EV/v1.5/helperB, system ucs2s_plain), aggregate = function agg() in CODE/figures/bing_weak_figs.py (same keys as bing_v5_B_aggregate.py); cache written 2026-11-12 01:40
+  figures: '[B01, B03, B03t]'
+  notes: Starts differ from v2b by one (402 vs 403); every figure uses each system's own starts.
+- id: bias_drift_by_lead_ucs2s_sstanom
+  family: bias
+  conv: agg
+  optional: true
+  srcs: []
+  dst: drift_by_lead/drift_by_lead_ucs2s_sstanom.nc
+  params:
+    systems:
+      ucs2s_sstanom: v1.5/helperB/cache/agg_ucs2s_sstanom.npz
+    kind: drift
+    sfcvar:
+    - t2m
+    - msl
+    - sst
+    - tp24
+    - olr
+    sfcvar_units: t2m K; msl Pa; sst K; tp24 mm/day; olr W m-2 (positive up)
+    uavar:
+    - z
+    - t
+    - u
+    - v
+    - q
+    uavar_units: z m2 s-2; t K; u m/s; v m/s; q kg/kg
+    levels:
+    - 5
+    - 10
+    - 20
+    - 30
+    - 50
+    - 70
+    - 100
+    - 150
+    - 200
+    - 250
+    - 300
+    - 400
+    - 500
+    - 600
+    - 700
+    - 850
+    - 925
+    - 1000
+    regions: *id002
+  what: Same arrays for the SST-anomaly run (old inputs, affected by the skin-temperature bug). Not drawn in any v6 figure.
+  dims_units: sfc_bias(402, 46, 5, 4); ua_bias(402, 46, 5, 18, 4)
+  systems: '[ucs2s_sstanom]'
+  starts: 402, 2019-01-07 .. 2026-09-14
+  members: '30'
+  reference: ERA5 00 UTC; raw
+  drift: raw
+  grading_rule: none
+  producer: same as bias_drift_by_lead_ucs2s_plain (cache 2026-11-12 01:40)
+  figures: '[none in v6 (v1.5-v2 B figures only)]'
+  notes: Include only if you want the 5th system; the brief says 'only where it already exists'.
+- id: bias_drift_by_lead_ucs2s_v2b
+  family: bias
+  conv: agg
+  optional: false
+  srcs: []
+  dst: drift_by_lead/drift_by_lead_ucs2s_v2b.nc
+  params:
+    systems:
+      ucs2s_v2b: v2b/helperB/cache/agg_ucs2s_v2b.npz
+    kind: drift
+    sfcvar:
+    - t2m
+    - msl
+    - sst
+    - tp24
+    - olr
+    sfcvar_units: t2m K; msl Pa; sst K; tp24 mm/day; olr W m-2 (positive up)
+    uavar:
+    - z
+    - t
+    - u
+    - v
+    - q
+    uavar_units: z m2 s-2; t K; u m/s; v m/s; q kg/kg
+    levels:
+    - 5
+    - 10
+    - 20
+    - 30
+    - 50
+    - 70
+    - 100
+    - 150
+    - 200
+    - 250
+    - 300
+    - 400
+    - 500
+    - 600
+    - 700
+    - 850
+    - 925
+    - 1000
+    regions: *id002
+  what: Per-start raw drift of the ENSEMBLE MEAN vs ERA5 (cos-lat area mean, bias = mean over members minus ERA5), by lead day 0..45, for 5 surface variables x 4 regions and 5 upper-air variables x 18 levels x 4 regions. Feeds
+    the drift curves (mean over starts, band = 10-90 % of starts) and the SST-by-lead curves.
+  dims_units: 'sfc_bias(start=403, lead=46, sfcvar=5 [t2m K, msl Pa, sst K, tp24 mm/day, olr W m-2 (positive up)], region=4 [global, tropics (20S-20N), nh_extratropics, sh_extratropics]); ua_bias(start, lead, uavar=5 [z m2
+    s-2 (divide by 9.80665 for m), t K, u m/s, v m/s, q kg/kg], level=18 [5,10,20,30,50,70,100,150,200,250,300,400,500,600,700,850,925,1000 hPa], region=4). Proposed NetCDF dims: start (datetime from the ''starts'' array,
+    yyyymmdd strings), lead (0..45 days), sfcvar, uavar, level (hPa), region. Float32, NaN where missing (tp24 lead 0 is undefined/NaN-handled in the plot; sst NaN over some leads for few starts). UNVERIFIED: exact tropics
+    edges (20S-20N is from the B01 panel title; masks in aurora_eval.bing_weak/K masks).'
+  systems: '[ucs2s_v2b]'
+  starts: 403, 2019-01-07 .. 2026-09-21 (all AI starts; NOT the IFS common set)
+  members: 30 (ensemble mean over all 30)
+  reference: ERA5 same valid day, 00 UTC sampling for UC-S2S (state at 00 UTC, tp24 = 24 h ending 00 UTC). No climatology involved (raw drift).
+  drift: raw (no LOYO correction). 'dc' not stored in agg.
+  grading_rule: none (curves = mean over starts, band 10-90 % of starts; exploratory, no CI)
+  producer: CODE/scripts/bing_weak.py start (BW_OUT=v2b/helperB BW_SYSTEMS=ucs2s_v2b; per-start npz in v2b/helperB/start/ucs2s_v2b), then CODE/figures/archive/bing_v5_B_aggregate.py ucs2s_v2b (BW_OUT=EV/v2b/helperB) -> cache/agg_ucs2s_v2b.npz
+    (2026-11-24 14:53; PBS script v2b/helperB/jobs/fig_B.pbs)
+  figures: '[B01, B03, B03t, B03 SST panel]'
+  notes: B01/B03/B03t panels read sfc_bias[:, :, t2m|sst|tp24, region] and ua_bias[:, :, z, level 500, region] (x 1/9.80665 -> m). ua_bias for other variables/levels is used by B04 (vertical profiles, not in your families)
+    - kept because it is free (27 MB). ua_mse/ua_var/sfc_mse/sfc_var of the same npz (used only for spread/error and profiles) are NOT exported (see questions Q3).
+- id: bias_maps_w34_raw_fuxi
+  family: bias
+  conv: bias_maps
+  optional: false
+  srcs: []
+  dst: bias_maps/bias_maps_fuxi.nc
+  params:
+    systems:
+      fuxi: v1.5/score
+    fields:
+    - t2m
+    - sst
+    - tp24
+    - z500
+    units: &id003
+      t2m: K
+      sst: K
+      tp24: mm day-1
+      z500: m2 s-2
+    dst_dir: bias_maps
+  what: Same for FuXi-S2S.
+  dims_units: bias_raw(7, 8, 121, 240)
+  systems: '[fuxi]'
+  starts: 404, 2019-01-07 .. 2026-09-28
+  members: '30'
+  reference: ERA5 daily mean sampling; raw
+  drift: raw
+  grading_rule: none
+  producer: bing_scores.py score, tag v1.5, 2026-11-11 23:04
+  figures: '[B02a, B02b]'
+- id: bias_maps_w34_raw_ifs_rf
+  family: bias
+  conv: bias_maps
+  optional: false
+  srcs: []
+  dst: bias_maps/bias_maps_ifs_rf.nc
+  params:
+    systems:
+      ifs_rf: ifs/score
+    fields:
+    - t2m
+    - tp24
+    - z500
+    units: *id003
+    dst_dir: bias_maps
+  what: Same for the IFS reforecast (t2m, tp24, z500 only).
+  dims_units: bias_raw(7, 8, 121, 240); subset labels as above (pooled|all = the 307 reforecast starts)
+  systems: '[ifs_rf]'
+  starts: '307 (2019-01-07 .. 2024-12-23); 6 reforecast starts dropped (''no reduce output'': 2019-12-30, 2020-03-30, 2021-07-12, 2021-07-26, 2021-08-30, 2024-12-30; done_raw.json ''dropped'' lists them for t2m)'
+  members: '11'
+  reference: ERA5 sampling 'prev' for t2m (daily mean of 24 h ending at the step), 00 UTC / 24 h-ending-00 UTC for z500 / tp24
+  drift: raw
+  grading_rule: none
+  producer: 'CODE/scripts/bing_eval.py (IFS tag, config configs/bing_eval/aurora_ifs.yaml), 2026-11-12 21:08. UNVERIFIED: exact command'
+  figures: '[B02a, B02b]'
+- id: bias_maps_w34_raw_ucs2s_plain
+  family: bias
+  conv: bias_maps
+  optional: false
+  srcs: []
+  dst: bias_maps/bias_maps_ucs2s_plain.nc
+  params:
+    systems:
+      ucs2s_plain: v1.5/score
+    fields:
+    - t2m
+    - sst
+    - tp24
+    - z500
+    units: *id003
+    dst_dir: bias_maps
+  what: Same for the old-inputs run.
+  dims_units: bias_raw(7, 8, 121, 240), same subsets/windows/units
+  systems: '[ucs2s_plain]'
+  starts: 403 (score tree), 2019-01-07 .. 2026-09-21
+  members: '30'
+  reference: ERA5 00 UTC; raw
+  drift: raw
+  grading_rule: none
+  producer: 'same as bias_maps_w34_raw_ucs2s_plain''s family: CODE/aurora_eval/bing_scores.py score, tag v1.5, 2026-11-11 23:04'
+  figures: '[B02a, B02b]'
+  notes: Maps use 403 starts but the drift curves (agg) use 402.
+- id: bias_maps_w34_raw_ucs2s_sstanom
+  family: bias
+  conv: bias_maps
+  optional: true
+  srcs: []
+  dst: bias_maps/bias_maps_ucs2s_sstanom.nc
+  params:
+    systems:
+      ucs2s_sstanom: v1.5/score
+    fields:
+    - t2m
+    - sst
+    - tp24
+    - z500
+    units: *id003
+    dst_dir: bias_maps
+  what: Same for the SST-anomaly run; not drawn in v6.
+  dims_units: bias_raw(7, 8, 121, 240); 403 starts
+  systems: '[ucs2s_sstanom]'
+  starts: '403'
+  members: '30'
+  reference: ERA5 00 UTC; raw
+  drift: raw
+  grading_rule: none
+  producer: bing_scores.py score, tag v1.5
+  figures: '[none in v6]'
+- id: bias_maps_w34_raw_ucs2s_v2b
+  family: bias
+  conv: bias_maps
+  optional: false
+  srcs: []
+  dst: bias_maps/bias_maps_ucs2s_v2b.nc
+  params:
+    systems:
+      ucs2s_v2b: v2b/score
+    fields:
+    - t2m
+    - sst
+    - tp24
+    - z500
+    units: *id003
+    dst_dir: bias_maps
+  what: Ensemble-mean raw bias maps vs ERA5 per grid point, for each window and period/season subset. B02a/B02b draw subset 'pooled|all', window 'w34' (days 15-28), area mean/RMS printed on the maps.
+  dims_units: 'bias_raw(subset=7 [''pooled|all'',''2019-24|all'',''2025-26|all'',''pooled|DJF'',''pooled|MAM'',''pooled|JJA'',''pooled|SON''], window=8 [''w1''..''w6'',''w34'',''w56''], lat=121 (90..-90 as stored), lon=240
+    (0..358.5)). Units per field: t2m K, sst K, tp24 mm/day, z500 m2 s-2 (the figure multiplies by 1/9.80665 to m). Proposed: 4 variables t2m, sst, tp24, z500 in one NetCDF with dims (subset, window, lat, lon). Source file
+    size 44 MB each; bias_raw alone 6.5 MB per field.'
+  systems: '[ucs2s_v2b]'
+  starts: 403 (done_raw.json starts), 2019-01-07 .. 2026-09-21
+  members: '30'
+  reference: ERA5 same valid days (00 UTC sampling); no climatology (raw bias)
+  drift: raw (file is *_raw; the dc maps are maps_dc.nc and NOT exported)
+  grading_rule: none
+  producer: 'CODE/aurora_eval/bing_scores.py (score step; write_maps at line ~1025) run via the bing_eval task farm; tag v2b, finished 2026-11-24 11:23 (EV/v2b/jobs, tasks_phase2.jsonl). UNVERIFIED: exact command line'
+  figures: '[B02a, B02b]'
+  notes: Same file also holds the CRPSS/ACC maps used by family A; do not copy it verbatim (840 MB for the 19 files).
+- id: bias_precip_distribution_hist_fuxi
+  family: bias
+  conv: agg
+  optional: false
+  srcs: []
+  dst: precip_distribution/precip_hist_fuxi.nc
+  params:
+    systems:
+      fuxi: v1.5/helperB/cache/agg_fuxi.npz
+    kind: hist
+    regions: &id004
+    - global
+    - tropics
+    - nh_extratropics
+    - sh_extratropics
+    - land
+    - ocean
+  what: Same, FuXi.
+  dims_units: hist_*(404, 3, 6, 101)
+  systems: '[fuxi]'
+  starts: '404'
+  members: 0-9
+  reference: ERA5 daily-mean sampling
+  drift: raw
+  grading_rule: none
+  producer: bing_weak.py start + bing_weak_figs.py agg()
+  figures: '[B07]'
+- id: bias_precip_distribution_hist_ifs_rf
+  family: bias
+  conv: ifs_stack
+  optional: false
+  srcs: []
+  dst: precip_distribution/precip_hist_ifs_rf.nc
+  params:
+    glob: v1.5/helperB/ifs/ifs_rf/*.npz
+    kind: hist
+    regions: *id004
+  what: 'Same, IFS reforecast (members 0-9 of the 11: control + 9 perturbed).'
+  dims_units: hist_*(307, 3 [w1,w34,w56], 6, 101) float64 in source -> float32; same edges as above; n_members_hist = 10 for all 307 files
+  systems: '[ifs_rf]'
+  starts: 307 (2019-2024)
+  members: 10 of 11 (members 0-9)
+  reference: ERA5 24 h tp ending 00 UTC
+  drift: raw
+  grading_rule: none
+  producer: CODE/scripts/bing_ifs_diag_B.py
+  figures: '[B07]'
+- id: bias_precip_distribution_hist_ucs2s_plain
+  family: bias
+  conv: agg
+  optional: false
+  srcs: []
+  dst: precip_distribution/precip_hist_ucs2s_plain.nc
+  params:
+    systems:
+      ucs2s_plain: v1.5/helperB/cache/agg_ucs2s_plain.npz
+    kind: hist
+    regions: *id004
+  what: Same, old-inputs run.
+  dims_units: hist_*(402, 3, 6, 101)
+  systems: '[ucs2s_plain]'
+  starts: '402'
+  members: 0-9
+  reference: ERA5 24 h-ending-00 UTC
+  drift: raw
+  grading_rule: none
+  producer: bing_weak.py start + bing_weak_figs.py agg()
+  figures: '[B07]'
+- id: bias_precip_distribution_hist_ucs2s_sstanom
+  family: bias
+  conv: agg
+  optional: true
+  srcs: []
+  dst: precip_distribution/precip_hist_ucs2s_sstanom.nc
+  params:
+    systems:
+      ucs2s_sstanom: v1.5/helperB/cache/agg_ucs2s_sstanom.npz
+    kind: hist
+    regions: *id004
+  what: Same, SST-anomaly run (not drawn in v6).
+  dims_units: hist_*(402, 3, 6, 101)
+  systems: '[ucs2s_sstanom]'
+  starts: '402'
+  members: 0-9
+  reference: ERA5 24 h-ending-00 UTC
+  drift: raw
+  grading_rule: none
+  producer: as above
+  figures: '[none in v6]'
+- id: bias_precip_distribution_hist_ucs2s_v2b
+  family: bias
+  conv: agg
+  optional: false
+  srcs: []
+  dst: precip_distribution/precip_hist_ucs2s_v2b.nc
+  params:
+    systems:
+      ucs2s_v2b: v2b/helperB/cache/agg_ucs2s_v2b.npz
+    kind: hist
+    regions: *id004
+  what: Per-start cos-lat weighted histograms of daily rainfall (cell-days, members 0-9, 1.5 deg) for 3 lead windows and 6 regions, model and ERA5 (same days). B07 sums over starts for window w34 and derives drizzle fraction
+    (0.1-1 mm/day), wet-day fraction (>= 1 mm/day) and the 99th percentile (linear interpolation inside the bin, aurora_eval.bing_weak.hist_quantile).
+  dims_units: 'hist_model(start=403, window=3 [w1,w34,w56], region=6 [global,tropics,nh_extratropics,sh_extratropics,land,ocean], bin=101), hist_era5 same; values are weights (sum of cos-lat weights x member-averaged cell-day
+    counts) NOT probabilities. Bin edges: np.concatenate([[0], np.logspace(-2, 3, 101)]) mm/day (102 edges, first bin [0, 0.01)). Store ''edges'' variable (102,). Float32.'
+  systems: '[ucs2s_v2b]'
+  starts: '403'
+  members: 0-9 (10 members)
+  reference: ERA5 same days with the system's sampling (24 h tp ending 00 UTC); no climatology
+  drift: raw
+  grading_rule: none (descriptive; no CI)
+  producer: CODE/scripts/bing_weak.py start + CODE/figures/archive/bing_v5_B_aggregate.py ucs2s_v2b; stats in CODE/figures/bing_slides_v6_B.py b07() (line 472)
+  figures: '[B07]'
+- id: bias_qbo_vortex_series_fuxi
+  family: bias
+  conv: agg
+  optional: false
+  srcs: []
+  dst: qbo_vortex/qbo_vortex_drift_fuxi.nc
+  params:
+    systems:
+      fuxi: v1.5/helperB/cache/agg_fuxi.npz
+    kind: qbo
+    levels:
+    - 5
+    - 10
+    - 20
+    - 30
+    - 50
+    - 70
+    - 100
+    - 150
+    - 200
+    - 250
+    - 300
+    - 400
+    - 500
+    - 600
+    - 700
+    - 850
+    - 925
+    - 1000
+  what: Same for FuXi; only the 50 hPa equatorial series is defined (FuXi has no 10 hPa).
+  dims_units: drift_eq50 (404, 46) m/s; drift_eq10, drift_60n10 NaN
+  systems: '[fuxi]'
+  starts: '404'
+  members: '30'
+  reference: 'ERA5 sampling of the FuXi agg (daily mean vs 00 UTC): UNVERIFIED for ua_zm_O'
+  drift: raw
+  grading_rule: none
+  producer: as above
+  figures: '[B05]'
+  notes: 'No IFS entry: IFS archive has no 50/10 hPa levels.'
+- id: bias_qbo_vortex_series_ucs2s_plain
+  family: bias
+  conv: agg
+  optional: false
+  srcs: []
+  dst: qbo_vortex/qbo_vortex_drift_ucs2s_plain.nc
+  params:
+    systems:
+      ucs2s_plain: v1.5/helperB/cache/agg_ucs2s_plain.npz
+    kind: qbo
+    levels:
+    - 5
+    - 10
+    - 20
+    - 30
+    - 50
+    - 70
+    - 100
+    - 150
+    - 200
+    - 250
+    - 300
+    - 400
+    - 500
+    - 600
+    - 700
+    - 850
+    - 925
+    - 1000
+  what: Same for the old-inputs run.
+  dims_units: drift_eq50/eq10/60n10 (402, 46) m/s
+  systems: '[ucs2s_plain]'
+  starts: '402'
+  members: '30'
+  reference: ERA5 00 UTC
+  drift: raw
+  grading_rule: none
+  producer: as above, bing_weak.py start + agg() in bing_weak_figs.py
+  figures: '[B05]'
+  notes: 'Level 70 hPa is NaN in the plain/sstanom caches (''finite by level'' test: level index 8 = 200 hPa all-NaN at lead 5; checked only lead 5, var u) - UNVERIFIED relevance; 50 and 10 hPa are finite.'
+- id: bias_qbo_vortex_series_ucs2s_v2b
+  family: bias
+  conv: agg
+  optional: false
+  srcs: []
+  dst: qbo_vortex/qbo_vortex_drift_ucs2s_v2b.nc
+  params:
+    systems:
+      ucs2s_v2b: v2b/helperB/cache/agg_ucs2s_v2b.npz
+    kind: qbo
+    levels:
+    - 5
+    - 10
+    - 20
+    - 30
+    - 50
+    - 70
+    - 100
+    - 150
+    - 200
+    - 250
+    - 300
+    - 400
+    - 500
+    - 600
+    - 700
+    - 850
+    - 925
+    - 1000
+  what: 'Per-start raw drift of the zonal-mean zonal wind (ensemble mean minus ERA5): equatorial mean (5S-5N) at 50 hPa and 10 hPa, and 60N at 10 hPa. B05 averages over starts (for 60N only Nov-Mar starts) and plots against
+    lead day.'
+  dims_units: drift_eq50(start=403, lead=46), drift_eq10(start, lead), drift_60n10(start, lead) in m/s; optional companions fcst_*/era5_* (ensemble-mean and ERA5 u, m/s). Latitude grid np.linspace(-90, 90, 121); equator =
+    rows with -5 <= lat <= 5 (plain np.nanmean, NOT cos-weighted); 60N = row nearest 60. Keep the start list so the user can apply the Nov-Mar (months 11,12,1,2,3) filter.
+  systems: '[ucs2s_v2b]'
+  starts: 403 (Nov-Mar subset used for the 60N panel only)
+  members: '30'
+  reference: ERA5 00 UTC zonal-mean u; no climatology
+  drift: raw
+  grading_rule: none
+  producer: arrays from CODE/scripts/bing_weak.py start (key ua_zm_em/ua_zm_O = B.zm(ensemble-mean u), B.zm(ERA5 u)); series formed in CODE/figures/earlier_sets/bing_slides_v2_B.py b05() (line 475) via bing_slides_v6_B.py
+    b05 wrapper
+  figures: '[B05]'
+  notes: 'Proposed alternative if you want latitude-resolved: u drift for levels 5..100 hPa x 121 lat x 46 lead x 403 starts = 63 MB per system (optional, not default). The full ua_zm_em/ua_zm_O are 1.6 GB per system (excluded).'
+- id: modes_enso_composites_maps
+  family: modes
+  conv: enso_comp
+  optional: false
+  srcs:
+  - modes/v2b/helperC/enso/c06_enso_composites.npz
+  dst: enso/enso_composite_maps_w34.nc
+  params: {}
+  what: El Nino minus La Nina weeks 3-4 composite anomaly maps of z500 and tp24 (forecast 30-member mean, drift-corrected) and ERA5 for the same starts; the pattern correlation / amplitude ratio in c06_enso_composites.csv
+    are computed from them.
+  dims_units: 20 arrays (121, 240) float32 named {z500,tp24}_{NDJFM,all}_{ucs2s_v2b,ucs2s_plain,fuxi,era5_00z,era5_day}; lat (121), lon (240); units z500 m2 s-2 (UNVERIFIED), tp24 mm/day
+  systems: '[ucs2s_v2b, ucs2s_plain, fuxi]'
+  starts: 403 (El Nino 99 / La Nina 143 all-season; 35/84 NDJFM)
+  members: '30'
+  reference: ERA5 same starts (00z sampling for UC-S2S, daily mean for FuXi)
+  drift: dc
+  grading_rule: none
+  producer: CODE/figures/earlier_sets/bing_v5_C_enso.py (npz written 2026-11-24 14:38)
+  figures: "[C06 (numbers only; the maps themselves are not drawn in v6 C06; v3 helperc_figs draws\n    them)]"
+  notes: Optional; small. Not needed to redraw C06_4s.
+- id: modes_enso_nino34_tables
+  family: modes
+  conv: copy
+  optional: false
+  srcs: []
+  dst: enso/
+  params:
+    pairs:
+    - - modes/v2b/helperC/enso/{c06_nino34,c06_nino34_pairs,c06_enso_composites,c06_nino34_check_vs_modes}.csv
+      - enso/
+  what: 'Nino-3.4 (5S-5N, 170-120W) SST anomaly skill by weekly window: RMSE and correlation (ACC) of the anomaly and ''tendency_acc'' = correlation of the change since the init-day anomaly with ERA5, with CIs, paired differences
+    between UC-S2S v2b / plain / FuXi; and El Nino minus La Nina composite pattern correlation and amplitude ratio of z500 (20-90N) and tp24 (30S-60N) at weeks 3-4.'
+  dims_units: 'c06_nino34.csv (72 rows): system {''UC-S2S v2b'',''UC-S2S plain'',''FuXi-S2S''}, window {w1..w6,w34,w56}, metric {rmse (K), acc, tendency_acc}, n=403, value, ci_lo, ci_hi. c06_nino34_pairs.csv (72): pair (3),
+    window, metric, n, diff, ci_lo, ci_hi, diff_2019_24, diff_2025_26, grade {robust, suggestive, noise}, label. c06_enso_composites.csv (12): field {z500,tp24}, group {NDJFM, all}, system (3), n_el_nino {35,99,100}, n_la_nina
+    {84,143}, region, pattern_corr, amp_ratio. No IFS (no SST in the reforecast archive).'
+  systems: '[ucs2s_v2b, ucs2s_plain, fuxi]'
+  starts: '403 (all AI starts; windows with missing ERA5 dropped per metric); composites: El Nino 99 / La Nina 143 (all starts) and 35/84 (NDJFM)'
+  members: 30-member ensemble mean
+  reference: SST anomaly vs fixed 1991-2020 climatology of the package (Cfixed); ERA5 init-day anomaly from the modes ENSO part (harmonic 1991-2020 climatology)
+  drift: 'dc (em_dc: LOYO +-30 d lead-dependent mean error removed)'
+  grading_rule: 'Moving-block bootstrap over starts: block 4, 1000 draws, seed 9, 95 % percentile CI. Grade robust = CI excludes 0 and same sign in 2019-24 and 2025-26 (HC.halves = calendar years <=2024 / >=2025); suggestive
+    = CI only; noise otherwise.'
+  producer: CODE/figures/earlier_sets/bing_v5_C_enso.py --out EV/modes/v2b/helperC/enso --systems ... (v5 copy of figures/helperc_c06_enso.py); files written 2026-11-24 14:37-14:38; plotted by figures/bing_slides_v6_C.py c06()
+    (line 509)
+  figures: '[C06]'
+  notes: El Nino/La Nina phase = 30-day-mean Nino-3.4 before init >= +0.5 / <= -0.5 K (modes definition). The z500/tp24 amplitude ratios are noisy (ERA5 composite, no CI).
+- id: modes_enso_perstart_nino34_old
+  family: modes
+  conv: copy
+  optional: false
+  srcs: []
+  dst: enso/perstart_nino34_ucs2s_plain_fuxi_sstanom.csv
+  params:
+    pairs:
+    - - modes/enso/perstart_nino34.csv
+      - enso/perstart_nino34_ucs2s_plain_fuxi_sstanom.csv
+  what: Same table for the old-inputs run, FuXi and the SST-anomaly run (system_key ucs2s_plain 403, fuxi 404, ucs2s_sstanom 403 starts, raw and dc).
+  dims_units: same columns as the v2b file
+  systems: '[ucs2s_plain, fuxi, ucs2s_sstanom(optional rows)]'
+  starts: 403 / 404 / 403
+  members: '30'
+  reference: same
+  drift: raw and dc
+  grading_rule: none
+  producer: bing_modes_score.py enso, modes tree 2026-11-11 20:38
+  figures: '[C06]'
+  notes: sstanom rows can be filtered out if only the four systems are wanted.
+- id: modes_enso_perstart_nino34_v2b
+  family: modes
+  conv: copy
+  optional: false
+  srcs: []
+  dst: enso/perstart_nino34_ucs2s_v2b.csv
+  params:
+    pairs:
+    - - modes/v2b/enso/perstart_nino34.csv
+      - enso/perstart_nino34_ucs2s_v2b.csv
+  what: Per-start Nino-3.4 anomaly (30-member ensemble mean 'em30', ERA5 'obs', damped persistence 'damped', init anomaly) per window, raw and dc rows; the damped-persistence skill curves of C06 and the raw material of the
+    RMSE/correlations.
+  dims_units: 806 rows = 403 starts x correction {raw, dc}; columns system_key, correction, start, enso_phase {el_nino, neutral, la_nina}, init_anom (K), em30_w1..w56, obs_w1..w56, damped_w1..w56 (K anomalies)
+  systems: '[ucs2s_v2b]'
+  starts: '403'
+  members: 30-member mean
+  reference: fixed 1991-2020 climatology; damped persistence of the init anomaly
+  drift: both raw and dc rows (dc = LOYO +-30 d)
+  grading_rule: none
+  producer: CODE/scripts/bing_modes_score.py (part enso), via scripts/bing_modes.py score; 2026-11-24 14:34
+  figures: '[C06]'
+  notes: C06 uses the dc rows (damped RMSE/correlation of damped persistence).
+- id: modes_tele_cor_tables
+  family: modes
+  conv: copy
+  optional: false
+  srcs: []
+  dst: teleconnections/
+  params:
+    pairs:
+    - - v1.5/slides_v5/tables_C_oldnew/tele/{v5_tele_cor.csv,v5_tele_pairs.csv,v5_tele_meta.json}
+      - teleconnections/
+  what: Correlation of the 11-member ensemble-mean NAO/PNA/AO/SAM index with ERA5 by lead window (w1..w6 = weekly means, w34) and the 'skill_day' (lead where COR falls to 0.5, linear interpolation), with block-bootstrap CIs,
+    for DJF and NDJFM starts, plus paired differences between systems.
+  dims_units: 'v5_tele_cor.csv (320 rows): group {DJF (n=76), NDJFM (n=126)}, index {nao,pna,ao,sam}, system {''UC-S2S v2b''=fixed inputs, ''UC-S2S plain''=old inputs, ''FuXi-S2S'', ''IFS reforecast'', ''persistence_00z''},
+    window {w1..w6, w34, skill_day}, n, members (11), value (correlation; skill_day in days), ci_lo, ci_hi. v5_tele_pairs.csv (448 rows): group,index,pair (e.g. ''UC-S2S v2b - UC-S2S plain'', 8 pairs), window {w1..w6,w34},
+    n, diff, ci_lo, ci_hi, diff_half1, diff_half2, grade {robust,noise}, label (''exploratory'' / ''exploratory; reference test failed'' for NAO/PNA/AO). NOTE the system labels in the CSV are ''UC-S2S v2b''/''UC-S2S plain'',
+    not the slide labels.'
+  systems: '[ucs2s_v2b, ucs2s_plain, fuxi, ifs_rf, persistence_00z]'
+  starts: 307 common to all four systems (2019-01-07..2024-12-23); DJF n=76; NDJFM n=126. IFS-reforecast common starts.
+  members: 11 (members 0-10 of every AI system; IFS all 11)
+  reference: ERA5 index of the same window, 00 UTC / daily-mean sampling per system; anomalies from fixed 1991-2020 climatology (mean + 4 harmonics, per grid point and sampling); patterns/EOFs from ERA5 1979-2018 (rotated
+    PCA for NAO/PNA; EOF1 for AO/SAM); index divided by the std of ERA5 7-day-mean index 1979-2018 of the window-middle month.
+  drift: dc = 11-member mean of members_raw minus its LOYO +-30 calendar-day lead-dependent mean error over each system's own starts (BM.loyo_bias); applied identically to all systems
+  grading_rule: 'Moving-block bootstrap over the common starts of the group in date order: block 4, 1000 draws, seed 7 (same draws for every system -> paired), 95 % percentile CI (HC.ci_of). Grade: robust = CI excludes 0 AND
+    both halves (first/second half of the common starts in date order, NOT calendar years, for the tele table) have the same sign; ''suggestive'' = CI only; ''noise'' otherwise.'
+  producer: CODE/figures/earlier_sets/bing_v5_C_tables.py tele (env AURORA_OLDNEW=1, AURORA_TABLES=v1.5/slides_v5/tables_C_oldnew; function tele() line 242); persistence helper in figures/helperc_c04_tele.py
+  figures: '[C04]'
+  notes: The v6 caption also quotes 'NAO/PNA/AO CPC reference test failed' (r 0.88/0.88/0.91, value from v3, not recomputed here). Persistence rows are not drawn in C04_4s.
+- id: modes_tele_perstart_index
+  family: modes
+  conv: tele_em
+  optional: false
+  srcs: []
+  dst: teleconnections/perstart_tele_index_<system>.nc
+  params:
+    systems:
+      ucs2s_v2b: modes/v2b/tele/perstart_tele_ucs2s_v2b.nc
+      ucs2s_plain: modes/tele/perstart_tele_ucs2s_plain.nc
+      fuxi: modes/tele/perstart_tele_fuxi.nc
+      ifs_rf: modes/tele/perstart_tele_ifs_rf__ifs_rf.nc
+    dst_dir: teleconnections
+  what: Per-start, per-window NAO/PNA/AO/SAM index values (ERA5 'obs' and the forecast ensemble means) from which the correlations in modes_tele_cor_tables are computed; lets Bing redo the plots/correlations without recomputing
+    patterns.
+  dims_units: obs(index=4 [nao,pna,ao,sam], start, window=8 [w1..w6,w34,w56]) dimensionless (standardised index); em*(index,start,window). Source files hold members(30; ifs_rf 11 in a 30-slot axis) -> NOT exported.
+  systems: '[ucs2s_v2b, ucs2s_plain, fuxi, ifs_rf, ucs2s_sstanom(optional)]'
+  starts: v2b 403, plain 403, sstanom 403, fuxi 404, ifs_rf 307 (the table uses the 307 common)
+  members: 30 (AI) / 11 (IFS) -> exported as means of members 0-10 (11) and all
+  reference: same as modes_tele_cor_tables
+  drift: raw and dc both available in the source (dc = LOYO +-30 d); the C04 tables recompute dc from the 11-member raw mean (see above)
+  grading_rule: none
+  producer: 'CODE/scripts/bing_modes.py extract ... then bing_modes.py score (part tele; CODE/scripts/bing_modes_score.py); v2b: modes/v2b (2026-11-24 14:34, commit 8dce8be); others modes/tele (2026-11-11/13)'
+  figures: '[C04]'
+  notes: The source files contain member-level INDEX values (not fields); if the user wants nothing member-level, drop em* and keep only obs - then the CSVs above are the full figure data. See question Q5. Note the members_dc/crps_dc
+    are all NaN for ifs_rf (11 members in a 30-slot axis).
+- id: spectra_S01_S02_tables
+  family: spectra
+  conv: copy
+  optional: false
+  srcs: []
+  dst: spatial_temporal/tables/
+  params:
+    pairs:
+    - - v1.5/slides_v6/tables_S/{S01_spatial_spectra_summary.csv,S02_temporal_spectra_summary.csv,S_starts.json}
+      - spatial_temporal/tables/
+  what: 'S01: for each field/system/kind/lead/band the ratio to ERA5 of zonal-wavenumber power at k=10,30,60,100, first k where ratio<0.5 / >2, variance ratio (all k and k>=2), ERA5 variance, power ratio for k>30. S02: temporal-spectrum
+    ratios of the tropical 15S-15N mean series (OLR, u850, tp24) in period bands 2-5, 5-10, 10-22, >22 d for windows d1-45, d1-22, d24-45.'
+  dims_units: 'S01 (640 rows): field {z500,t2m,tp24,u850}, system (4), kind {members (mean of per-member spectra), ensmean (spectrum of 11-member mean field)}, lead {1,7,14,28,42}, band {global,NH30-60,SH30-60,TR15}, n_starts=52,
+    k_below_half, k_above_double, ratio_k10/30/60/100, var_ratio, var_ratio_k_ge_2, era5_var, power_k_gt_30_ratio. S02 (36 rows): field {olr,u850,tp24}, system, window {d1-45,d1-22,d24-45}, n_starts (52; IFS OLR 31), n_members=11,
+    var_ratio, era5_var, ratio_period_2_5d, _5_10d, _10_22d, _gt22d (NaN for d1-22/d24-45 windows). Units of the underlying spectra: z500 m4 s-4 (z500 in m2 s-2), t2m K2, tp24 (mm/day)2, u850 m2 s-2, olr (W m-2)2.'
+  systems: '[ucs2s_v2b, ucs2s_plain, fuxi, ifs_rf]'
+  starts: 52 = every 6th (offset 0) of the 307 starts common to the four systems, 2019-01-07..2024-12-23 (list in S_starts.json / selection.json). IFS-reforecast common starts. IFS OLR n=31.
+  members: 11 (members 0-10 of every system)
+  reference: ERA5 on the same valid dates with each system's own time convention; RAW fields, no climatology subtracted
+  drift: raw (NOT drift-corrected); no LOYO
+  grading_rule: none (descriptive/exploratory; no bootstrap)
+  producer: CODE/figures/bing_v6_S_extract.py <outdir> 40 6 11 (PBS EV/v1.5/slides_v6/work_S/spectra.pbs, debug 1 node) then CODE/figures/bing_v6_S_figs.py <spectra_dir> <out_dir> <tables_dir> and bing_v6_S_numbers.py (work_S/figs.sh,
+    numbers.sh)
+  figures: '[S01, S01b, S01c, S02]'
+  notes: 'Spectral computation: aurora figures/bing_v6_S_lib.py (rfft along lon, Parseval, cos-lat band weights; temporal periodogram Hann + linear detrend).'
+- id: spectra_S_perstart_fuxi
+  family: spectra
+  conv: spectra_s
+  optional: false
+  srcs: []
+  dst: spatial_temporal/perstart_spectra_fuxi.nc
+  params:
+    systems:
+      fuxi: v1.5/slides_v6/work_S/spectra/fuxi/*.npz
+  what: Same, FuXi.
+  dims_units: same
+  systems: '[fuxi]'
+  starts: '52'
+  members: '11'
+  reference: ERA5 daily-mean ('day') convention; raw
+  drift: raw
+  grading_rule: none
+  producer: same
+  figures: '[S01, S01b, S01c, S02]'
+- id: spectra_S_perstart_ifs_rf
+  family: spectra
+  conv: spectra_s
+  optional: false
+  srcs: []
+  dst: spatial_temporal/perstart_spectra_ifs_rf.nc
+  params:
+    systems:
+      ifs_rf: v1.5/slides_v6/work_S/spectra/ifs_rf/*.npz
+  what: 'Same, IFS reforecast (t2m sampling ''prev'' = 24 h-ending daily mean; OLR ts NaN for 21 of 52 starts: no usable ttr).'
+  dims_units: same
+  systems: '[ifs_rf]'
+  starts: 52 (IFS common set); OLR valid for 31
+  members: '11'
+  reference: ERA5, IFS sampling (t2m 'prev'); raw
+  drift: raw
+  grading_rule: none
+  producer: same
+  figures: '[S01, S01b, S01c, S02]'
+- id: spectra_S_perstart_ucs2s_plain
+  family: spectra
+  conv: spectra_s
+  optional: false
+  srcs: []
+  dst: spatial_temporal/perstart_spectra_ucs2s_plain.nc
+  params:
+    systems:
+      ucs2s_plain: v1.5/slides_v6/work_S/spectra/ucs2s_plain/*.npz
+  what: Same, old-inputs run.
+  dims_units: same
+  systems: '[ucs2s_plain]'
+  starts: '52'
+  members: '11'
+  reference: ERA5 00 UTC convention; raw
+  drift: raw
+  grading_rule: none
+  producer: same
+  figures: '[S01, S01b, S01c, S02]'
+- id: spectra_S_perstart_ucs2s_v2b
+  family: spectra
+  conv: spectra_s
+  optional: false
+  srcs: []
+  dst: spatial_temporal/perstart_spectra_ucs2s_v2b.nc
+  params:
+    systems:
+      ucs2s_v2b: v1.5/slides_v6/work_S/spectra/ucs2s_v2b/*.npz
+  what: 'Per-start compact SPECTRA (not forecast fields): zonal-wavenumber power spectra at 5 leads for 4 fields and 4 latitude bands, as member-mean spectrum, spectrum of the ensemble-mean field and ERA5 spectrum; plus the
+    tropical-mean daily series (OLR, u850, tp24) from which the temporal spectra are computed. Verdict: DERIVED METRICS - include (spectra and area-mean series, no gridded forecast field).'
+  dims_units: 'mm_<f>, em_<f>, er_<f> (lead=5 [1,7,14,28,42], band=4 [global, NH30-60, SH30-60, TR15], k=121 [0..120]) for f in {z500 (m4 s-4), t2m (K2), tp24 ((mm/day)2), u850 (m2 s-2)}, float64; ts_m_<v>(member=11, day=45)
+    member-level 15S-15N cos-lat-mean daily series and ts_e_<v>(day=45) ERA5, v in {olr (W m-2), u850 (m/s), tp24 (mm/day)}; day = lead 1..45. Proposed NetCDF dims: start(52), lead, band, k, member, day. NaN where ERA5 or
+    model missing. 252 KB per start file.'
+  systems: '[ucs2s_v2b]'
+  starts: 52 (every 6th of 307 common starts)
+  members: '11'
+  reference: ERA5, system's own sampling; raw
+  drift: raw
+  grading_rule: none
+  producer: CODE/figures/bing_v6_S_extract.py (task_), job s2storm_S41e_v6_S_spectra (work_S/spectra.pbs)
+  figures: '[S01, S01b, S01c, S02]'
+  notes: 'ts_m_* is member-level but only a tropical-mean time series (not a field): see Q4. Total per-start npz 13 MB/system.'
+- id: spectra_wk_tables
+  family: spectra
+  conv: copy
+  optional: false
+  srcs: []
+  dst: wk/tables/
+  params:
+    pairs:
+    - - v1.5/slides_v6/tables_C/{v6_wk_power_background,v6_wk_raw_ratio_by_freq}.csv
+      - wk/tables/
+    - - v1.5/slides_v5/tables_C_oldnew/waves/*.csv
+      - wk/tables/
+  what: (1) peak / mean / fraction > 1.1 of power/background in the Kelvin, ER, MJO (sym) and MRG (anti) boxes for each system and ERA5 on the same windows; (2) forecast/ERA5 raw power ratio by frequency band; (3) band power
+    ratio forecast/ERA5 (days 1-45) with CIs and grade vs 1; (4) sub-band ratios (periods < 3 d |k|<=15; Kelvin core k 2-8, 4-10 d); (5) WK-filtered variance ratio by lead window (days 1-15, 16-30, 31-45).
+  dims_units: 'v6_wk_power_background.csv (32 rows): dataset, key, n (402 or 185), region {kelvin,er,mjo,mrg}, component {sym,anti}, peak, mean, frac_gt_1p1 (dimensionless power/background). v6_wk_raw_ratio_by_freq.csv (24):
+    system, freq_band {f<0.1 cpd, 0.1<=f<0.25, f>=0.25}, component, raw_ratio_all_k. v5_spectral_band_ratio.csv (32): system, field {olr,u850}, band, spectral_power_ratio_d1_45, ci_lo, ci_hi, grade_vs_1, n=185, members=10.
+    v5_spectral_subbands.csv (16): system, field, subband, power_ratio, n_starts_mean_spectrum {402,185}. v5_filtered_by_lead.csv (96): system, field, band, window, metric=var_ratio, value, ci_lo, ci_hi, grade_vs_1, n=185,
+    members=10. System labels in CSVs: ''UC-S2S v2b'' (fixed), ''UC-S2S plain'' (old), ''FuXi-S2S'', ''IFS reforecast''.'
+  systems: '[ucs2s_v2b, ucs2s_plain, fuxi, ifs_rf, ERA5]'
+  starts: 'Peaks: 402 (AI) / 185 (IFS). Band ratios and filtered ratios: 185 starts common to all four systems (2019-01-07..2024-12-23, IFS-reforecast OLR set).'
+  members: 0-9 (10) of every system
+  reference: ERA5 on the same 45-day windows; ratios forecast/ERA5; power/background uses each dataset's own background
+  drift: LOYO +-30 d lead-dependent mean bias removed before spectra
+  grading_rule: 'v5_spectral_band_ratio / filtered_by_lead: moving-block bootstrap over the 185 common starts, block 4, 1000 draws, seed 13, 95 % percentile CI; grade_vs_1 via HC.grade on (lo-1, hi-1) with halves = first/second
+    half of the common starts in date order. v6_* tables: none (exploratory, no CI); sub-band and frequency-band ratios from mean spectra, no CI.'
+  producer: CODE/figures/earlier_sets/bing_v5_C_tables.py waves (v5_* tables; function waves() line 315); CODE/figures/bing_slides_v6_C.py c03() (lines ~330-456, writes v6_* via HCm.write_csv)
+  figures: '[C03a, C03c, C03p, C03r]'
+  notes: Peak numbers quoted in captions_v6_C.md (e.g. IFS Kelvin 1.50, fixed Kelvin 1.33) are in v6_wk_power_background.csv.
+- id: spectra_wk_waves_fuxi
+  family: spectra
+  conv: waves
+  optional: false
+  srcs: []
+  dst: wk/wk_waves_fuxi.nc
+  params:
+    systems:
+      fuxi: v1.5/helperC/waves/fuxi.npz
+  what: Same for FuXi-S2S.
+  dims_units: start=404 in 'starts' but nspec_olr = nspec_u850 = 402 (2 starts without usable spectra); bandpow/filt arrays are 404 long with ok_* flags
+  systems: '[fuxi]'
+  starts: 404 listed, 402 used
+  members: 0-9 / 30-mean
+  reference: ERA5 daily-mean sampling
+  drift: LOYO +-30 d
+  grading_rule: none
+  producer: helperc_c03_waves.py --system fuxi (2026-11-12 01:45)
+  figures: '[C03a, C03c, C03p, C03r]'
+- id: spectra_wk_waves_ifs_rf
+  family: spectra
+  conv: waves
+  optional: false
+  srcs: []
+  dst: wk/wk_waves_ifs_rf.nc
+  params:
+    systems:
+      ifs_rf: v1.5/helperC/waves/ifs_rf.npz
+  what: Same for the IFS reforecast.
+  dims_units: start=185, nspec=185
+  systems: '[ifs_rf]'
+  starts: 185 (the 2019-01-07..2024-12-23 reforecast starts with OLR/ttr = the OLR common set, NOT 307)
+  members: 0-9 of 11
+  reference: ERA5 00 UTC / 24 h ending 00 UTC
+  drift: LOYO +-30 d
+  grading_rule: none
+  producer: helperc_c03_waves.py --system ifs_rf (2026-11-12 22:15)
+  figures: '[C03a, C03c, C03p, C03r]'
+  notes: In C03a/c/p the IFS panel uses 185 starts and the ERA5 contours are on those 185 windows.
+- id: spectra_wk_waves_ucs2s_plain
+  family: spectra
+  conv: waves
+  optional: false
+  srcs: []
+  dst: wk/wk_waves_ucs2s_plain.nc
+  params:
+    systems:
+      ucs2s_plain: v1.5/helperC/waves/ucs2s_plain.npz
+  what: Same for the old-inputs run.
+  dims_units: same dims, start=402
+  systems: '[ucs2s_plain]'
+  starts: '402'
+  members: 0-9 / 30-mean
+  reference: same
+  drift: LOYO +-30 d
+  grading_rule: none
+  producer: CODE/figures/helperc_c03_waves.py --system ucs2s_plain (v1.5 tree, 2026-11-12 01:45)
+  figures: '[C03a, C03c, C03p, C03r]'
+- id: spectra_wk_waves_ucs2s_sstanom
+  family: spectra
+  conv: waves
+  optional: true
+  srcs: []
+  dst: wk/wk_waves_ucs2s_sstanom.nc
+  params:
+    systems:
+      ucs2s_sstanom: v1.5/helperC/waves/ucs2s_sstanom.npz
+  what: Same for the SST-anomaly run; not drawn in v6.
+  dims_units: start=402
+  systems: '[ucs2s_sstanom]'
+  starts: '402'
+  members: 0-9 / 30-mean
+  reference: same
+  drift: LOYO +-30 d
+  grading_rule: none
+  producer: helperc_c03_waves.py (2026-11-12 01:45)
+  figures: '[none in v6]'
+- id: spectra_wk_waves_ucs2s_v2b
+  family: spectra
+  conv: waves
+  optional: false
+  srcs: []
+  dst: wk/wk_waves_ucs2s_v2b.nc
+  params:
+    systems:
+      ucs2s_v2b: modes/v2b/helperC/waves/ucs2s_v2b.npz
+  what: Wheeler-Kiladis space-time power spectra of 15S-15N OLR and u850 (symmetric / antisymmetric about the equator), forecast ('f') and ERA5 ('o', same valid days), averaged over starts and members 0-9; per-start band power
+    for the Kelvin, ER, MRG, MJO boxes; per-start WK-filtered wave statistics by lead day.
+  dims_units: spec_*(freq=23 [0, 1/45 .. 22/45 cpd], k=240 [-120..119, k>0 eastward]) = mean over nspec starts (and members 0-9, summed over latitudes 0..15N) of the 2-D FFT power of the 45-day segment (days 1-45, mean+linear
+    trend removed, 10 % split-cosine taper); units W2 m-4 for OLR (positive up) and m2 s-2 for u850 times the FFT normalisation of aurora_eval.bing_waves (UNVERIFIED absolute normalisation; only ratios are used). bandpow_*(start=402)
+    same units integrated over the band box (Kelvin sym k1..14, 2.5-20 d; ER sym k-10..-1, 9.7-48 d; MRG anti k-10..-1, 3-9.6 d; MJO sym k1..5, 20-96 d). filt_*(start=402, band=4, filt_rows=5 [var_members, var_era5_trunc,
+    var_era5_truth, cov_em30_truth, var_em30], lead=45). bands = [kelvin, er, mrg, mjo]; ok_* boolean; nspec_* scalars (402).
+  systems: '[ucs2s_v2b]'
+  starts: 402 (nspec olr = u850 = 402)
+  members: 0-9 for spectra and member variance; 30-member mean for skill terms (json says '0-9 (spectra, member variance), 30-member mean (skill)')
+  reference: ERA5 same 45-day windows (same sampling); ERA5 2017-2026 3-harmonic climatology only for the 'filt_*' anomaly series (filtered stats), spectra use per-segment mean/trend removal
+  drift: 'drift-corrected before spectra: LOYO +-30 d lead-dependent 30-member-mean bias removed (helperc_c03_waves.py docstring)'
+  grading_rule: none for the spectra; band-ratio CIs are in spectra_wk_tables
+  producer: CODE/figures/helperc_c03_waves.py --system ucs2s_v2b (earlier steps scripts/bing_waves.py era5|tasks|extract); job 2026-11-24 14:33 (178 s per json)
+  figures: '[C03a, C03c, C03p, C03r]'
+  notes: 'power/background is NOT stored: computed in figures from spec_* by bing_slides_v5_C.wk_bg: 1 pass of 1-2-1 in frequency on raw sym/anti, background = mean(sym, anti) with 10 1-2-1 passes in frequency and 10 in wavenumber
+    (NSM_RAW_F=1, NSM_BG_F=NSM_BG_K=10); freq 0 row excluded. In bing_waves.py docstring the spectra are ''averaged over members and starts'', helperc_c03_waves.py docstring says ''summed'' but the code divides by nacc (x
+    / nacc[...]) -> mean. Peak power/background etc. are in spectra_wk_tables.'
+- id: itcz_01_profiles
+  family: itcz
+  conv: copy
+  optional: false
+  srcs: []
+  dst: itcz_profiles.csv
+  params:
+    pairs:
+    - - v1.5/slides_v5/C_work/itcz_merged/itcz_profiles.csv
+      - itcz_profiles.csv
+  what: Zonal-mean rainfall (forecast and ERA5) vs latitude, mean over starts, for the central-eastern Pacific (160E-90W) and Atlantic (50W-10E) basins, by lead window and start season.
+  dims_units: 'csv, 6,560 data rows (4 systems x 1,640 = 2 basin x 4 window x 5 season x 41 lat); header: system,basin,window,season,lat,forecast,era5,n_starts). Distinct: system {ucs2s_v2b,ucs2s_plain,fuxi,ifs}; basin {pacific,atlantic};
+    window {''day 1'',''week 2'',''weeks 3-4'',''weeks 5-6'' (days 1; 8-14; 15-28; 29-42; en dash in file)}; season {all,DJF,MAM,JJA,SON}; lat -30..30 step 1.5 (41). forecast/era5 mm/day. n_starts = starts in the season (e.g.
+    99 for DJF/ucs2s).'
+  systems: 'ucs2s_v2b (fixed inputs), ucs2s_plain (old inputs), fuxi, ifs (NOTE: = 307 ifs_rf + 27 ifs_rt real-time, not ifs_rf only)'
+  starts: ucs2s_v2b 403, ucs2s_plain 403 (2019-01-07..2026-09-21); fuxi 404 (..2026-09-28); ifs 334 (2019-01-07..2026-09-28; 307 rf 2019-24 + 27 rt 2025-26)
+  members: 10 (UC-S2S, FuXi; ensemble mean of members 0-9 of 30), 11 (IFS rf; rt = first 11 of 101)
+  reference: ERA5 sampled like each system (see common_itcz); ERA5 column differs slightly between systems (IFS-sampled vs UC-S2S-sampled)
+  drift: none (raw)
+  grading_rule: none
+  producer: 'bing_itcz_analysis.py main() (prof_rows) ; v2b rows bing_v5_itcz_analysis.py ; merge bing_v5_itcz_merge.py. Extract stage: bing_itcz_extract.py'
+  figures: I01_4s (Pacific, all), I01m_4s (Pacific MAM), I01b_4s (Atlantic) in slides_v6; ITCZ figures numbers in captions_v6_B.md
+  notes: 'Row count verified by uniq -c: 1,640 rows per system, 6,560 in the file (in the original analysis dirs: 4 x 1,640 for old files incl. sstanom, 1,640 for v2b). Lat ascending. The v6 plot reads exactly this file.'
+- id: itcz_02_indices_by_lead
+  family: itcz
+  conv: copy
+  optional: false
+  srcs: []
+  dst: itcz_indices_by_lead.csv
+  params:
+    pairs:
+    - - v1.5/slides_v5/C_work/itcz_merged/itcz_indices_by_lead.csv
+      - itcz_indices_by_lead.csv
+  what: 'ITCZ indices vs forecast lead day (1..45), mean over starts: southern-ITCZ rain bias (SE Pacific, Atlantic), equatorial rain forecast/ERA5/bias, equator-minus-flanks ''strip'', cold-tongue SST bias, equatorial u850
+    bias, tropical-ocean SST bias, latitude/amplitude of the N and S off-equatorial rain maxima (forecast and ERA5).'
+  dims_units: 'csv, 360 data rows = 4 systems x (season all, MAM) x 45 leads. Header: system,season,lead,n_starts,SI_pac,SI_atl,EQ_bias,EQ_fc,EQ_era5,strip,SST_ct_bias,U850_ct_bias,SST_trop_bias,peakN_lat_fc,peakN_amp_fc,peakS_lat_fc,peakS_amp_fc,peakN_lat_era5,peakN_amp_era5,peakS_lat_era5,peakS_amp_era5.
+    Units mm/day (SI_*, EQ_*, strip, peak*_amp), K (SST_*), m/s (U850), deg N (peak*_lat). Boxes: SI_pac 30S-0, 150W-100W; SI_atl 20S-0, 35W-0; EQ 5S-5N, 150W-90W; strip = EQ bias - mean(bias 5-15N, bias 15-5S) same lons;
+    SST_ct = EQ box ocean cells; SST_trop 20S-20N ocean. peak* and MAM rows: peak columns are NaN for season MAM (only ''all'').'
+  systems: ucs2s_v2b, ucs2s_plain, fuxi, ifs (307 rf + 27 rt; no SST so SST_ct_bias/SST_trop_bias NaN for ifs)
+  starts: 'n_starts column (all: 403/403/404/334); see itcz_01'
+  members: 10 / 10 / 10 / 11 (ensemble mean)
+  reference: ERA5 sampled like each system
+  drift: none (raw)
+  grading_rule: none
+  producer: bing_itcz_analysis.py main() (idx_rows); definitions in its module docstring
+  figures: I02_4s (slides_v6)
+  notes: 'Box definitions are in the docstring of scripts/bing_itcz_analysis.py: put in the README.'
+- id: itcz_03_mechanism_r
+  family: itcz
+  conv: copy
+  optional: false
+  srcs: []
+  dst: itcz_mechanism_r.csv
+  params:
+    pairs:
+    - - v1.5/slides_v5/C_work/itcz_merged/itcz_mechanism_r.csv
+      - itcz_mechanism_r.csv
+  what: 'Across-start Pearson r (with 95 % moving-block-bootstrap CI) of the weeks 3-4 equator-minus-flanks rain bias (strip_w34) and equatorial rain bias (EQ_bias_w34) with: day-1 tropical SST jump, weeks 3-4 cold-tongue
+    SST bias, weeks 3-4 u850 bias, day 1-2 strip.'
+  dims_units: 'csv, 32 rows (4 systems x 2 y x 4 x). Header: system,y,x,r,ci_lo,ci_hi,n_starts,grade. y {strip_w34, EQ_bias_w34}; x {SST_jump_day1, SST_ct_bias_w34, U850_ct_bias_w34, strip_day1-2}; grade {CI excludes 0, CI
+    includes 0}. ifs rows with SST x are NaN with n_starts 0 (and grade string ''CI includes 0'' - misleading, write NaN note in README).'
+  systems: ucs2s_v2b, ucs2s_plain, fuxi, ifs (ifs n_starts 326 for u850 x, 334 for strip x, 0 for SST x)
+  starts: n_starts column
+  members: 10 / 10 / 10 / 11
+  reference: ERA5 sampled like each system
+  drift: none
+  grading_rule: '''CI excludes 0'' if 95 % CI (block 4, 1000 draws, seed 0) does not contain 0, else ''CI includes 0''; no halves rule'
+  producer: bing_itcz_analysis.py main() lagged_r + mech_rows
+  figures: I03_4s (r annotations on the three scatter panels)
+- id: itcz_04_meta
+  family: itcz
+  conv: copy
+  optional: false
+  srcs: []
+  dst: itcz_meta.json
+  params:
+    pairs:
+    - - v1.5/slides_v5/C_work/itcz_merged/itcz_meta.json
+      - itcz_meta.json
+  what: 'Per-system label, n_starts, product counts (ifs: ifs_rf 307 + ifs_rt 27), first/last start, has_sst. Read by the figure script for legend n.'
+  dims_units: json, 4 keys
+  systems: ucs2s_v2b, ucs2s_plain, fuxi, ifs
+  starts: 403, 403, 404, 334
+  members: '-'
+  reference: '-'
+  drift: '-'
+  grading_rule: none
+  producer: bing_itcz_analysis.py (meta dict)
+  figures: legend n in I01, I02, I03
+  notes: label field says 'UC-S2S v2b' / 'UC-S2S plain' (internal names); README must map to 'fixed inputs' / 'old inputs'.
+- id: itcz_05_perstart
+  family: itcz
+  conv: itcz_perstart
+  optional: false
+  srcs: []
+  dst: itcz_perstart.nc
+  params:
+    systems:
+      ucs2s_plain: itcz/analysis/itcz_perstart_ucs2s_plain.npz
+      ucs2s_v2b: itcz/analysis_v2b/itcz_perstart_ucs2s_v2b.npz
+      fuxi: itcz/analysis/itcz_perstart_fuxi.npz
+      ifs: itcz/analysis/itcz_perstart_ifs.npz
+  what: Per-start ITCZ index series (each start x lead day 0..45, ocean/all as defined), the points of the I03 scatter (strip, SST_trop_bias, SST_ct_bias, U850_ct_bias) and the other indices.
+  dims_units: 'npz keys: starts [S] str (YYYY-MM-DD), products [S] str, SI_pac, SI_atl, EQ_bias, EQ_fc, EQ_era5, strip, SST_ct_bias, U850_ct_bias, SST_trop_bias each float64 [S,46] (lead day index 0..45; mm/day, K, m/s as
+    in itcz_02). S = 403 (v2b, plain), 404 (fuxi), 334 (ifs). NaN for ifs SST vars. (npz of the v1 ''analysis'' dir are real files; the itcz_merged symlinks point to these four.)'
+  systems: ucs2s_v2b, ucs2s_plain, fuxi, ifs
+  starts: 403 / 403 / 404 / 334 (2019-01-07..2026-09-21/28)
+  members: 10 / 10 / 10 / 11
+  reference: ERA5 sampled like each system
+  drift: none
+  grading_rule: none
+  producer: 'bing_itcz_analysis.py main() (np.savez itcz_perstart_<key>.npz); v2b: bing_v5_itcz_analysis.py'
+  figures: I03_4s (scatter points)
+  notes: Only file from which an ifs_rf-only subset (307 starts, 2019-24) can be taken. The profile / index / r CSVs are NOT split by product; recomputing them for rf only needs the 9.3 GB extract (excluded) and a rerun of
+    bing_itcz_analysis.py. See questions.
+- id: itcz_06_sstanom_supplement
+  family: itcz
+  conv: filter_csv
+  optional: true
+  srcs: []
+  dst: sstanom/
+  params:
+    filters:
+    - - itcz/analysis/itcz_profiles.csv
+      - sstanom
+      - system
+      - ucs2s_sstanom
+    - - itcz/analysis/itcz_indices_by_lead.csv
+      - sstanom
+      - system
+      - ucs2s_sstanom
+    - - itcz/analysis/itcz_mechanism_r.csv
+      - sstanom
+      - system
+      - ucs2s_sstanom
+  what: The same ITCZ tables/arrays for the SST-anomaly UC-S2S run, which exists only in the older analysis (v1/v4 figures), not in the 4-system merged table.
+  dims_units: same as itcz_01/02/03/05; n_starts 403, 2019-01-07..2026-09-21
+  systems: 'ucs2s_sstanom (label for README: ''old inputs, affected by the skin-temperature bug'')'
+  starts: 403 (2019-01-07..2026-09-21)
+  members: 10 (members 0-9 of 30)
+  reference: ERA5 sampled as UC-S2S
+  drift: none
+  grading_rule: as itcz_03
+  producer: bing_itcz_analysis.py (original run, eval/itcz/analysis)
+  figures: I01, I01b, I01m, I02, I03 of slides_itcz (v1.5/slides_itcz, 3-4 systems incl. SST-anomaly; commit b4056d1); NOT in the v6 4-system figures
+  notes: Label is the PI's wording; the code label is 'UC-S2S SST-anomaly'. Not read by any v6 plot.
+- id: mon_01_onset_native_csv
+  family: monsoon
+  conv: copy
+  optional: false
+  srcs: []
+  dst: native/onset/
+  params:
+    pairs:
+    - - monsoon_v2b/output/onset/native/ucs2s_v2b/*.csv
+      - native/onset/ucs2s_v2b/
+    - - monsoon_v2b/output/onset/native/ucs2s_v2b/results_*.nc
+      - native/onset/ucs2s_v2b/
+    - - monsoon_v2b/output/onset/native/ucs2s_v2b/run_info.json
+      - native/onset/ucs2s_v2b/
+    - - monsoon_v2b/output/onset/native/ucs2s_plain/*.csv
+      - native/onset/ucs2s_plain/
+    - - monsoon_v2b/output/onset/native/ucs2s_plain/results_*.nc
+      - native/onset/ucs2s_plain/
+    - - monsoon_v2b/output/onset/native/ucs2s_plain/run_info.json
+      - native/onset/ucs2s_plain/
+    - - monsoon_v2b/output/onset/native/fuxi/*.csv
+      - native/onset/fuxi/
+    - - monsoon_v2b/output/onset/native/fuxi/results_*.nc
+      - native/onset/fuxi/
+    - - monsoon_v2b/output/onset/native/fuxi/run_info.json
+      - native/onset/fuxi/
+  what: 'Onset skill of the ensemble onset date over the Core Monsoon Zone vs IMD: fair Brier skill score, AUC (and AUC of IMD climatology) per lead-of-onset bin (15-day: 5-day bins; 30-day: 5-day bins out to 30 d; weekly_28day:
+    days 1-7, 8-14, 15-21, 22-28), overall scores (AUC, Fair Brier, Fair BSS, Fair RPS, Fair RPSS, ...), reliability table of onset probabilities, and run_info with the init dates.'
+  dims_units: 'binned csv header: Bin,Fair_Brier_Skill_Score,AUC,AUC_Climatology,Fair_Brier_Score_Forecast,Fair_Brier_Score_Climatology (BSS fraction, multiply by 100 for %); overall csv: Metric,Score; reliability csv: Bin_Range,N_Forecasts,Mean_Forecast_Prob,Observed_Frequency,Frequency,Error_Bar.
+    Bins: weekly 4 rows, 15day 3 rows (Days 1-5, 6-10, 11-15), 30day 6 rows. run_info.json: model,label,init_mode,years,mem_num,n_inits,init_dates.'
+  systems: ucs2s_v2b, ucs2s_plain, fuxi
+  starts: 78 each (13,13,13,12,14,13 for 2019-24; May-Jul)
+  members: 30 each
+  reference: IMD 2 deg onset (MOK filter), IMD climatological ensemble for skill scores
+  drift: none (raw)
+  grading_rule: none
+  producer: RC run_onset_core.py --model <m> --init-mode native --step 1..7 (steps 1-2 MAE/FAR/MR, 3-4 reliability, 5-6 skill 15d/30d, 7 weekly 28d bins); PBS pbs/aurora_v2b.pbs; out MONSOON_OUT=runs/bing/monsoon_v2b/output
+  figures: MN1 (slides_v6c/MN1_monsoon_onset_bss_auc.png; reads weekly_28day binned csv, AUC_Climatology from ucs2s_v2b)
+  notes: Native results of ucs2s_v2b in this same tree reproduced by output_repro (blocking gate; excluded). Weekly BSS for v2b overall is negative (overall FBSS -0.091 in overall_skill_scores weekly) - state in README.
+- id: mon_02_onset_native_maps
+  family: monsoon
+  conv: pointer
+  optional: false
+  srcs: []
+  dst: (files are in monsoon/native/onset/<system>/, entry mon_01)
+  params:
+    pairs: []
+  what: Per-grid-cell onset MAE (per year 2019..2024 and mean), false-alarm rate and miss rate of the forecast onset date vs IMD for forecast days 1-15 and 16-30 (MOK filter, tolerance 3 d).
+  dims_units: netCDF4/HDF5, vars false_alarm_rate(16,17) mean_mae(16,17) mae_2019..mae_2024(16,17) miss_rate(16,17) float64, lat(16) lon(17) int64 (2 deg grid 8-38N, 68-100E); global attrs title, years, tolerance_days=3, verification_window=1,
+    forecast_days, mok_filter=1. No units attribute (MAE in days; rates in fraction) - add in README.
+  systems: ucs2s_v2b, ucs2s_plain, fuxi
+  starts: 78 each
+  members: '30'
+  reference: IMD onset
+  drift: none
+  grading_rule: none
+  producer: RC run_onset_core.py steps 1-2 -> core script mae_far_mr_probablistic_models.py
+  figures: none of the v6 plots; (spatial_metrics PNGs of Rajat are not copied)
+  notes: lat/lon stored as integers - cell centres as in grid_2deg_india.txt [UNVERIFIED exact coordinate meaning].
+- id: mon_03_rain_native
+  family: monsoon
+  conv: copy
+  optional: false
+  srcs: []
+  dst: native/rain/
+  params:
+    pairs:
+    - - monsoon_v2b/output/raw_metrics/native_m567/ucs2s_v2b/{scores.csv,rain_daily_stats.csv,lead_alignment.csv,run_info.json,rain_maps_weekly.nc}
+      - native/rain/ucs2s_v2b/
+    - - monsoon_v2b/output/raw_metrics/native_m567/ucs2s_plain/{scores.csv,rain_daily_stats.csv,lead_alignment.csv,run_info.json,rain_maps_weekly.nc}
+      - native/rain/ucs2s_plain/
+    - - monsoon_v2b/output/raw_metrics/native_m567/fuxi/{scores.csv,rain_daily_stats.csv,lead_alignment.csv,run_info.json,rain_maps_weekly.nc}
+      - native/rain/fuxi/
+  what: 'Verification of CMZ-mean rainfall (2 deg IMD) per forecast day (1-45) and per week (1-6): mean forecast/observed, bias, ratio, ACC (+CI), RMSE, spread, spread ratio, fair CRPS, climatological CRPS, CRPSS (+CI); CMZ
+    daily rain statistics vs lead (wet-day frequency, onset-criterion exceedance frequency, q50/q90/q99 of forecast vs obs); lead-alignment check; per-cell weekly rainfall bias (%) and ACC maps for weeks 1-6.'
+  dims_units: 'scores.csv header: model,target,window,lead,lead_label,n,n_years,members,mean_f,mean_o,bias,ratio,acc,rmse,spread,spread_ratio,acc_lo,acc_hi,crps,crps_clim,crpss,crpss_lo,crpss_hi; 51 rows = 45 daily (lead 1..45,
+    lead_label d1..) + 6 weekly (lead_label ''1-7''..''36-42''); target rain_cmz only; n=78, n_years=6, members=30. Rain units mm/day (mean_f, mean_o, bias, rmse, spread, crps); ratio, acc, crpss dimensionless; crpss_lo/hi,
+    acc_lo/hi = 90 % year-block bootstrap. rain_daily_stats.csv: lead,wet_freq_f,wet_freq_o,onset_crit_freq_f,onset_crit_freq_o,q50_f,q50_o,q90_f,q90_o,q99_f,q99_o (rows 1..45; quantile columns blank on some leads) wet day
+    > 1 mm/day. lead_alignment.csv: step,offset,corr (offset -1,0,1). rain_maps_weekly.nc: acc(6,16,17), bias_pct(6,16,17), lat(16), lon(17), week(6); attrs model, n_inits, members, weeks (json).'
+  systems: ucs2s_v2b, ucs2s_plain, fuxi
+  starts: 78 (May-Jul 2019-24)
+  members: '30'
+  reference: IMD 2 deg CMZ rainfall; clim 1991-2018
+  drift: none (raw)
+  grading_rule: none
+  producer: RC raw_forecast_metrics.py --model <m> --init-mode native --skip indices mok (months 5 6 7 -> dir native_m567); pbs/aurora_v2b.pbs; out runs/bing/monsoon_v2b/output/raw_metrics/native_m567/
+  figures: 'MN2 (slides_v6c/MN2_monsoon_cmz_rain_crpss_acc.png; reads scores.csv rows window==weekly: crpss, crpss_lo/hi, acc, acc_lo/hi)'
+  notes: samples_rain_cmz.nc (member-level CMZ series) in the same dirs is excluded (see excluded). The file names/dir 'native_m567' should be kept.
+- id: mon_04_onset_common_all
+  family: monsoon
+  conv: copy
+  optional: false
+  srcs: []
+  dst: common_all/onset/
+  params:
+    pairs:
+    - - monsoon_v2b/output_common_all/onset/common/ucs2s_v2b/*.csv
+      - common_all/onset/ucs2s_v2b/
+    - - monsoon_v2b/output_common_all/onset/common/ucs2s_v2b/results_*.nc
+      - common_all/onset/ucs2s_v2b/
+    - - monsoon_v2b/output_common_all/onset/common/ucs2s_v2b/run_info.json
+      - common_all/onset/ucs2s_v2b/
+    - - monsoon_v2b/output_common_all/onset/common/ucs2s_plain/*.csv
+      - common_all/onset/ucs2s_plain/
+    - - monsoon_v2b/output_common_all/onset/common/ucs2s_plain/results_*.nc
+      - common_all/onset/ucs2s_plain/
+    - - monsoon_v2b/output_common_all/onset/common/ucs2s_plain/run_info.json
+      - common_all/onset/ucs2s_plain/
+    - - monsoon_v2b/output_common_all/onset/common/fuxi/*.csv
+      - common_all/onset/fuxi/
+    - - monsoon_v2b/output_common_all/onset/common/fuxi/results_*.nc
+      - common_all/onset/fuxi/
+    - - monsoon_v2b/output_common_all/onset/common/fuxi/run_info.json
+      - common_all/onset/fuxi/
+    - - monsoon_v2b/output_common_all/onset/common/ifs_rf/*.csv
+      - common_all/onset/ifs_rf/
+    - - monsoon_v2b/output_common_all/onset/common/ifs_rf/results_*.nc
+      - common_all/onset/ifs_rf/
+    - - monsoon_v2b/output_common_all/onset/common/ifs_rf/run_info.json
+      - common_all/onset/ifs_rf/
+  what: Same onset scores and per-cell MAE/FAR/miss maps as mon_01/mon_02 but all four systems on their 76 common starts, with all members of each system (AI models 30, IFS reforecast 11).
+  dims_units: 'as mon_01 (csv) and mon_02 (nc). csv 0.013 MB, nc 0.286 MB, run_info 0.007 MB. init dates: 2019 13, 2020 13, 2021 11, 2022 12, 2023 14, 2024 13 (all four systems, from run_info.json of ifs_rf).'
+  systems: ucs2s_v2b, ucs2s_plain, fuxi, ifs_rf
+  starts: 76 (2019-05-09..2024-07-29)
+  members: 30, 30, 30, 11 (ifs_rf; run_info says mem_num 30 = cap, loader log says 11 members)
+  reference: IMD 2 deg onset, IMD climatological ensemble
+  drift: none
+  grading_rule: none
+  producer: RC run_onset_core.py --model <m> --init-mode common --step 1..7; pbs/aurora_ifs_common_all.pbs (MONSOON_MEM_NUM=30 MONSOON_COMPARISON_SET=ucs2s_v2b,ucs2s_plain,fuxi,ifs_rf); out runs/bing/monsoon_v2b/output_common_all
+  figures: MN1d (slides_v6d/MN1d_monsoon_onset_bss_auc.png; reads weekly_28day binned csv)
+  notes: With 11 members vs 30 members the onset-probability scores are not matched-size (use mon_07 for matched). numbers_v6d.md header says '78 starts x 30 members' (stale text; run is 76 starts).
+- id: mon_05_rain_common_all
+  family: monsoon
+  conv: copy
+  optional: false
+  srcs: []
+  dst: common_all/rain/
+  params:
+    pairs:
+    - - monsoon_v2b/output_common_all/raw_metrics/common_m567/ucs2s_v2b/{scores.csv,rain_daily_stats.csv,lead_alignment.csv,run_info.json,rain_maps_weekly.nc}
+      - common_all/rain/ucs2s_v2b/
+    - - monsoon_v2b/output_common_all/raw_metrics/common_m567/ucs2s_plain/{scores.csv,rain_daily_stats.csv,lead_alignment.csv,run_info.json,rain_maps_weekly.nc}
+      - common_all/rain/ucs2s_plain/
+    - - monsoon_v2b/output_common_all/raw_metrics/common_m567/fuxi/{scores.csv,rain_daily_stats.csv,lead_alignment.csv,run_info.json,rain_maps_weekly.nc}
+      - common_all/rain/fuxi/
+    - - monsoon_v2b/output_common_all/raw_metrics/common_m567/ifs_rf/{scores.csv,rain_daily_stats.csv,lead_alignment.csv,run_info.json,rain_maps_weekly.nc}
+      - common_all/rain/ifs_rf/
+  what: Same CMZ rainfall scores / daily statistics / weekly maps as mon_03, four systems, 76 common starts, all members.
+  dims_units: as mon_03 with n=76, members 30/30/30/11 (scores.csv 'members' column), rain_maps_weekly.nc attrs n_inits=76, members
+  systems: ucs2s_v2b, ucs2s_plain, fuxi, ifs_rf
+  starts: '76'
+  members: 30, 30, 30, 11
+  reference: IMD 2 deg CMZ rainfall; clim 1991-2018
+  drift: none
+  grading_rule: none
+  producer: RC raw_forecast_metrics.py --model <m> --init-mode common --skip indices mok; pbs/aurora_ifs_common_all.pbs; out runs/bing/monsoon_v2b/output_common_all/raw_metrics/common_m567
+  figures: MN2d (slides_v6d/MN2d_monsoon_cmz_rain_crpss_acc.png; scores.csv window==weekly)
+  notes: CRPSS with 11 vs 30 members differs in ensemble-size effect of fair CRPS is small but not zero (fair CRPS is member-count unbiased in expectation).
+- id: mon_06_common11
+  family: monsoon
+  conv: copy
+  optional: true
+  srcs: []
+  dst: common_11members/
+  params:
+    pairs:
+    - - monsoon_v2b/output_common11/onset/common/ucs2s_v2b/*.csv
+      - common_11members/onset/ucs2s_v2b/
+    - - monsoon_v2b/output_common11/onset/common/ucs2s_v2b/results_*.nc
+      - common_11members/onset/ucs2s_v2b/
+    - - monsoon_v2b/output_common11/onset/common/ucs2s_v2b/run_info.json
+      - common_11members/onset/ucs2s_v2b/
+    - - monsoon_v2b/output_common11/raw_metrics/common_m567/ucs2s_v2b/{scores.csv,rain_daily_stats.csv,lead_alignment.csv,run_info.json,rain_maps_weekly.nc}
+      - common_11members/rain/ucs2s_v2b/
+    - - monsoon_v2b/output_common11/onset/common/ucs2s_plain/*.csv
+      - common_11members/onset/ucs2s_plain/
+    - - monsoon_v2b/output_common11/onset/common/ucs2s_plain/results_*.nc
+      - common_11members/onset/ucs2s_plain/
+    - - monsoon_v2b/output_common11/onset/common/ucs2s_plain/run_info.json
+      - common_11members/onset/ucs2s_plain/
+    - - monsoon_v2b/output_common11/raw_metrics/common_m567/ucs2s_plain/{scores.csv,rain_daily_stats.csv,lead_alignment.csv,run_info.json,rain_maps_weekly.nc}
+      - common_11members/rain/ucs2s_plain/
+    - - monsoon_v2b/output_common11/onset/common/fuxi/*.csv
+      - common_11members/onset/fuxi/
+    - - monsoon_v2b/output_common11/onset/common/fuxi/results_*.nc
+      - common_11members/onset/fuxi/
+    - - monsoon_v2b/output_common11/onset/common/fuxi/run_info.json
+      - common_11members/onset/fuxi/
+    - - monsoon_v2b/output_common11/raw_metrics/common_m567/fuxi/{scores.csv,rain_daily_stats.csv,lead_alignment.csv,run_info.json,rain_maps_weekly.nc}
+      - common_11members/rain/fuxi/
+    - - monsoon_v2b/output_common11/onset/common/ifs_rf/*.csv
+      - common_11members/onset/ifs_rf/
+    - - monsoon_v2b/output_common11/onset/common/ifs_rf/results_*.nc
+      - common_11members/onset/ifs_rf/
+    - - monsoon_v2b/output_common11/onset/common/ifs_rf/run_info.json
+      - common_11members/onset/ifs_rf/
+    - - monsoon_v2b/output_common11/raw_metrics/common_m567/ifs_rf/{scores.csv,rain_daily_stats.csv,lead_alignment.csv,run_info.json,rain_maps_weekly.nc}
+      - common_11members/rain/ifs_rf/
+  what: 'Matched-size comparison: onset and CMZ rainfall scores of the four systems on the 76 common starts using the first 11 members of every system.'
+  dims_units: as mon_01-03; scores.csv members=11, n=76
+  systems: ucs2s_v2b, ucs2s_plain, fuxi, ifs_rf
+  starts: '76'
+  members: 11 each (members 0..10)
+  reference: as common_all
+  drift: none
+  grading_rule: none
+  producer: RC run_onset_core.py / raw_forecast_metrics.py --init-mode common with MONSOON_MEM_NUM=11; pbs/aurora_ifs_common.pbs (job tasks_ifs.9145283 [inferred]); out runs/bing/monsoon_v2b/output_common11
+  figures: none (no v6 plot reads it)
+  notes: Optional; include if the collaborator wants matched ensemble size. Not used in the v6c/d figures.
+- id: mon_07_M_tables
+  family: monsoon
+  conv: copy
+  optional: false
+  srcs: []
+  dst: regions/tables/
+  params:
+    pairs:
+    - - v1.5/slides_v6/tables_M/*.csv
+      - regions/tables/
+  what: 'Regional monsoon-box scores (six monsoon regions, not Rajat''s CMZ): CRPSS (rainfall, t2m, u850) per window and system with 95 % CI; CRPSS using all starts of the 3 AI systems; centred ACC of rainfall; raw rainfall
+    bias; paired weeks 3-4 rainfall CRPSS difference of UC-S2S fixed vs FuXi / old / IFS with grades; n of starts per region.'
+  dims_units: 'monsoon_crpss_ifscommon.csv: region,field,window,system,value,lo,hi,n; 576 rows = 6 region x 3 field x 8 window x 4 system; monsoon_crpss_allstarts_3sys.csv: same header, 432 rows (3 systems: v2b, plain, fuxi;
+    starts of season, 2019-26); monsoon_acc_rain.csv: region,window,system,value,lo,hi,n (192 rows); monsoon_bias_rain_raw.csv: region,window,system,value,lo,hi,n,obs (192 rows; mm/day, obs = ERA5 box mean mm/day); monsoon_paired_rain_w34.csv:
+    region,vs,diff,lo,hi,grade_rule,grade,capped,reason,n,n_h,h,a,b (18 rows; vs {fuxi, ucs2s_plain, ifs_rf}; h/a/b contain numpy reprs ''np.float64(...)'' - clean in packaging); monsoon_n_starts.csv: region,all7,maj,ifs_common_w34,v2b_fuxi_w34.
+    Distinct: region {sasia,easia,wafr,namer,ausmar,samer}; field {tp24,t2m,u850}; window {w1..w6,w34,w56}; system {ucs2s_v2b,ucs2s_plain,fuxi,ifs_rf}. Units: CRPSS/ACC dimensionless, bias mm/day. Boxes: sasia 5-30N 65-100E
+    JJAS; easia 20-40N 100-140E JJA; wafr 0-20N 20W-30E JJAS; namer 10-30N 115-90W JAS; ausmar 20S-0 110-150E DJF; samer 25-5S 70-40W DJF (1.5 deg cells, cos-lat weights).'
+  systems: ucs2s_v2b, ucs2s_plain, fuxi, ifs_rf (ifs_rf only in ifscommon / paired / bias / acc)
+  starts: 'ifscommon tables: IFS-common starts 2019-24: sasia 98, easia 71, wafr 98, namer 73, ausmar 70, samer 70 (w34; n column per row); allstarts_3sys: sasia 135, easia 98, wafr 135, namer 101, ausmar 89, samer 89 (rule
+    ''all7'': all 7 days of week 3 in season; 2019-2026); paired vs FuXi / old use all season starts, vs IFS the IFS-common starts'
+  members: 30 / 30 / 30 / 11
+  reference: ERA5 1.5 deg sampled like each system; CRPSS reference = trend-adjusted climatology ensemble (CCtrend), CRPS per point fair; ACC centred on trend-adjusted climatology C
+  drift: 'CRPSS, ACC: leave-one-year-out drift-corrected (''dc'' arrays crps_dc.npy, em_dc); monsoon_bias_rain_raw.csv: raw (em_raw), no correction'
+  grading_rule: 'paired table only: package rule (stats.grade: robust = 95 % MBB CI of the pooled difference excludes 0 and both halves 2019-24 | 2025-26 have the same sign; suggestive = CI excludes 0 only; noise otherwise).
+    For the IFS pair halves 2019-21 | 2022-24. ''capped'' = robust lowered to suggestive when a half has < 20 starts or is missing (IFS has no 2025-26). CIs: moving-block bootstrap, block 4, 1000 draws, seeds 20261113 (systems)
+    and 20261111 (pairs).'
+  producer: Code A figures/bing_v6_M_analysis.py all (stage 'all', reads work_M/extract/*.npz, writes work_M/res.pkl + tables_M/*.csv); lib bing_v6_M_lib.py
+  figures: M10 (summary + paired grades), M11-M16 (rain CRPSS/ACC/bias per region), M31-M36 (t2m, u850 CRPSS w34, w56), M21-M26 bias maps use the biasmap in res.pkl (mon_09)
+  notes: 'Exploratory. These tables = exactly the content of res.pkl keys sys, sysall, acc, bias, pair, n (counts match: 576, 432, 192, 192, 18, 6). Note M-family comes from the package score tree eval/v2b/score + eval/ifs/score,
+    not from Rajat''s benchmark.'
+- id: mon_08_M_text
+  family: monsoon
+  conv: copy
+  optional: false
+  srcs: []
+  dst: regions/
+  params:
+    pairs:
+    - - v1.5/slides_v6/{numbers_v6_M,captions_v6_M}.md
+      - regions/
+  what: Definitions, n per region, and every quoted number / per-figure caption of the monsoon-region family (M10-M36).
+  dims_units: markdown
+  systems: '4'
+  starts: see mon_07
+  members: 30/30/30/11
+  reference: '-'
+  drift: '-'
+  grading_rule: see mon_07
+  producer: Code A figures/bing_v6_M_text.py
+  figures: M10-M36
+  notes: 'Text mentions internal paths and ''helper''/blocking-test wording: edit before sending, or use only as README source.'
+- id: mon_09_M_biasmaps
+  family: monsoon
+  conv: mon_bias
+  optional: false
+  srcs:
+  - v1.5/slides_v6/work_M/res.pkl
+  dst: regions/monsoon_bias_maps_w34.nc
+  params: {}
+  what: Weeks 3-4 raw rainfall bias maps (ensemble mean minus ERA5, mean over IFS-common starts) in the padded (box +- 10 deg) domain of each monsoon region for the four systems; the data of M21-M26.
+  dims_units: 'pickle: dict[(region, system)] -> {''map'': float array (ny,nx) e.g. (30,37) for sasia, ''lat'': (ny,), ''lon'': (nx,), ''inb'': bool (ny,nx)}; 24 entries (6 regions x 4 systems). Units mm/day (ensemble mean
+    minus ERA5, positive = too wet [caption says blue = too wet]). Rest of res.pkl keys (sys, sysall, acc, bias, pair, n) duplicate tables_M (mon_07), ''regions'' = box definitions.'
+  systems: ucs2s_v2b, ucs2s_plain, fuxi, ifs_rf
+  starts: IFS-common weeks 3-4 starts, n as mon_07 (98/71/98/73/70/70)
+  members: 30/30/30/11 (ensemble mean)
+  reference: ERA5 1.5 deg
+  drift: raw (em_raw), no correction
+  grading_rule: none
+  producer: bing_v6_M_analysis.py all (biasmap), figures bing_v6_M_figs.py
+  figures: M21-M26
+  notes: Pickle uses numpy; do not ship the pickle. The map = mean over starts of em_raw - O on the padded domain (extract pad_<region>_er and pad_<region>_O, written by bing_v6_M_extract.py; confirmed in extract code), computed
+    in the analysis stage [exact analysis lines not re-read].
+- id: mon_10_M_perstart_regional
+  family: monsoon
+  conv: mon_perstart
+  optional: false
+  srcs: []
+  dst: regions/monsoon_perstart_regional_crps.nc
+  params: {}
+  what: Per-start area-mean fair CRPS of the drift-corrected forecast (crps) and of the two reference ensembles (ccT = CCtrend, the trend-adjusted climatology ensemble CRPS; ccF = CCfixed, the fixed-climatology ensemble CRPS;
+    per bing_v6_M_extract.py loop over ('trend','fixed'); CRPSS in tables uses ccT) for the global, tropics and six monsoon boxes, from which every CRPSS and the bootstrap in mon_07 is computed.
+  dims_units: 'npz: starts [403] str, used [403,8] bool (start scored in window), names [8] (''global'',''tropics'',''sasia'',''easia'',''wafr'',''namer'',''ausmar'',''samer''), crps/ccT/ccF float64 [403,8 windows (w1..w6,w34,w56),8
+    regions]; units: CRPS in the field units (tp24 mm/day, t2m K, u850 m/s). ~0.6 MB per file x 12 (the t2m/u850 files are 1 MB; tp24 files hold the 0.4 GB pad maps besides).'
+  systems: ucs2s_v2b, ucs2s_plain, fuxi, ifs_rf
+  starts: '403 start slots; used mask: ifs_rf 307 (2019-01-07..2024-12-23), AI systems up to 403 (2019-01-07..2026-09-21)'
+  members: '30/30/30/11 (already reduced: area-mean fair CRPS)'
+  reference: ERA5 1.5 deg own sampling; trend-adjusted climatology (ccT)
+  drift: leave-one-year-out dc
+  grading_rule: none
+  producer: Code A figures/bing_v6_M_extract.py (PBS job runs/bing/eval/v1.5/slides_v6/work_M/extract.pbs; per (system, field) task)
+  figures: M10-M16, M31-M36 (indirectly)
+  notes: 'Optional extra: only needed if Bing wants to recompute CRPSS / CIs. Size is an estimate; derived from array shapes, not measured after conversion. Strongly optional. Meaning of ccF read from bing_v6_M_extract.py
+    (ref in (''trend'',''fixed'')).'
