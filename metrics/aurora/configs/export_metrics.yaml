@@ -12,7 +12,7 @@ readme_header: '# export_metrics — evaluation metrics of the S2S hindcasts, be
 
   **MJO / RMM is not here**: it is in the separate export `/glade/derecho/scratch/jhayron/data_bing/export_rmm/` (on Aurora `runs/bing/export_rmm/`, README there).
 
-  The separate 2025–26 evaluation is in `period_2025_26/` (same layout, own README section at the end of this file).
+  The separate 2025–26 evaluation is in `period_2025_26/` (same layout; own `period_2025_26/README.md`).
 
 
   ## Systems (labels used in the figures; the keys are the `system` values in the files)
@@ -68,7 +68,7 @@ readme_header: '# export_metrics — evaluation metrics of the S2S hindcasts, be
   - **No member-level forecast fields** are exported (only ensemble means, region means, histograms, counts and scores). Excluded on purpose (size or content): per-point CRPS / ensemble-mean / drift arrays of the score directories
   (about 100 GB), the reduced member window means (574 GB), full `maps_*.nc`, 3° grid scores, daily field extracts.
 
-  - **How to recompute any file:** the `producer` line of each entry names the script in `metrics/aurora/` of the same commit; the export itself: `python scripts/make_export.py --manifest configs/export_metrics.yaml --out
+  - **How to recompute any file:** the `producer` line of each entry names the script (in `metrics/aurora/scripts/`, `figures/` or `figures/earlier_sets/`) of the same commit; the export itself: `python scripts/make_export.py --manifest configs/export_metrics.yaml --out
   <dir>` (reads only; runs on a login node, about 20 min).
 
   - **Environment:** frameworks python 3.12 (`module load frameworks/2026.1.0`) with netCDF4, numpy, pandas, pyyaml (`metrics/aurora/environment.yml`).
