@@ -1,0 +1,77 @@
+# Separate evaluation of the 2025-26 starts (own period, not pooled with 2019-24): UC-S2S fixed inputs, UC-S2S old inputs, FuXi-S2S, IFS real-time ENS.
+# Same package, scores and grading as the 2019-26 runs; what differs: only starts 2025-01-06 .. 2026-09-21 enter, so the leave-one-year-out drift
+# correction trains on 2025 <-> 2026 (each year corrected with the other, starts within +-30 days of calendar date), and the grading halves are 2025 / 2026.
+# Run: scripts/bing_period_scores.py setup | coverage | tables ; scoring tasks through scripts/bing_eval.py (tag period_2025_26). Paths: ${root} is substituted.
+site: aurora
+root: /lus/flare/projects/S2Storm/s2storm
+python: /opt/aurora/26.181.0/frameworks/aurora_frameworks-2026.1.0/bin/python3
+out_root: ${root}/runs/bing/eval
+starts_csv: ${root}/runs/bing/starts/starts.csv
+first: '2025-01-01'
+last: '2026-09-21'              # 2026-09-28 is excluded: ERA5 is staged to 2026-11-02/03 and the 42-day windows of that start end 2026-11-09
+fields: [t2m, tp24, z500, sst, olr, u850, u200, msl]
+grids: [g15]
+n_draws: 10                     # random 11-member draws (IFS: 11 of 101)
+run_systems: [ucs2s_v2b, ucs2s_plain, fuxi, ifs_rt, ifs_rt_rf]
+
+# sub-periods added to core.PERIODS (rows of the score tables) and the halves of the grading rule (robust needs the same sign in both halves)
+periods_extra: {'2025': [2025, 2025], '2026': [2026, 2026]}
+grade_halves: ['2025', '2026']
+grade_min_half_starts: 20       # a half with fewer starts caps the grade at 'suggestive'
+
+verification:
+  source: store
+  store: ${root}/data/era5_bing_1p5
+  lsm: ${root}/data/era5_bing_1p5/lsm.npy
+climatology:
+  member_years: [1991, 2020]
+  stage_dirs: [${root}/data/clim_trend/stage, ${root}/data/clim_trend_bing/stage, ${root}/data/clim_trend_bing_v1/stage]
+  trend_dirs: [${root}/data/clim_trend, ${root}/data/clim_trend_bing, ${root}/data/clim_trend_bing_v1]
+
+# existing outputs are linked into <out_root>/<tag>/ (symlink = read only; hardlink = a directory that gets new starts without touching the old files)
+link_from:
+  reduce_symlink: {ucs2s_v2b: eval/v2b/work/reduce/ucs2s_v2b, ucs2s_plain: eval/v2b/work/reduce/ucs2s_plain, fuxi: eval/v2b/work/reduce/fuxi}
+  reduce_hardlink: {ifs_rt: eval/ifs/work/reduce/ifs_rt}
+  verif_symlink: eval/ifs/work/verif
+  score_symlink: {ifs_rf: eval/ifs/score/ifs_rf}     # em_raw of the 2019-24 reforecasts: drift source of ifs_rt_rf
+
+systems:
+  ucs2s_v2b:
+    label: UC-S2S fixed inputs (baseline v2b, 30 members)
+    format: ucs2s_h25
+    path: ${root}/runs/bing/hc_v2/plain/S2S/S41b_plain_{date}/predictions/pangu_plasim_S41b_plain_{date}_24h_45step_{date}00_ens_{member}_h25.nc
+    members: 30
+    time: 00z
+  ucs2s_plain:
+    label: UC-S2S old inputs (plain, first production, 30 members)
+    format: ucs2s_h25
+    path: ${root}/runs/bing/hc/plain/S2S/S41u_plain_{date}/predictions/pangu_plasim_S41u_plain_{date}_24h_45step_{date}00_ens_{member}_h25.nc
+    members: 30
+    time: 00z
+  fuxi:
+    label: FuXi-S2S (30 members)
+    format: fuxi_h25
+    path: ${root}/runs/bing/hc/fuxi/{date}/m{member:02d}_h25.nc
+    members: 30
+    time: day
+    missing_fields: [swvl1]
+  ifs_rt:
+    label: IFS ENS real-time (ECDS s2s-forecasts, 101 members; ensemble-mean scores also with 11 members), drift LOYO 2025-26
+    format: ifs_ecds_grib
+    path: ${root}/runs/bing/ifs/data/{date}
+    members: 101
+    time: 00z
+    sampling_override: {t2m: prev, sst: prev}
+    sources: [monday]
+    missing_fields: [sst]                        # sea surface temperature (p2sfc) was not downloaded
+  ifs_rt_rf:
+    label: IFS ENS real-time, drift of the 2019-24 reforecasts (operational practice, check)
+    format: ifs_ecds_grib
+    path: ${root}/runs/bing/ifs/data/{date}
+    reduce_from: ifs_rt
+    members: 101
+    time: 00z
+    sampling_override: {t2m: prev, sst: prev}
+    sources: [monday]
+    drift_from: ifs_rf
+    missing_fields: [sst, msl]                   # no reforecast em_raw for these fields

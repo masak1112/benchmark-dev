@@ -27,6 +27,7 @@ import numpy as np
 
 from aurora_eval.bing_eval import core as K
 from aurora_eval.bing_eval import data as D
+from aurora_eval.bing_eval import stats as ST
 
 warnings.filterwarnings('ignore', category=RuntimeWarning, message='(Mean of empty slice|All-NaN|invalid value|divide by zero|Degrees)')
 GOOD_OSTS = [5, 19, 33, 47, 61, 77, 91, 107, 121, 139, 153]
@@ -43,6 +44,12 @@ def load_config(path, overrides=None):
     for k, v in (overrides or {}).items():
         cfg[k] = v
     cfg['_config_file'] = str(Path(path).resolve())
+    # period evaluations (configs/bing_eval/period_2025_26.yaml): extra sub-periods, grading halves and the minimum starts per half
+    for k, v in (cfg.get('periods_extra') or {}).items():
+        K.PERIODS[k] = (int(v[0]), int(v[1]), tuple(int(x) for x in (v[2] if len(v) > 2 else ())))
+    if cfg.get('grade_halves'):
+        ST.HALVES = tuple(str(x) for x in cfg['grade_halves'])
+    ST.MIN_HALF_N = int(cfg.get('grade_min_half_starts', 0))
     return cfg
 
 

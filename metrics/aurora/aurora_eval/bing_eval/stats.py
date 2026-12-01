@@ -63,6 +63,21 @@ def grade(ci_pooled, mean_a, mean_b):
     return 'suggestive'
 
 
+# Grading halves: the two sub-periods whose mean differences must agree in sign for "robust". Defaults = the 2019-26 evaluation (2019-24 vs 2025-26);
+# the 2025-26 period evaluation sets 2025 vs 2026 and a minimum number of starts per half through the config (``grade_halves``, ``grade_min_half_starts``).
+HALVES = ('2019-24', '2025-26')
+MIN_HALF_N = 0
+
+
+def grade_by_halves(ci_pooled, means, per=None):
+    """``grade`` with the configured halves; where a half has fewer than MIN_HALF_N starts (``per`` = {period: bool mask}) 'robust' is capped at 'suggestive'."""
+    a, b = HALVES
+    g = grade(ci_pooled, means.get(a, float('nan')), means.get(b, float('nan')))
+    if g == 'robust' and MIN_HALF_N and per is not None and (int(np.sum(per[a])) < MIN_HALF_N or int(np.sum(per[b])) < MIN_HALF_N):
+        g = 'suggestive'
+    return g
+
+
 # ------------------------------------------------------------------ paired statistics
 def crpss_diff_stat(ca, cb, cr):
     """CRPSS_A - CRPSS_B on a set of starts = (sum cB - sum cA) / sum cRef (same reference)."""
