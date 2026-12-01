@@ -563,7 +563,7 @@ def c_rel_counts(e, fam):
     out = []
     for sysk in e['params']['systems']:
         for f in e['params']['fields']:
-            hit = resolve(f'v1.5/slides_v6/work_R/counts/counts_{sysk}_{f}.npz')
+            hit = resolve(f"{e['params'].get('src_dir', 'v1.5/slides_v6/work_R/counts')}/counts_{sysk}_{f}.npz")
             if not hit:
                 continue
             z = np.load(hit[0], allow_pickle=True)

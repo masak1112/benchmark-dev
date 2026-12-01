@@ -1,0 +1,12 @@
+#!/bin/bash
+# Reliability counts of the 2025-26 period (one debug node), then the Murphy tables.
+# qsub -A S2Storm -q debug -l select=1 -l walltime=00:40:00 -l filesystems=home:flare -N s2storm_period2526_rel scripts/pbs/period_2025_26_reliability.pbs
+#PBS -j oe
+cd "${PBS_O_WORKDIR:-$PWD}"
+module load frameworks/2026.1.0
+set -u
+export AURORA_ROOT=${AURORA_ROOT:-/lus/flare/projects/S2Storm/s2storm}
+export PYTHONPATH=$AURORA_ROOT/envs/bing_pylib HDF5_USE_FILE_LOCKING=FALSE
+OD=$AURORA_ROOT/runs/bing/eval/period_2025_26
+python3 figures/bing_v6_R_counts.py run --workers 48 --score-tag period_2025_26 --systems ucs2s_v2b ucs2s_plain fuxi ifs_rt_rf --fields t2m tp24 --out $OD/work/reliability_counts
+python3 scripts/bing_period_reliability.py --counts $OD/work/reliability_counts --out $OD/tables
