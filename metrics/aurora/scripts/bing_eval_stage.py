@@ -24,6 +24,9 @@ Every new directory gets ``lfs setstripe -c 1 -i k`` with k not in the hung OSTs
     python scripts/bing_eval_stage.py lsm
 """
 from __future__ import annotations
+import sys as _sys, pathlib as _pl
+_A = next(q for q in _pl.Path(__file__).resolve().parents if (q / 'aurora_eval').is_dir())
+_sys.path[:0] = [str(_A)] + [str(_A / d) for d in ('scripts', 'figures', 'figures/earlier_sets', 'figures/archive')]
 
 import argparse
 import json
@@ -37,7 +40,6 @@ from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 R = Path(os.environ.get('AURORA_ROOT', os.environ.get('S2STORM_ROOT', '/lus/flare/projects/S2Storm/s2storm')))
 VER = R / 'data' / 'era5_bing_1p5'

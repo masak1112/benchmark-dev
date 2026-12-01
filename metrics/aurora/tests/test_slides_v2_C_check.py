@@ -1,8 +1,10 @@
-"""The figure check of scripts/bing_slides_v2_C.py must flag missing units, missing labels, small text and a wrong canvas."""
+"""The figure check of figures/earlier_sets/bing_slides_v2_C.py must flag missing units, missing labels, small text and a wrong canvas."""
+import sys as _sys, pathlib as _pl
+_A = next(q for q in _pl.Path(__file__).resolve().parents if (q / 'aurora_eval').is_dir())
+_sys.path[:0] = [str(_A)] + [str(_A / d) for d in ('scripts', 'figures', 'figures/earlier_sets', 'figures/archive')]
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import bing_slides_v2_C as B  # noqa: E402
 
 

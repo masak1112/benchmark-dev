@@ -11,4 +11,4 @@ module avail frameworks >/dev/null 2>&1; module load frameworks/2026.1.0
 source /lus/flare/projects/S2Storm/s2storm/runs/bing/env/ucs2s-xpu/bin/activate
 export PYTHONPYCACHEPREFIX=/lus/flare/projects/S2Storm/s2storm/runs/bing/pycache HDF5_USE_FILE_LOCKING=FALSE OMP_NUM_THREADS=1
 cd /lus/flare/projects/S2Storm/s2storm/code/s41/figs_v6_R
-python scripts/bing_v6_R_counts.py run --workers 48 --out /lus/flare/projects/S2Storm/s2storm/runs/bing/eval/v1.5/slides_v6/work_R/counts
+python figures/bing_v6_R_counts.py run --workers 48 --out /lus/flare/projects/S2Storm/s2storm/runs/bing/eval/v1.5/slides_v6/work_R/counts

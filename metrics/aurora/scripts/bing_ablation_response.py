@@ -12,6 +12,9 @@ regions tropics and 60S-60N.
     BING_EXTRA_WINDOWS=w12:1-14 python scripts/bing_ablation_response.py --eval runs/bing/eval/ablation --out <csv>
 """
 from __future__ import annotations
+import sys as _sys, pathlib as _pl
+_A = next(q for q in _pl.Path(__file__).resolve().parents if (q / 'aurora_eval').is_dir())
+_sys.path[:0] = [str(_A)] + [str(_A / d) for d in ('scripts', 'figures', 'figures/earlier_sets', 'figures/archive')]
 
 import os
 import argparse
@@ -23,8 +26,6 @@ from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import bing_response_test as RT  # noqa: E402
 from aurora_eval.bing_eval import core as K  # noqa: E402
 

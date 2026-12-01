@@ -17,6 +17,9 @@ Mechanism clues: across starts, Pearson r of the weeks-3-4 strip / EQ bias with 
     python scripts/bing_itcz_analysis.py --extract runs/bing/eval/itcz/extract --out runs/bing/eval/itcz --figs runs/bing/eval/v1.5/slides_itcz
 """
 from __future__ import annotations
+import sys as _sys, pathlib as _pl
+_A = next(q for q in _pl.Path(__file__).resolve().parents if (q / 'aurora_eval').is_dir())
+_sys.path[:0] = [str(_A)] + [str(_A / d) for d in ('scripts', 'figures', 'figures/earlier_sets', 'figures/archive')]
 
 import os
 import argparse
@@ -28,7 +31,6 @@ from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from aurora_eval.bing_eval import data as D  # noqa: E402
 from aurora_eval.bing_eval import stats as S  # noqa: E402
 

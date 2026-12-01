@@ -17,6 +17,9 @@ pooled with the product-change caveat; the 6 ECDS gap Mondays 2019-24 = system i
     python scripts/bing_ifs_compare.py --eval runs/bing/eval/ifs --out runs/bing/eval/ifs/compare [--a ucs2s_sstanom ucs2s_plain fuxi]
 """
 from __future__ import annotations
+import sys as _sys, pathlib as _pl
+_A = next(q for q in _pl.Path(__file__).resolve().parents if (q / 'aurora_eval').is_dir())
+_sys.path[:0] = [str(_A)] + [str(_A / d) for d in ('scripts', 'figures', 'figures/earlier_sets', 'figures/archive')]
 
 import os
 import argparse
@@ -28,7 +31,6 @@ from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from aurora_eval.bing_eval import core as K  # noqa: E402
 from aurora_eval.bing_eval import stats as S  # noqa: E402
 

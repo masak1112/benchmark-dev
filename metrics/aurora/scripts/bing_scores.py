@@ -15,6 +15,9 @@ meta.json,log.txt}. The window-mean member cache (cache/<system>_<var>.npy, ~2.5
 deleted at the end unless --keep_cache.
 """
 from __future__ import annotations
+import sys as _sys, pathlib as _pl
+_A = next(q for q in _pl.Path(__file__).resolve().parents if (q / 'aurora_eval').is_dir())
+_sys.path[:0] = [str(_A)] + [str(_A / d) for d in ('scripts', 'figures', 'figures/earlier_sets', 'figures/archive')]
 
 import argparse
 import os
@@ -26,7 +29,6 @@ for _k, _v in (('OMP_NUM_THREADS', '4'), ('MKL_NUM_THREADS', '4'), ('OPENBLAS_NU
 from datetime import date
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from aurora_eval import bing_scores as B  # noqa: E402
 

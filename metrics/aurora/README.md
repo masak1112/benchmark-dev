@@ -3,7 +3,7 @@
 A self-contained copy of the evaluation used for the 2026-11 UC-S2S assessment (Jhayron's s2storm repository; every file, source branch and commit
 is in `PROVENANCE.md`). Updated 2026-11-30 to the code that produced the latest results: the v2b scoring of the fixed-input baseline
 (`ucs2s_v2b`), IFS reforecasts and real-time forecasts as reference systems, ITCZ, land-only scores, modes / MJO by lead, reliability, spectra,
-and the figure scripts of sets v4 to v6b. Nothing outside `metrics/aurora/` and `loaders/format_aurora.py` was added or changed by the
+and the figure scripts of the latest sets (v6, v6b; earlier sets in `figures/`). Nothing outside `metrics/aurora/` and `loaders/format_aurora.py` was added or changed by the
 evaluation code (the monsoon reader hook, if present, is described in `metrics/monsoon/`).
 
 **Systems:** `ucs2s_sstanom` (SST-anomaly model), `ucs2s_plain` (plain model, first production, inputs with the skin-temperature error),
@@ -18,13 +18,14 @@ reforecasts 2019-24, 11 members, Bing's files), `ifs_rt` (IFS real time 2025-26,
 | `aurora_eval/bing_weak.py` | weaknesses and ensemble quality: drift, bias, vertical profiles, QBO, precipitation distribution, spectra, rank histograms, reliability, members needed, member-offset diagnostic |
 | `aurora_eval/bing_scores.py`, `biascorr.py`, `sci/clim_trend.py`, `hindcast_grid.py` | shared helpers: v0 scorer and reference ensembles, LOYO training sets, trend-adjusted climatology fit, the 1° → 1.5° conservative remap |
 | `aurora_eval/sci/palette.py` | **single source of truth for the model colours** of every figure (see "Colours") |
-| `scripts/` | command-line entry points (`bing_eval.py` = pipeline; `bing_headline_mjo.py`, `bing_response_test.py`, `bing_w7_extras.py`, `bing_ablation_*`, `bing_reseed_compare.py`, `bing_helperA*.py`, `bing_weak*.py`, `bing_modes*.py`, `bing_waves.py`, `helperc_c0*.py`, figure scripts) |
+| `scripts/` | command-line entry points of the analyses (pipeline `bing_eval.py`, modes / waves / weak points, IFS, ITCZ, ablation and reseed comparisons, ERA5 staging) and the two PBS / env helpers |
+| `figures/` | the figure scripts of the latest sets (**v6, v6b**, helper-C MJO / waves / teleconnections, weak-point figures, monsoon `plot_monsoon_v6c.py` / `plot_monsoon_v6d.py`) with their table and number scripts. `figures/earlier_sets/` = the v2-v5 modules the v6 scripts still import (do not move); `figures/archive/` = scripts of earlier sets that nothing imports any more (kept for the record). All scripts find each other through a small header that puts `scripts/`, `figures/`, `figures/earlier_sets/` and `figures/archive/` on `sys.path`; run them from anywhere |
 | `configs/bing_eval/` | site configs (every path the package reads or writes): `aurora.yaml` (v1.5 systems), **`aurora_v2b.yaml`** (adds `ucs2s_v2b`), `aurora_ifs.yaml` (IFS reforecast / real-time systems), `aurora_ablation.yaml`, `aurora_reseed.yaml`, `aurora_v15fix.yaml`, `v0reg.yaml` (regression vs the v0 scorer); **`derecho.yaml`** and **`derecho_v2b.yaml`** are templates (edit the `EDIT` lines) |
 | `inference/` | how the hindcasts were produced on Aurora: first production (`code/`, `hpc/`), **`baseline_v2/`** (corrected inputs v6, upstream tip 78795b4, `--seed_offset N = 1 + start index`); `README.md`, `KNOWN_ISSUES.md`, `PROVENANCE.md` there. Production-only code (job farms, input builders, guards) lives here, not in `aurora_eval` |
 | `tests/` | CPU tests (synthetic metric tests, palette, configs, land masks, spectra, reliability + data checks that need the Aurora files; see "Tests") |
 | `../../loaders/format_aurora.py` | reader for the Aurora per-member file layout, returning xarray (OLR sign and land/sea masks handled) |
 
-### Script families (`scripts/`)
+### Script families (`scripts/` and `figures/`)
 | Files | What |
 |---|---|
 | `bing_eval.py`, `bing_eval_stage.py`, `bing_stage_era5.py`, `bing_scores.py`, `bing_headline_mjo.py` | pipeline CLI, ERA5 staging, v0 scorer, headline MJO part |
@@ -100,7 +101,7 @@ Figures were **not** regenerated when the palette was introduced.
    linked from the v1.5 tree (`score/`, `work/reduce/`) so that paired comparisons use the same files. Phases as in "How to run".
 3. Paired comparisons: `bing_eval.py headline --a ucs2s_v2b --b ucs2s_plain` (what the fix changed), `--b fuxi`, `--b ucs2s_sstanom`.
 4. Modes / MJO / ITCZ: `scripts/bing_modes.py` and `bing_itcz_extract.py` know `ucs2s_v2b` (run names `S41b_plain_<date>`, root `hc_v2`; override with
-   `BING_HC_V2`); `scripts/bing_v5_C_modes_score.py` runs the mjo / tele / enso parts for one system into its own tree.
+   `BING_HC_V2`); `figures/archive/bing_v5_C_modes_score.py` runs the mjo / tele / enso parts for one system into its own tree.
 5. Reference systems: IFS reforecasts via `bing_ifs_rf_split.py` (Bing's Globus copy -> `runs/bing/ifs_rf/data/<start>/`) and `configs/bing_eval/aurora_ifs.yaml`.
 6. Figures: `scripts/bing_slides_v5_*.py`, `bing_slides_v6_*.py` and the `bing_v6*` helpers (families A-W; each docstring names its inputs and the tables it
    writes); they read the score trees of steps 2-5 and write under `<root>/runs/bing/eval/v1.5/slides_v5/` / `slides_v6/`.

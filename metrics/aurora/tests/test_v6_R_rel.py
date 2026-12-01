@@ -1,12 +1,14 @@
-"""CPU tests of scripts/bing_v6_R_rel.py (Murphy decomposition, reliability curve and bootstrap bars on synthetic member counts)."""
+"""CPU tests of figures/bing_v6_R_rel.py (Murphy decomposition, reliability curve and bootstrap bars on synthetic member counts)."""
 from __future__ import annotations
+import sys as _sys, pathlib as _pl
+_A = next(q for q in _pl.Path(__file__).resolve().parents if (q / 'aurora_eval').is_dir())
+_sys.path[:0] = [str(_A)] + [str(_A / d) for d in ('scripts', 'figures', 'figures/earlier_sets', 'figures/archive')]
 
 import sys
 from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import bing_v6_R_rel as RR  # noqa: E402
 
 

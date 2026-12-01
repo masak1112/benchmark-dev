@@ -13,6 +13,9 @@ strat  ERA5 daily 00 UTC stratospheric indices -> ``data/era5_modes/strat/<year>
     python scripts/bing_modes_stage.py strat --years 1991 2026 --workers 12
 """
 from __future__ import annotations
+import sys as _sys, pathlib as _pl
+_A = next(q for q in _pl.Path(__file__).resolve().parents if (q / 'aurora_eval').is_dir())
+_sys.path[:0] = [str(_A)] + [str(_A / d) for d in ('scripts', 'figures', 'figures/earlier_sets', 'figures/archive')]
 
 import argparse
 import multiprocessing as mp

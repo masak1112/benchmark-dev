@@ -11,6 +11,9 @@
     python scripts/bing_ifs_conversion_test.py --template runs/bing/ifs_rf/data/20240101 --init 2024-01-01 --out runs/bing/ifs_rf/test
 """
 from __future__ import annotations
+import sys as _sys, pathlib as _pl
+_A = next(q for q in _pl.Path(__file__).resolve().parents if (q / 'aurora_eval').is_dir())
+_sys.path[:0] = [str(_A)] + [str(_A / d) for d in ('scripts', 'figures', 'figures/earlier_sets', 'figures/archive')]
 
 import os
 import argparse
@@ -22,7 +25,6 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm') + '/envs/bing_pylib')
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from aurora_eval.bing_eval import core as K  # noqa: E402
 from aurora_eval.bing_eval import data as D  # noqa: E402
 

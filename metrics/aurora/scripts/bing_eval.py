@@ -14,6 +14,9 @@ Task farm (compute nodes): ``python -m s2storm.aurora.taskfarm --tasks <out>/<ta
 (``runs/bing/eval/jobs/s41e_bulk.pbs``). Each task writes a done marker; finished tasks are skipped on resubmission.
 """
 from __future__ import annotations
+import sys as _sys, pathlib as _pl
+_A = next(q for q in _pl.Path(__file__).resolve().parents if (q / 'aurora_eval').is_dir())
+_sys.path[:0] = [str(_A)] + [str(_A / d) for d in ('scripts', 'figures', 'figures/earlier_sets', 'figures/archive')]
 
 import argparse
 import json
@@ -24,7 +27,6 @@ from pathlib import Path
 
 for _k, _v in (('OMP_NUM_THREADS', '4'), ('MKL_NUM_THREADS', '4'), ('OPENBLAS_NUM_THREADS', '4'), ('HDF5_USE_FILE_LOCKING', 'FALSE')):
     os.environ.setdefault(_k, _v)
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from aurora_eval.bing_eval import pipeline as P  # noqa: E402
 

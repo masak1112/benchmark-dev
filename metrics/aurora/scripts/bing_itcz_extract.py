@@ -9,6 +9,9 @@ NaN). Sampling: UC-S2S / IFS 00 UTC states, tp24 = 24 h ending at the label; FuX
     python scripts/bing_itcz_extract.py --system ucs2s_sstanom --starts 2019-01-07 ... --out runs/bing/eval/itcz/extract
 """
 from __future__ import annotations
+import sys as _sys, pathlib as _pl
+_A = next(q for q in _pl.Path(__file__).resolve().parents if (q / 'aurora_eval').is_dir())
+_sys.path[:0] = [str(_A)] + [str(_A / d) for d in ('scripts', 'figures', 'figures/earlier_sets', 'figures/archive')]
 
 import argparse
 import os
@@ -19,7 +22,6 @@ from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from aurora_eval.bing_eval import data as D  # noqa: E402
 
 R = os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm')

@@ -6,6 +6,9 @@
     python scripts/bing_waves.py spectra --system S [--workers N]
     python scripts/bing_waves.py filtered --system S [--workers N]"""
 from __future__ import annotations
+import sys as _sys, pathlib as _pl
+_A = next(q for q in _pl.Path(__file__).resolve().parents if (q / 'aurora_eval').is_dir())
+_sys.path[:0] = [str(_A)] + [str(_A / d) for d in ('scripts', 'figures', 'figures/earlier_sets', 'figures/archive')]
 
 import argparse
 import json
@@ -15,7 +18,6 @@ from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from aurora_eval import bing_modes as BM  # noqa: E402
 from aurora_eval import bing_scores as BS  # noqa: E402
 from aurora_eval import bing_waves as W  # noqa: E402
