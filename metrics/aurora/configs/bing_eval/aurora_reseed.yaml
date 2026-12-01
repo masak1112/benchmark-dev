@@ -1,0 +1,62 @@
+# Aurora reseed test scoring (ab_control vs rs_reseed, ablation tag; same starts, members 0-9). Derived from aurora_ablation.yaml.
+# Paths: ${root} is substituted. Everything the package reads or writes is here (no hard-coded paths in the code).
+site: aurora
+root: /lus/flare/projects/S2Storm/s2storm
+python: /opt/aurora/26.181.0/frameworks/aurora_frameworks-2026.1.0/bin/python3
+out_root: ${root}/runs/bing/eval
+starts_csv: ${root}/runs/bing/starts/starts.csv
+first: '2025-01-06'
+last: '2026-09-14'
+fields: [t2m, tp24, z500, sst, olr, u850]
+grids: [g15]
+g30_fields: []
+n_draws: 10                                        # random 11-member draws
+run_systems: [ab_control, rs_reseed]
+est_s: {reduce: 900, verif: 3000, score: 3200}
+verification:
+  source: store                                    # 'store' = data/era5_bing_1p5 (scripts/bing_eval_stage.py); 'v0' = bing_scores v0 inputs
+  store: ${root}/data/era5_bing_1p5
+  lsm: ${root}/data/era5_bing_1p5/lsm.npy
+
+climatology:
+  member_years: [1991, 2020]                       # 30-member same-calendar-date reference ensembles (fixed and trend-adjusted)
+  stage_dirs: [${root}/data/clim_trend/stage, ${root}/data/clim_trend_bing/stage, ${root}/data/clim_trend_bing_v1/stage]
+  trend_dirs: [${root}/data/clim_trend, ${root}/data/clim_trend_bing, ${root}/data/clim_trend_bing_v1]
+
+systems:
+  ab_control:
+    label: UC-S2S SST-anomaly control (persistent, members 0-9)
+    format: ucs2s_h25
+    path: ${root}/runs/bing/hc/sstanom/S2S_SSTANOM/S41u_sstanom_{date}/predictions/pangu_plasim_S41u_sstanom_{date}_24h_45step_{date}00_ens_{member}_h25.nc
+    members: 10
+    time: 00z
+  ab_zeroed:
+    label: UC-S2S SST-anomaly, SST conditioning zeroed
+    format: ucs2s_h25
+    path: ${root}/runs/bing/ablation/zeroed/S2S_SSTANOM/S41a_zeroed_{date}/predictions/pangu_plasim_S41a_zeroed_{date}_24h_45step_{date}00_ens_{member}_h25.nc
+    members: 10
+    time: 00z
+  ab_oracle:
+    label: UC-S2S SST-anomaly, oracle (observed SST anomaly of each valid day)
+    format: ucs2s_h25
+    path: ${root}/runs/bing/ablation/oracle/S2S_SSTANOM/S41a_oracle_{date}/predictions/pangu_plasim_S41a_oracle_{date}_24h_45step_{date}00_ens_{member}_h25.nc
+    members: 10
+    time: 00z
+  ab_damped:
+    label: UC-S2S SST-anomaly, damped persistence (tau from ERA5 1979-2018)
+    format: ucs2s_h25
+    path: ${root}/runs/bing/ablation/damped/S2S_SSTANOM/S41a_damped_{date}/predictions/pangu_plasim_S41a_damped_{date}_24h_45step_{date}00_ens_{member}_h25.nc
+    members: 10
+    time: 00z
+  ab_evolving:
+    label: UC-S2S SST-anomaly, evolving (own forecast SST)
+    format: ucs2s_h25
+    path: ${root}/runs/bing/ablation/evolving/S2S_SSTANOM/S41a_evolving_{date}/predictions/pangu_plasim_S41a_evolving_{date}_24h_45step_{date}00_ens_{member}_h25.nc
+    members: 10
+    time: 00z
+  rs_reseed:
+    label: UC-S2S SST-anomaly, control with per-start seeds (reseed test, seed offset 1 + start index)
+    format: ucs2s_h25
+    path: ${root}/runs/bing/ablation/reseed/S2S_SSTANOM/S41a_reseed_{date}/predictions/pangu_plasim_S41a_reseed_{date}_24h_45step_{date}00_ens_{member}_h25.nc
+    members: 10
+    time: 00z

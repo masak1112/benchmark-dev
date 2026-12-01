@@ -107,11 +107,11 @@ therefore seen the atmosphere up to D+1 00 UTC, and the loader uses an **effecti
 (`init_shift_days = 1`). Lead L is then step L, aligned with IMD exactly as for UC-S2S, and lead 0 is
 dropped. Models are still matched on the hindcast start date D in `common` mode. FuXi indices are
 verified against ERA5 calendar-day means (`*_day` variables), the same sampling as the S41
-evaluation (`metrics/S41_aurora`, `time: day`).
+evaluation (`metrics/aurora`, `time: day`).
 
 ## Drift / bias correction (`*_bc`)
 
-`bias_correct.py` applies the S41 "dc" level (`metrics/S41_aurora/s41eval/biascorr.py`, mean level, and
+`bias_correct.py` applies the S41 "dc" level (`metrics/aurora/aurora_eval/biascorr.py`, mean level, and
 `bing_eval/core.py::drift_bias`) to daily leads, separately for every grid point and lead day:
 
 - b = mean over training starts of (ensemble mean − observation).

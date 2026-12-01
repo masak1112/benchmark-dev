@@ -21,8 +21,8 @@ MEMBER = {M} (1, 2, 3, ... N)
 
 #### Chunks: {time: 1, number: -1, prediction_timedelta: 1, level: 1, latitude: -1, longitude: -1}
 
-The S41 hindcasts (UC-S2S, FuXi-S2S) use a different per-member layout; see
-`loaders/format_s41.py` and `metrics/S41_aurora/README.md`.
+The Aurora hindcasts (UC-S2S, FuXi-S2S) use a different per-member layout; see
+`loaders/format_aurora.py` and `metrics/aurora/README.md`.
 
 ## HPC Clusters
 
@@ -96,12 +96,12 @@ and ERA5. Full description: [`metrics/monsoon/README.md`](metrics/monsoon/README
 
 - UC-S2S (plain and SST-anomaly)
 - FuXi-S2S
-- drift/bias-corrected versions of those three (the S41 `biascorr.py` method)
+- drift/bias-corrected versions of those three (the Aurora `biascorr.py` method)
 - NGCM
 
-### S41 / Aurora evaluation (UC-S2S, FuXi-S2S)
+### Aurora evaluation (UC-S2S, FuXi-S2S)
 
-`metrics/S41_aurora/` holds the evaluation and inference code for the S41 UC-S2S hindcasts (including the fixed-input baseline v2b): fair
+`metrics/aurora/` holds the evaluation and inference code for the Aurora UC-S2S hindcasts (including the fixed-input baseline v2b): fair
 CRPSS, ACC, modes of variability, waves, drift and bias correction, scorecards, IFS / ITCZ / land / reliability / spectra analyses and the figure
 scripts. See its README (how to run on Aurora and Derecho, folder map) and `PROVENANCE.md`.
 

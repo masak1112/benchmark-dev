@@ -188,7 +188,7 @@ MODELS = {
 }
 
 # Drift / bias-corrected copies ("<key>_bc"), written by bias_correct.py.
-# Method = S41 "dc" level (metrics/S41_aurora/s41eval/biascorr.py + bing_eval.core.drift_bias):
+# Method = S41 "dc" level (metrics/aurora/aurora_eval/biascorr.py + bing_eval.core.drift_bias):
 # b = mean(ens-mean - obs) per grid point and lead day over the starts of the OTHER years
 # whose day of year is within +-BC_WINDOW_DAYS (leave-one-year-out), smoothed over leads
 # with a centred BC_LEAD_SMOOTH-day running mean; corrected = x - b (precip clipped at 0).
