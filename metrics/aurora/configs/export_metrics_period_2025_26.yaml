@@ -2,17 +2,18 @@ readme_header: "# period_2025_26 — separate evaluation of the 2025–26 starts
   \ `{commit}` (config `metrics/aurora/configs/bing_eval/period_2025_26.yaml`,\nscripts `scripts/bing_period_scores.py`, `bing_period_modes.py`, `bing_period_reliability.py`, `bing_eval.py`, `make_export.py`; PBS: `scripts/pbs/period_2025_26.pbs`,\
   \ `scripts/pbs/export_and_period_tables.pbs`).\nSame layout and conventions as the parent README (`../README.md`: windows, regions, references, fair CRPS, bootstrap, grades, time axes); what is different here:\n- **Starts:**\
   \ the 90 Monday starts 2025-01-06 … 2026-09-21 at 00 UTC, scored as their own period (not pooled with 2019–24). 2026-09-28 is excluded: ERA5 is staged to 2026-11-02/03 only, the 42-day windows of that start end 2026-11-09.\n\
-  \  Per-system starts: UC-S2S fixed inputs 90, UC-S2S old inputs 89–90 (2026-09-21 missing), FuXi 90; **IFS real time: 35 starts, all in 2025** (2025-01-06 … 2025-07-28 and 2025-12-01 … 2025-12-29; none in 2026), see `coverage/`.\n\
-  \  IFS fields: t2m, tp24, msl, olr for all 35 starts; z500, u850, u200 for 26 starts (Jan–May and Dec); **sst was not downloaded**.\n- **Systems and members:** UC-S2S 30 members, FuXi 30, IFS real-time ENS 101 members (ECDS\
-  \ `s2s-forecasts`, control + 100 perturbed; the product is the operational real-time extended-range ENS, **not** the 2019–24 reforecast product).\n  IFS: ensemble-mean statistics (ACC, RMSE, spread, MJO, indices) use the\
-  \ first 11 members (the 11-member subsample, as for the reforecast comparison); the fair CRPS uses all 101 (rows with `members` = 101); scores with `members` = 11 are means over 10 random 11-member draws.\n  Reliability\
-  \ counts: variant \"11\" = members 0–10, variant \"all\" = the first 30 members.\n- **Drift correction:** main = leave-one-year-out **2025 ↔ 2026** (training = the other year's starts of the period within ±30 days of calendar\
-  \ date), for every system that has both years. **For IFS real time this is impossible** (no 2026 start: a 2025 start has no other year to train on), so system `ifs_rt` is scored raw only and the corrected IFS rows are system\
-  \ **`ifs_rt_rf`** = the same forecasts corrected with the 2019–24 IFS reforecast drift (±30 days of calendar date; operational practice). The MJO / index tables follow the same rule.\n  **Caution:** a two-year LOYO is noisy\
-  \ (each year is corrected with a single other year); the MJO skill of the AI systems is lower after this correction than raw (see `modes/`), so look at `raw` and `dc` side by side.\n- **Grading:** as the parent README, but\
-  \ the halves are **2025 vs 2026** and a half with fewer than **20 starts caps the grade at \"suggestive\"** (so IFS real-time grades can never be \"robust\"; the n of every comparison is in the tables).\n  Paired tables\
-  \ are on the starts both systems have (columns `n_starts`, `a_sys`, `b_sys`, `a`, `b` = CRPSS of each system on those starts); comparisons with IFS real time use its 18–35 starts, AI-only comparisons ~90.\n- **Not available\
-  \ for these starts on Aurora:** AIFS-ENS and FGN (see the requirements at the end of this file).\n"
+  \  Per-system starts: UC-S2S fixed inputs 90, UC-S2S old inputs 90, FuXi 90 (raw scores); the **drift-corrected scores use 84 of them**: the six starts 2025-10-27 … 2025-12-01 have no 2026 start within ±30 days of calendar\
+  \ date, so the 2025↔2026 correction does not exist for them; **IFS real time: 35 starts, all in 2025** (2025-01-06 … 2025-07-28 and 2025-12-01 … 2025-12-29; none in 2026), see `coverage/`.\n  IFS fields: t2m, tp24, msl,\
+  \ olr for all 35 starts; z500, u850, u200 for 26 starts (Jan–May and Dec); **sst was not downloaded**.\n- **Systems and members:** UC-S2S 30 members, FuXi 30, IFS real-time ENS 101 members (ECDS `s2s-forecasts`, control\
+  \ + 100 perturbed; the product is the operational real-time extended-range ENS, **not** the 2019–24 reforecast product).\n  IFS: ensemble-mean statistics (ACC, RMSE, spread, MJO, indices) use the first 11 members (the 11-member\
+  \ subsample, as for the reforecast comparison); the fair CRPS uses all 101 (rows with `members` = 101); scores with `members` = 11 are means over 10 random 11-member draws.\n  Reliability counts: variant \"11\" = members\
+  \ 0–10, variant \"all\" = the first 30 members.\n- **Drift correction:** main = leave-one-year-out **2025 ↔ 2026** (training = the other year's starts of the period within ±30 days of calendar date), for every system that\
+  \ has both years. **For IFS real time this is impossible** (no 2026 start: a 2025 start has no other year to train on), so system `ifs_rt` is scored raw only and the corrected IFS rows are system **`ifs_rt_rf`** = the same\
+  \ forecasts corrected with the 2019–24 IFS reforecast drift (±30 days of calendar date; operational practice). The MJO / index tables follow the same rule.\n  **Caution:** a two-year LOYO is noisy (each year is corrected\
+  \ with a single other year); the MJO skill of the AI systems is lower after this correction than raw (see `modes/`), so look at `raw` and `dc` side by side.\n- **Grading:** as the parent README, but the halves are **2025\
+  \ vs 2026** and a half with fewer than **20 starts caps the grade at \"suggestive\"** (so IFS real-time grades can never be \"robust\"; the n of every comparison is in the tables).\n  Paired tables are on the starts both\
+  \ systems have (columns `n_starts`, `a_sys`, `b_sys`, `a`, `b` = CRPSS of each system on those starts); comparisons with IFS real time use its 18–35 starts, AI-only comparisons ~90.\n- **Not available for these starts on\
+  \ Aurora:** AIFS-ENS and FGN (see the requirements at the end of this file).\n"
 readme_footer: '
 
   ## What AIFS-ENS and FGN forecasts need in order to be scored on the same footing with this code (nothing was downloaded)
