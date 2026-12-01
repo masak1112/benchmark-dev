@@ -298,6 +298,27 @@ entries:
   drift: dc
   grading_rule: none
   producer: scripts/bing_period_reliability.py
+- id: p_drift
+  family: skill
+  conv: copy
+  optional: false
+  srcs: []
+  dst: crpss_by_drift_choice.csv
+  params:
+    pairs:
+    - - period_2025_26/tables/crpss_by_drift_choice.csv
+      - crpss_by_drift_choice.csv
+  what: 'CRPSS of the 2025-26 starts (globe, both references, windows w1 … w6, w34, w56, all fields) under three drift choices: no correction, LOYO 2025<->2026 (main of this evaluation, trained on one other year), and the
+    leave-one-year-out drift trained on all other years 2019–26 (the 2025-26 rows of the 2019–26 runs); IFS real time: raw and the 2019–24 reforecast drift.'
+  dims_units: 'columns system, variable, window, reference, crpss_raw (n_raw), crpss_dc_this_run (n_dc_this_run; LOYO 2025<->2026, IFS: reforecast drift), crpss_dc_loyo_2019_26 (n_dc_loyo_2019_26; AI systems only), dc_this_run_means'
+  systems: ucs2s_v2b, ucs2s_plain, fuxi, ifs_rt / ifs_rt_rf
+  starts: n columns (raw 90 / dc 84 for the AI systems because dc needs a training start; IFS 26–35)
+  members: 30 / 101
+  reference: fixed, trend
+  drift: see columns
+  grading_rule: none
+  notes: 'The two-year LOYO lowers the AI-system CRPSS by roughly 0.1–0.2 relative to the 2019–26 LOYO at weeks 3–6: a one-year training set for the drift is noisy. Read the main results with this in mind.'
+  producer: scripts/bing_period_scores.py drift-check
 - id: p_captions
   family: docs
   conv: copy

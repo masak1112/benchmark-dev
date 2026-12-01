@@ -3,6 +3,7 @@
     python scripts/bing_period_scores.py setup    --config configs/bing_eval/period_2025_26.yaml --tag period_2025_26
     python scripts/bing_period_scores.py coverage --config ... --tag ... [--out DIR]   # IFS real-time coverage per start and field
     python scripts/bing_period_scores.py tables   --config ... --tag ... --out DIR [--pair A:B] [--field F] [--draws N]
+    python scripts/bing_period_scores.py drift-check --config ... --tag ... --out DIR  # CRPSS under raw / LOYO 2025<->2026 / LOYO 2019-26 drift
     python scripts/bing_period_scores.py merge    --out DIR                             # concatenate the partial tables of `tables`
 
 setup    creates <out_root>/<tag>/ and links the outputs of earlier runs it re-uses (config ``link_from``): symlinks for finished reduce / verification /
@@ -166,6 +167,34 @@ def cmd_tables(cfg, tag, out, pair=None, field=None, draws=1000, what='both'):
             print('paired', a, b, f, len(rows), flush=True)
 
 
+def cmd_drift_check(cfg, tag, out):
+    """CRPSS of the 2025-26 starts under the three drift choices: none (raw), LOYO 2025<->2026 (this period run), and the leave-one-year-out drift trained on all other years
+    2019-26 (rows period '2025-26' of the 2019-26 runs, runs/bing/eval/v2b/scores.csv; for IFS real time the 2019-24 reforecast drift = ifs_rt_rf of this run).
+    Globe, fair CRPS of all members (30; IFS 101), both references, windows w1 ... w6, w34, w56."""
+    import pandas as pd
+    root = Path(cfg['root']) / 'runs' / 'bing' / 'eval'
+    cols = ['system', 'variable', 'grid', 'period', 'season', 'region', 'window', 'correction', 'members', 'reference', 'metric', 'value', 'n_starts']
+    per = pd.read_csv(root / tag / 'scores.csv', usecols=cols)
+    old = pd.read_csv(root / 'v2b' / 'scores.csv', usecols=cols)
+
+    def pick(df, period, systems):
+        q = df[(df.grid == 'g15') & (df.period == period) & (df.season == 'all') & (df.region == 'global') & (df.metric == 'crpss') & df.system.isin(systems) & df.reference.isin(['fixed', 'trend'])]
+        return q[(q.members == 30) | (q.system.str.startswith('ifs') & (q.members == 101))]
+    ai = ['ucs2s_v2b', 'ucs2s_plain', 'fuxi']
+    a = pick(per, '2025-26', ai + ['ifs_rt', 'ifs_rt_rf'])
+    b = pick(old, '2025-26', ai)
+    key = ['system', 'variable', 'window', 'reference']
+    ra = a[a.correction == 'raw'].set_index(key)[['value', 'n_starts']].rename(columns={'value': 'crpss_raw', 'n_starts': 'n_raw'})
+    rd = a[(a.correction == 'dc')].set_index(key)[['value', 'n_starts']].rename(columns={'value': 'crpss_dc_this_run', 'n_starts': 'n_dc_this_run'})
+    rb = b[b.correction == 'dc'].set_index(key)[['value', 'n_starts']].rename(columns={'value': 'crpss_dc_loyo_2019_26', 'n_starts': 'n_dc_loyo_2019_26'})
+    t = ra.join(rd, how='outer').join(rb, how='outer').reset_index()
+    t['dc_this_run_means'] = t.system.map({'ucs2s_v2b': 'LOYO 2025<->2026', 'ucs2s_plain': 'LOYO 2025<->2026', 'fuxi': 'LOYO 2025<->2026', 'ifs_rt_rf': '2019-24 IFS reforecast drift'})
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    SC.write_csv(t.to_dict('records'), out / 'crpss_by_drift_choice.csv')
+    print('drift choice table', len(t), 'rows')
+
+
 def cmd_merge(out):
     out = Path(out)
     for kind in ('system', 'paired'):
@@ -179,7 +208,7 @@ def cmd_merge(out):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('cmd', choices=['setup', 'coverage', 'tables', 'merge'])
+    p.add_argument('cmd', choices=['setup', 'coverage', 'tables', 'merge', 'drift-check'])
     p.add_argument('--config', default=str(_A / 'configs/bing_eval/period_2025_26.yaml'))
     p.add_argument('--tag', default='period_2025_26')
     p.add_argument('--out', default=None)
@@ -193,6 +222,8 @@ def main(argv=None):
     cfg = P.load_config(a.config)
     if a.cmd == 'setup':
         cmd_setup(cfg, a.tag)
+    elif a.cmd == 'drift-check':
+        cmd_drift_check(cfg, a.tag, a.out or P.out_dir(cfg, a.tag) / 'tables')
     elif a.cmd == 'coverage':
         cmd_coverage(cfg, a.tag, a.out or P.out_dir(cfg, a.tag) / 'tables')
     else:
