@@ -1,4 +1,4 @@
-"""CPU tests of s41eval.bing_scores (synthetic cases with known answers + an end-to-end run on runs/bing/writer_test).
+"""CPU tests of aurora_eval.bing_scores (synthetic cases with known answers + an end-to-end run on runs/bing/writer_test).
 
     python -m pytest -q tests/test_bing_scores.py
 """
@@ -12,9 +12,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from s41eval import bing_scores as B
+from aurora_eval import bing_scores as B
 
-R = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
+R = Path(os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
 WRITER = R / 'runs' / 'bing' / 'writer_test'
 Y, X = 121, 240
 
@@ -177,7 +177,7 @@ def test_rmm_perfect_forecast():
 
 
 def test_drift_training_sets_loyo():
-    from s41eval.biascorr import training_sets
+    from aurora_eval.biascorr import training_sets
     st = _starts()
     tr = training_sets(st)
     assert all(st[j].year != st[i].year for i, js in enumerate(tr) for j in js)

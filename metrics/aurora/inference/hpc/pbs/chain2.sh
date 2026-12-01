@@ -1,5 +1,5 @@
 #!/bin/bash
-# S41: when 9075362 (UC-S2S 2019-24 part 1) has finished, submit part 2 on the same pool if tasks remain and the guard allows it.
+# Aurora: when 9075362 (UC-S2S 2019-24 part 1) has finished, submit part 2 on the same pool if tasks remain and the guard allows it.
 H=/lus/flare/projects/S2Storm/s2storm/runs/bing/hc; P=/opt/aurora/26.181.0/frameworks/aurora_frameworks-2026.1.0/bin/python3
 while qstat 9075362 >/dev/null 2>&1 && ! qstat -x 9075362 | grep -q " F "; do sleep 120; done
 left=$($P -c "

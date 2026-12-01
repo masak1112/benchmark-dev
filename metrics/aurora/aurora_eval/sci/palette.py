@@ -1,4 +1,4 @@
-"""Single source of truth for the model colours of every S41 figure (DECISIONS 2026-11-24, "our model is black").
+"""Single source of truth for the model colours of every Aurora figure (DECISIONS 2026-11-24, "our model is black").
 
 Current palette (default):
     UC-S2S current version   black solid         #000000
@@ -9,7 +9,7 @@ Current palette (default):
     ERA5                     #6B6B6B grey
     no green anywhere.
 
-Legacy palettes reproduce earlier figure sets (``S41_PALETTE=legacy_v6`` or ``legacy_v5`` or ``legacy_v4`` in the environment, or
+Legacy palettes reproduce earlier figure sets (``AURORA_PALETTE=legacy_v6`` or ``legacy_v5`` or ``legacy_v4`` in the environment, or
 ``palette.use('legacy_v6')`` before the colours are read):
     legacy_v6  fixed UC-S2S #0072B2, old UC-S2S #56B4E9 dashed (v6 section B also drew the old run in #E69F00: role ``old_alt``),
                FuXi black, IFS #CC79A7, ERA5 #6B6B6B
@@ -18,7 +18,7 @@ Legacy palettes reproduce earlier figure sets (``S41_PALETTE=legacy_v6`` or ``le
 
 Usage in a figure script::
 
-    from s41eval.sci import palette as PAL
+    from aurora_eval.sci import palette as PAL
     COLOR = PAL.colour('ucs2s_v2b')        # by system key, or by role: PAL.colour('current')
     ax.plot(x, y, **PAL.style('ucs2s_plain'))   # {'color': ..., 'ls': '--'}
     PAL.CURRENT, PAL.OLD, PAL.FUXI, PAL.IFS, PAL.ERA5   # colours of the active palette (module attributes)
@@ -55,9 +55,9 @@ LABEL_ROLE = {'UC-S2S': 'current', 'UC-S2S v2b': 'current', 'UC-S2S (fixed input
               'UC-S2S (old inputs)': 'old', 'UC-S2S SST-anomaly': 'sstanom', 'FuXi-S2S': 'fuxi', 'IFS': 'ifs', 'IFS reforecast': 'ifs',
               'ERA5': 'era5'}
 
-NAME = os.environ.get('S41_PALETTE', 'current')
+NAME = os.environ.get('AURORA_PALETTE', 'current')
 if NAME not in PALETTES:
-    raise ValueError(f'S41_PALETTE={NAME!r}: choose one of {sorted(PALETTES)}')
+    raise ValueError(f'AURORA_PALETTE={NAME!r}: choose one of {sorted(PALETTES)}')
 ACTIVE = PALETTES[NAME]
 
 

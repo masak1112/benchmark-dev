@@ -3,7 +3,7 @@
 Drift / bias correction of the postprocessed forecasts -> "<model>_bc" datasets.
 
 Method: the S41 "dc" (drift-corrected) level of
-metrics/S41_aurora/s41eval/biascorr.py (mean level) and bing_eval/core.py::drift_bias,
+metrics/aurora/aurora_eval/biascorr.py (mean level) and bing_eval/core.py::drift_bias,
 applied to DAILY lead days:
 
     b[s, L, cell] = mean over training starts t of ( ensmean_t[L, cell] - obs_t[L, cell] )

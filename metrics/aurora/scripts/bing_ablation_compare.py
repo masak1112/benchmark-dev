@@ -15,8 +15,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from s41eval.bing_eval import core as K  # noqa: E402
-from s41eval.bing_eval import stats as S  # noqa: E402
+from aurora_eval.bing_eval import core as K  # noqa: E402
+from aurora_eval.bing_eval import stats as S  # noqa: E402
 
 VARIANTS = ["zeroed", "oracle", "damped", "evolving"]
 

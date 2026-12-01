@@ -31,11 +31,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import numpy as np  # noqa: E402
 
-from s41eval.bing_eval import core as K  # noqa: E402
-from s41eval.bing_eval import scorecard as SC  # noqa: E402
-from s41eval.bing_eval import stats as ST  # noqa: E402
+from aurora_eval.bing_eval import core as K  # noqa: E402
+from aurora_eval.bing_eval import scorecard as SC  # noqa: E402
+from aurora_eval.bing_eval import stats as ST  # noqa: E402
 
-R = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
+R = Path(os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
 OD = R / 'runs/bing/eval/v1.5'
 OUT = OD / 'helperA' / 'scorecard_v2'
 CHK = OD / 'helperA/scorecard'                              # package paired_*.csv used for the w34/w56 check (v5: reset by bing_v5_A_tables)

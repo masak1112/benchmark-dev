@@ -1,6 +1,6 @@
 """v6 family M (monsoon regions): shared helpers. Light numpy on the package score files (no model runs).
 
-Method = the package's (s41eval.bing_eval core/stats/scorecard): per-start cos-lat area mean (``core.amean``, NaN-aware) of the
+Method = the package's (aurora_eval.bing_eval core/stats/scorecard): per-start cos-lat area mean (``core.amean``, NaN-aware) of the
 per-point fair CRPS (``crps_dc.npy``) and of the reference CRPS (``CC<ref>`` of the system's own verification), pooled sums over starts,
 CRPSS = 1 - sum(crps) / sum(cc_trend); centred per-point ACC across starts of (em_dc - C) vs (O - C), area mean (``stats.acc_from_sums``);
 moving-block bootstrap over starts in date order (block 4, 1,000 draws, ``stats.mbb_indices``), grades ``stats.grade``.
@@ -14,11 +14,11 @@ from pathlib import Path
 
 import numpy as np
 
-from s41eval.bing_eval import core as K
-from s41eval.bing_eval import stats as ST
-from s41eval.sci import palette as PAL  # noqa: E402
+from aurora_eval.bing_eval import core as K
+from aurora_eval.bing_eval import stats as ST
+from aurora_eval.sci import palette as PAL  # noqa: E402
 
-R = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
+R = Path(os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
 EVAL = R / 'runs/bing/eval'
 SCORE = {'ucs2s_v2b': EVAL / 'v2b/score', 'ucs2s_plain': EVAL / 'v2b/score', 'fuxi': EVAL / 'v2b/score', 'ifs_rf': EVAL / 'ifs/score'}
 SYSTEMS = ['ucs2s_v2b', 'ucs2s_plain', 'fuxi', 'ifs_rf']

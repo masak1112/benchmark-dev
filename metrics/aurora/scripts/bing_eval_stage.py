@@ -1,4 +1,4 @@
-"""Login-node staging of the ERA5 data the S41 evaluation package (``s41eval.bing_eval``) needs (brief 2026-11-11 task 4).
+"""Login-node staging of the ERA5 data the Aurora evaluation package (``aurora_eval.bing_eval``) needs (brief 2026-11-11 task 4).
 
 All on the common 1.5-degree WeatherBench2 grid (121 x 240, cells centred on lat -90..90 step 1.5, lon 0..358.5): WB2 1991-2022 (WB2's
 conservative regrid) and ARCO 0.25-degree ERA5/ERA5T area-averaged to the same cells (``clim_trend.to15``), as the existing
@@ -39,7 +39,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-R = Path(os.environ.get('S41_ROOT', os.environ.get('S2STORM_ROOT', '/lus/flare/projects/S2Storm/s2storm')))
+R = Path(os.environ.get('AURORA_ROOT', os.environ.get('S2STORM_ROOT', '/lus/flare/projects/S2Storm/s2storm')))
 VER = R / 'data' / 'era5_bing_1p5'
 CLIM1 = R / 'data' / 'clim_trend_bing_v1'
 STAGES = [R / 'data' / 'clim_trend' / 'stage', R / 'data' / 'clim_trend_bing' / 'stage', CLIM1 / 'stage']
@@ -114,7 +114,7 @@ def wb2_item(arg):
     f = CLIM1 / 'stage' / f'{var}_{year}.npy'
     if f.exists():
         return 'cached'
-    from s41eval.sci.clim_trend import days365
+    from aurora_eval.sci.clim_trend import days365
     name, lev = SRC[var]
     g = grp(WB2)
     a = g[name]
@@ -185,7 +185,7 @@ def arco_item(arg):
     """one date: read the missing (var, slot) fields from ARCO -> (date, {(var, slot): [121, 240]}) or (date, 'ERROR ...')."""
     d, items = arg
     try:
-        from s41eval.sci.clim_trend import to15
+        from aurora_eval.sci.clim_trend import to15
         g = grp(ARCO)
         levs = [int(x) for x in g['level'][:]]
         base = datetime(d.year, d.month, d.day)
@@ -257,7 +257,7 @@ def cmd_verif(a):
 
 # ------------------------------------------------------------------ 3. clim stage 2023-2025 + fit
 def cmd_clim(a):
-    from s41eval.sci import clim_trend as CT
+    from aurora_eval.sci import clim_trend as CT
     mkdir(CLIM1 / 'stage')
     for v in a.vars:
         for y in range(2023, 2026):
@@ -279,7 +279,7 @@ def cmd_clim(a):
 
 
 def cmd_lsm(a):
-    from s41eval.sci.clim_trend import to15
+    from aurora_eval.sci.clim_trend import to15
     mkdir(VER)
     g = grp(ARCO)
     x = np.asarray(g['land_sea_mask'][tix(datetime(2020, 1, 1))], np.float64)

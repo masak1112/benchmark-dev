@@ -1,5 +1,5 @@
 #!/bin/bash
-# S41 UC-S2S debug job: one rank per tile; node n runs its own task farm as job "<PBS_JOBID>_farm<n>" on ONE shared pool
+# Aurora UC-S2S debug job: one rank per tile; node n runs its own task farm as job "<PBS_JOBID>_farm<n>" on ONE shared pool
 # (two farms = the 2-job claim test inside one debug job; debug allows one running job per user).
 R=/lus/flare/projects/S2Storm/s2storm
 G=${PALS_RANKID:-0}; L=${PALS_LOCAL_RANKID:-0}

@@ -3,8 +3,8 @@ import os
 import csv, json
 from collections import defaultdict
 from pathlib import Path
-D = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm') + '/runs/bing/eval/itcz/analysis')
-OUT = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm') + '/runs/bing/eval/v1.5/slides_v4/captions_v4_I.md')
+D = Path(os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm') + '/runs/bing/eval/itcz/analysis')
+OUT = Path(os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm') + '/runs/bing/eval/v1.5/slides_v4/captions_v4_I.md')
 meta = json.loads((D / 'itcz_meta.json').read_text())
 P = {}
 for r in csv.DictReader(open(D / 'itcz_profiles.csv')):

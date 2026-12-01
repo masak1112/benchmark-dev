@@ -1,4 +1,4 @@
-# S41 W12 conditioning ablations (plan v2; pre-registered report v2.2, 2026-11-12 00:50 UTC): SST-anomaly checkpoint, 89 Mondays 2025-01-06 .. 2026-09-14, members 0-9.
+# Aurora W12 conditioning ablations (plan v2; pre-registered report v2.2, 2026-11-12 00:50 UTC): SST-anomaly checkpoint, 89 Mondays 2025-01-06 .. 2026-09-14, members 0-9.
 # Paths: ${root} is substituted. Everything the package reads or writes is here (no hard-coded paths in the code).
 site: aurora
 root: /lus/flare/projects/S2Storm/s2storm

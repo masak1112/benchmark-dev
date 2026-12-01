@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""S41 v1.5 slide figures, version 2, B set (raw-output weaknesses and ensemble quality), brief 2026-11-12_aurora_bing-figures-v2.
+"""Aurora v1.5 slide figures, version 2, B set (raw-output weaknesses and ensemble quality), brief 2026-11-12_aurora_bing-figures-v2.
 
     python scripts/bing_slides_v2_B.py [b01 b02a b02b b03 b04 b05 b06a b07 b09 | all]
 
@@ -30,7 +30,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt                                      # noqa: E402
 from matplotlib.lines import Line2D                                  # noqa: E402
 
-from s41eval import bing_weak as B                           # noqa: E402
+from aurora_eval import bing_weak as B                           # noqa: E402
 
 # ------------------------------------------------------------------ style (blocking rules of the v2 brief)
 FIGSIZE = (6.1, 3.43)
@@ -55,7 +55,7 @@ SYSTEMS = [
     # System('ifs', 'IFS', '#CC79A7'),      # append when helperB/cache/agg_ifs.npz etc. exist
 ]
 
-R = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
+R = Path(os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
 V15 = R / 'runs/bing/eval/v1.5'
 HB = V15 / 'helperB'
 SC = V15 / 'score'

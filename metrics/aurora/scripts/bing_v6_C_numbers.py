@@ -4,7 +4,7 @@ modes/v2b/helperC/enso (C06)."""
 import os
 import csv
 from pathlib import Path
-R = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm') + '/runs/bing/eval')
+R = Path(os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm') + '/runs/bing/eval')
 T = R / 'v1.5' / 'slides_v5' / 'tables_C_oldnew'
 W = R / 'v1.5' / 'slides_v6' / 'tables_C'
 E = R / 'modes' / 'v2b' / 'helperC' / 'enso'

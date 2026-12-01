@@ -1,4 +1,4 @@
-"""Blocking CPU tests of the S41 evaluation package (brief 2026-11-11, "Tests"): perfect forecast, climatology-as-forecast, fair CRPS
+"""Blocking CPU tests of the Aurora evaluation package (brief 2026-11-11, "Tests"): perfect forecast, climatology-as-forecast, fair CRPS
 ensemble-size invariance, LOYO by construction, cos-lat weights, lead/valid alignment per file format, OLR convention, RPSS,
 reliability, bootstrap/grading. Real-data checks (OLR day-1 global mean vs ERA5, references for every field) are skipped when the
 data are absent. Run: ``PYTHONPATH=envs/bing_pylib:<worktree> python -m pytest -q tests/test_bing_eval.py``."""
@@ -13,12 +13,12 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from s41eval.bing_eval import core as K
-from s41eval.bing_eval import data as D
-from s41eval.bing_eval import pipeline as P
-from s41eval.bing_eval import stats as ST
+from aurora_eval.bing_eval import core as K
+from aurora_eval.bing_eval import data as D
+from aurora_eval.bing_eval import pipeline as P
+from aurora_eval.bing_eval import stats as ST
 
-R = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
+R = Path(os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
 CFG = Path(__file__).resolve().parents[1] / 'configs' / 'bing_eval' / 'aurora.yaml'
 
 

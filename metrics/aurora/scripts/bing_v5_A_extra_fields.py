@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import bing_v5_cfg as CFG
-from s41eval.bing_eval import scorecard as SC
+from aurora_eval.bing_eval import scorecard as SC
 rows = []
 for f in ['u50', 'z50', 'u200', 'u250', 'msl', 't850']:
     rows += SC.paired_rows(CFG.OD5, 'ucs2s_v2b', 'ucs2s_plain', f, windows=['w12', 'w34', 'w56'] if False else ['w34', 'w56'],

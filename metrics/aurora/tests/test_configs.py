@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from s41eval.bing_eval import data as D
-from s41eval.bing_eval import pipeline as P
+from aurora_eval.bing_eval import data as D
+from aurora_eval.bing_eval import pipeline as P
 
 CFG = Path(__file__).resolve().parents[1] / 'configs' / 'bing_eval'
 FILES = sorted(CFG.glob('*.yaml'))

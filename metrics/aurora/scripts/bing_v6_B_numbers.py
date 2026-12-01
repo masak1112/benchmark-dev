@@ -2,8 +2,8 @@
 Reads helperB agg caches (UC-S2S v2b, old plain, FuXi), IFS per-start npz (bing_ifs_diag_B.py) and the merged ITCZ tables of v5. Nothing recomputed."""
 import csv, glob, json, os
 import numpy as np
-from s41eval import bing_weak as B
-R = os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm') + '/runs/bing/eval'
+from aurora_eval import bing_weak as B
+R = os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm') + '/runs/bing/eval'
 OUT = R + '/v1.5/slides_v6'
 G = 1 / 9.80665
 AG = {'ucs2s_v2b': R + '/v2b/helperB/cache/agg_ucs2s_v2b.npz', 'ucs2s_plain': R + '/v1.5/helperB/cache/agg_ucs2s_plain.npz', 'fuxi': R + '/v1.5/helperB/cache/agg_fuxi.npz'}

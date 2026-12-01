@@ -56,7 +56,7 @@ LW = {'ucs2s_plain': 3.0}        # plain drawn wider underneath SST-anomaly so t
 SYS.setdefault('ifs', System('ifs', 'IFS', 'IFS', '#CC79A7'))
 
 # ============================================================== data locations
-R = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
+R = Path(os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
 OD = R / 'runs/bing/eval/v1.5'
 HA = OD / 'helperA'
 SC2 = HA / 'scorecard_v2'

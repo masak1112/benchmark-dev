@@ -3,8 +3,8 @@ import os
 import csv, json
 from collections import defaultdict
 from pathlib import Path
-D = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm') + '/runs/bing/eval/v1.5/slides_v5/C_work/itcz_merged')     # merged: v2b (itcz/analysis_v2b) + old plain / FuXi / IFS (itcz/analysis), rows verbatim
-OUT = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm') + '/runs/bing/eval/v1.5/slides_v5/captions_v5_I.md')
+D = Path(os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm') + '/runs/bing/eval/v1.5/slides_v5/C_work/itcz_merged')     # merged: v2b (itcz/analysis_v2b) + old plain / FuXi / IFS (itcz/analysis), rows verbatim
+OUT = Path(os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm') + '/runs/bing/eval/v1.5/slides_v5/captions_v5_I.md')
 meta = json.loads((D / 'itcz_meta.json').read_text())
 P = {}
 for r in csv.DictReader(open(D / 'itcz_profiles.csv')):

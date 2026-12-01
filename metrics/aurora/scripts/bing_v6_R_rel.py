@@ -27,10 +27,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import numpy as np  # noqa: E402
 
-from s41eval.bing_eval import stats as ST  # noqa: E402
-from s41eval.sci import palette as PAL  # noqa: E402
+from aurora_eval.bing_eval import stats as ST  # noqa: E402
+from aurora_eval.sci import palette as PAL  # noqa: E402
 
-R = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
+R = Path(os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
 V6 = R / 'runs/bing/eval/v1.5/slides_v6'
 CNT = V6 / 'work_R/counts'
 TAB = V6 / 'tables_R'

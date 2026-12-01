@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Helper-C slide figures (S41 v1.5 set). python scripts/helperc_figs.py <fig> ...   (figs: c01 c01b c02 c03 c03b c04 c05 c06 c07)"""
+"""Helper-C slide figures (Aurora v1.5 set). python scripts/helperc_figs.py <fig> ...   (figs: c01 c01b c02 c03 c03b c04 c05 c06 c07)"""
 import csv
 import sys
 from pathlib import Path
@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from s41eval.sci import helperc_style as S  # noqa: E402
+from aurora_eval.sci import helperc_style as S  # noqa: E402
 
 OUTC = S.V15 / 'helperC'
 SYSL = ['UC-S2S SST-anomaly', 'UC-S2S plain', 'FuXi-S2S']
@@ -469,7 +469,7 @@ def era5_expect():
         return {}
     import sys as _s
     _s.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    from s41eval import bing_helperc as HC
+    from aurora_eval import bing_helperc as HC
     rows = rd(p)
     st = np.load(OUTC / 'windows' / 'c07_init_states.npz', allow_pickle=True)
     starts = [str(x) for x in st['starts']]
@@ -574,8 +574,8 @@ def waves_tables():
     """band ratios and filtered-wave skill by lead window with block-bootstrap CIs -> rows; also writes helperC/waves/c03_*.csv."""
     import sys as _s
     _s.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    from s41eval import bing_helperc as HC
-    from s41eval import bing_waves as Wv
+    from aurora_eval import bing_helperc as HC
+    from aurora_eval import bing_waves as Wv
     rows, srows = [], []
     for lab, k in SYSK.items():
         Z = np.load(OUTC / 'waves' / f'{k}.npz')
@@ -625,7 +625,7 @@ def waves_tables():
 def c03(var='olr', fid='C03', slide=True):
     import sys as _s
     _s.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    from s41eval import bing_waves as Wv
+    from aurora_eval import bing_waves as Wv
     f, axs = S.fig(2, 3, sharex=True, sharey=True)
     f.subplots_adjust(left=0.07, right=0.9, top=0.9, bottom=0.22, wspace=0.08, hspace=0.25)
     kk = np.arange(-15, 16)
@@ -788,7 +788,7 @@ def c03_subbands():
     """aggregate (all starts) spectral power ratios in sub-bands read off the WK plane (no CI; from the mean spectra)."""
     import sys as _s
     _s.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    from s41eval import bing_waves as Wv
+    from aurora_eval import bing_waves as Wv
     out = []
     for lab, k in SYSK.items():
         Z = np.load(OUTC / 'waves' / f'{k}.npz')

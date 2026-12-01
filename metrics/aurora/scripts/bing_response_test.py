@@ -22,7 +22,7 @@ from pathlib import Path
 
 import numpy as np
 
-R = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
+R = Path(os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
 STAGE = R / "data/clim_trend_bing/stage"
 ERA = R / "data/era5_bing_1p5/sst"
 LAT = np.arange(-90.0, 90.1, 1.5)

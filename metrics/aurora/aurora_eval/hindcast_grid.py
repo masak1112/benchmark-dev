@@ -141,7 +141,7 @@ def save_hindcast(runner, sfc, ua, diag, start, path, grid="native", complevel=4
         data[f"zm_{k}"] = (("time", "level_zm", "lat_zm"), v, {"units": _units(k), "long_name": f"zonal-mean {k}"})
     ds = xr.Dataset(data, coords=dict(time=times, lat=glat, lon=glon, level_zm=np.array(ZM_LEVELS, np.float32),
                                       lat_zm=lat, lead_day=("time", np.arange(T, dtype=np.int16))))
-    ds.attrs = dict(description="UC-S2S hindcast, 27 fields + zonal means (s41eval.hindcast_grid)",
+    ds.attrs = dict(description="UC-S2S hindcast, 27 fields + zonal means (aurora_eval.hindcast_grid)",
                     init=str(start), grid=grid, keepbits=str(keepbits), run=str(getattr(p, "run_num", "")),
                     tp24="24 h accumulation ending at the valid time, clipped at 0", **(attrs or {}))
     enc = {}

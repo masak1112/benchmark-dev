@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-V15 = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm') + '/runs/bing/eval/v1.5')
+V15 = Path(os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm') + '/runs/bing/eval/v1.5')
 B = V15 / 'slides_v6/blocking_test_A/figs'
 res = {}
 for p in sorted(B.glob('*.png')):

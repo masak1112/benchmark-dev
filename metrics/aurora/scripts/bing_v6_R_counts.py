@@ -30,9 +30,9 @@ os.environ.setdefault('HDF5_USE_FILE_LOCKING', 'FALSE')
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np  # noqa: E402
 
-from s41eval.bing_eval import core as K  # noqa: E402
+from aurora_eval.bing_eval import core as K  # noqa: E402
 
-R = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
+R = Path(os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
 EVAL = R / 'runs/bing/eval'
 SCORE = {'ucs2s_v2b': EVAL / 'v2b', 'ucs2s_plain': EVAL / 'v2b', 'fuxi': EVAL / 'v2b', 'ifs_rf': EVAL / 'ifs'}
 QED = EVAL / 'v1.5/helperA/work/qedges'

@@ -1,4 +1,4 @@
-"""CPU tests of s41eval.bing_modes (synthetic data) + the blocking reference tests (read from the fitted ERA5 outputs).
+"""CPU tests of aurora_eval.bing_modes (synthetic data) + the blocking reference tests (read from the fitted ERA5 outputs).
 
     PYTHONPATH=envs/bing_pylib:<code> python -m pytest -q tests/test_bing_modes.py
 """
@@ -10,7 +10,7 @@ from datetime import date, timedelta
 import numpy as np
 import pytest
 
-from s41eval import bing_modes as BM
+from aurora_eval import bing_modes as BM
 
 
 def test_prev120_excludes_current_day():
@@ -149,7 +149,7 @@ def test_damped_persistence_ar1():
 
 
 def test_fast15_matches_to15():
-    from s41eval import bing_scores as BS
+    from aurora_eval import bing_scores as BS
     x = np.random.default_rng(4).normal(size=(3, 180, 360)).astype(np.float32)
     x[0, 5, 5] = np.nan
     a, b = BM.fast15(x), BS.to15(x)

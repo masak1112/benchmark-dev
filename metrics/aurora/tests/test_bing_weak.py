@@ -1,11 +1,11 @@
-"""synthetic CPU tests of the helper-B diagnostics (s41eval.bing_weak)."""
+"""synthetic CPU tests of the helper-B diagnostics (aurora_eval.bing_weak)."""
 from datetime import date, timedelta
 
 import numpy as np
 import pytest
 
-from s41eval import bing_weak as B
-from s41eval.bing_eval import core as K
+from aurora_eval import bing_weak as B
+from aurora_eval.bing_eval import core as K
 
 
 def test_zonal_spectrum_parseval_and_peak():

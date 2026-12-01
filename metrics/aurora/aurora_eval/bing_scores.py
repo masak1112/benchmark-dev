@@ -18,7 +18,7 @@ Grid and conventions
     evaluated at the year of the valid date (``data/clim_trend/<var>/clim_<Y>.npy``; extra variables in ``data/clim_trend_bing``),
     sampled like the verification (00z = hour 0; day = mean of the 4 hours; tp24/olr: daily value stored at hour 0).
   * Climatological reference ensemble (CRPSS): ERA5 of the same calendar dates in each year 1991-2020 (30 members, from the 1.5-degree
-    stage arrays of ``s41eval.sci.clim_trend``), each shifted along the fitted trend to the verification year
+    stage arrays of ``aurora_eval.sci.clim_trend``), each shifted along the fitted trend to the verification year
     (x_y + b(d) (Y - y)), i.e. the S33 re-scoring convention applied at every grid point; precipitation clipped at 0.
   * Metrics per (variable, region, window, correction):
       crps   fair (ensemble-size corrected) CRPS, ``score_scan.fair_crps`` (all members, also all IFS members);
@@ -60,7 +60,7 @@ from pathlib import Path
 
 import numpy as np
 
-R = Path(os.environ.get('S41_ROOT', os.environ.get('S2STORM_ROOT', '/lus/flare/projects/S2Storm/s2storm')))
+R = Path(os.environ.get('AURORA_ROOT', os.environ.get('S2STORM_ROOT', '/lus/flare/projects/S2Storm/s2storm')))
 DATA = R / 'data'
 V00 = DATA / 'era5_verif00'
 VDAY = DATA / 'era5_verif'
@@ -154,7 +154,7 @@ def to15(x):
     x = np.asarray(x)
     if x.shape[-2:] == (121, 240):
         return x.astype(np.float32)
-    from s41eval.hindcast_grid import to_1p5
+    from aurora_eval.hindcast_grid import to_1p5
     return to_1p5(x)
 
 
@@ -221,7 +221,7 @@ def fair_crps(ens, obs):
 
 def drift_bias(em, O, starts, valid):
     """em, O [S, W, y, x]; valid [S, W] -> leave-one-year-out bias [S, W, y, x] (NaN where no training start)."""
-    from s41eval.biascorr import training_sets
+    from aurora_eval.biascorr import training_sets
     tr = training_sets(list(starts))
     d = em - O
     b = np.full_like(d, np.nan)
@@ -396,7 +396,7 @@ def _stage(var, year):
 @lru_cache(maxsize=8)
 def _slope(var):
     """trend slope b(d, h) [365, 4, 240, 121] per year (smoothed with the fit's harmonics)."""
-    from s41eval.sci.clim_trend import harmonics
+    from aurora_eval.sci.clim_trend import harmonics
     f = _clim_dir(var) / var / 'coef_b.npy'
     assert readable(f), f
     cb = np.load(f)
@@ -1037,7 +1037,7 @@ def write_maps(maps_all, out: Path, vars_):
             continue
         ds = xr.Dataset(data, coords=dict(window=WK, lat=LAT15[::-1].astype(np.float32), lon=LON15.astype(np.float32)))
         ds.attrs = dict(system=sy, description='per-grid-point CRPSS (vs trend-adjusted climatological ensemble), ACC (Pearson across '
-                        'starts of anomalies vs the trend-adjusted climatology), mean bias; s41eval.bing_scores')
+                        'starts of anomalies vs the trend-adjusted climatology), mean bias; aurora_eval.bing_scores')
         ds.to_netcdf(out / f'maps_{sy}.nc')
 
 

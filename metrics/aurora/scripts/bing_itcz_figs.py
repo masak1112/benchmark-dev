@@ -1,4 +1,4 @@
-"""S41 ITCZ brief figures (exploratory): I01 Pacific rainfall profiles, I01b Atlantic, I01m Pacific MAM starts, I02 indices vs lead day,
+"""Aurora ITCZ brief figures (exploratory): I01 Pacific rainfall profiles, I01b Atlantic, I01m Pacific MAM starts, I02 indices vs lead day,
 I03 strip size vs SST / wind bias across starts. Figure rules of brief 2026-11-12_aurora_bing-figures-v2 (6.1 x 3.43 in, >= 12 pt,
 labelled axes with units, <= 4 panels, no titles, fixed colours, no green). Reads the outputs of ``bing_itcz_analysis.py``.
 

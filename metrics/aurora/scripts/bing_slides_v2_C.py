@@ -20,7 +20,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-R = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
+R = Path(os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
 V15 = R / 'runs' / 'bing' / 'eval' / 'v1.5'
 HC = V15 / 'helperC'
 OUT = V15 / 'slides_v2'
@@ -276,7 +276,7 @@ def _sm(P):
 
 
 def c03(keys, fid, name, var='olr'):
-    from s41eval import bing_waves as Wv
+    from aurora_eval import bing_waves as Wv
     p = plt()
     keys = [k for k in keys if (HC / 'waves' / f'{k}.npz').exists()]
     nc = len(keys)

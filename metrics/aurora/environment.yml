@@ -1,4 +1,4 @@
-# Environment of the S41 evaluation (versions as run on Aurora, 2026-11-12: frameworks/2026.1.0 python + a --target lib for xarray/netCDF4).
+# Environment of the Aurora evaluation (versions as run on Aurora, 2026-11-12: frameworks/2026.1.0 python + a --target lib for xarray/netCDF4).
 # Any recent CPython 3.11-3.12 stack with these packages works; no GPU needed.
 name: s41-eval
 channels: [conda-forge]

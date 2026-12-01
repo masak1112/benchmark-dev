@@ -2,7 +2,7 @@
 import os
 import csv, sys, math
 from pathlib import Path
-R = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm') + '/runs/bing/eval/v1.5')
+R = Path(os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm') + '/runs/bing/eval/v1.5')
 V3, V4 = R / 'helperA/scorecard_v3', R / 'slides_v4/tables_A'
 def rd(p): return list(csv.DictReader(open(p)))
 specs = {'system_common.csv': ('system', 'field', 'window', 'region', 'metric', 'reference'),

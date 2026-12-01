@@ -1,4 +1,4 @@
-# REGRESSION config: the new package with v0_ucs2s settings (bing_scores v0 inputs, 2025-26, UC-S2S both, trend reference, g15). Based on the Aurora site config (s41eval.bing_eval; brief 2026-11-11 tasks 4-6).
+# REGRESSION config: the new package with v0_ucs2s settings (bing_scores v0 inputs, 2025-26, UC-S2S both, trend reference, g15). Based on the Aurora site config (aurora_eval.bing_eval; brief 2026-11-11 tasks 4-6).
 # Paths: ${root} is substituted. Everything the package reads or writes is here (no hard-coded paths in the code).
 site: aurora
 root: /lus/flare/projects/S2Storm/s2storm

@@ -7,7 +7,7 @@ import matplotlib.pyplot as p
 from matplotlib.ticker import NullFormatter
 sys.path.insert(0, os.path.dirname(__file__))
 import bing_v6_S_lib as L
-from s41eval.sci import palette as PAL  # noqa: E402
+from aurora_eval.sci import palette as PAL  # noqa: E402
 
 sd, out, tabs = sys.argv[1:4]
 os.makedirs(tabs, exist_ok=True)

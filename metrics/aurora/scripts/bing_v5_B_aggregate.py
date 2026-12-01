@@ -12,8 +12,8 @@ from pathlib import Path
 
 import numpy as np
 
-from s41eval import bing_weak as B
-from s41eval.bing_eval import core as K
+from aurora_eval import bing_weak as B
+from aurora_eval.bing_eval import core as K
 
 KEYS = ['ua_bias', 'ua_mse', 'ua_var', 'sfc_bias', 'sfc_mse', 'sfc_var', 'ua_zm_em', 'ua_zm_O', 'sfc_zm_em', 'sfc_zm_O', 'hist_model',
         'hist_era5']

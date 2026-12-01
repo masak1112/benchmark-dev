@@ -6,9 +6,9 @@
 #PBS -l walltime=00:15:00
 #PBS -l filesystems=home:flare
 #PBS -j oe
-# Self-test of the packaged copy (metrics/S41_aurora/inference): plain UC-S2S, start 2025-01-06, member 0 (seed 0), 45 steps, 1 tile,
+# Self-test of the packaged copy (metrics/aurora/inference): plain UC-S2S, start 2025-01-06, member 0 (seed 0), 45 steps, 1 tile,
 # then compare the 27 fields with production member 0 (job 9074289). NOT RUN YET. <= 0.25 node-h.
-#   qsub -v PKG=<abs path of metrics/S41_aurora/inference> selftest.pbs
+#   qsub -v PKG=<abs path of metrics/aurora/inference> selftest.pbs
 # Same command as the production task (hpc/tile/hc_tile.sh + tasks/tasks_sample.jsonl) except: code = the packaged copy, checkpoints read
 # from the _c16 bundle on Lustre instead of a /dev/shm copy, own out/state dirs (nothing existing is overwritten), no task farm.
 R=/lus/flare/projects/S2Storm/s2storm

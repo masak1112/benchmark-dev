@@ -18,7 +18,7 @@ level returns o exactly, for any training set, because every statistic is linear
 
 Array layout is given by an axis string, e.g. 'SMLYX' (start, member, lead, lat, lon) or 'SLMYX'; obs layout 'SLYX'.
 
-    python -m s41eval.biascorr selftest
+    python -m aurora_eval.biascorr selftest
 """
 from __future__ import annotations
 

@@ -21,7 +21,7 @@ import bing_slides_v5_A as V5  # noqa: E402  (imports v5 config; env BING_V5_SYS
 import bing_slides_v2_A as V2  # noqa: E402
 import bing_v5_cfg as CFG  # noqa: E402
 from bing_slides_v2_A import FS_LABEL, FS_PANEL, FS_TICK, FIGSIZE, GREY, System, caption, fnum, new_fig, rows, save  # noqa: E402
-from s41eval.sci import palette as PAL  # noqa: E402
+from aurora_eval.sci import palette as PAL  # noqa: E402
 
 BLOCK = os.environ.get('BING_V6_BLOCK') == '1'
 V6 = CFG.V15 / 'slides_v6'
@@ -545,8 +545,8 @@ def fig_A06_4s(field, fid0, win='w34', key_='crpss_trend'):
 # ============================================================== FIX6 old / fixed / FuXi
 def fix6_rows4():
     import xarray as xr
-    from s41eval.bing_eval import core as K
-    from s41eval.bing_eval import stats as ST
+    from aurora_eval.bing_eval import core as K
+    from aurora_eval.bing_eval import stats as ST
     w = K.WK.index('w34')
     PT = [r for r in rows(CFG.V5 / 'tables_A' / 'paired_v2b_minus_plain.csv') if r['window'] == 'w34' and r['metric'] == 'crpss' and r['reference'] == 'trend']
     out = []

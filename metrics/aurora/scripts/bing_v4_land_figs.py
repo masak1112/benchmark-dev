@@ -13,9 +13,9 @@ import numpy as np  # noqa: E402
 import bing_slides_v3_A_tables as T  # noqa: E402   (used with the v4 system list)
 import bing_slides_v4_A as A4  # noqa: E402
 import bing_v4_land_masks as LM  # noqa: E402
-from s41eval.bing_eval import core as K  # noqa: E402
-from s41eval.bing_eval import extremes as EX  # noqa: E402
-from s41eval.bing_eval import stats as ST  # noqa: E402
+from aurora_eval.bing_eval import core as K  # noqa: E402
+from aurora_eval.bing_eval import extremes as EX  # noqa: E402
+from aurora_eval.bing_eval import stats as ST  # noqa: E402
 
 V2 = A4.V2
 R = LM.R

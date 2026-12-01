@@ -1,9 +1,9 @@
-# S41_aurora — evaluation of the UC-S2S hindcasts (SST-anomaly, plain, fixed-input baseline v2b) and FuXi-S2S / IFS, as run on Aurora (Nov 2026)
+# aurora — evaluation of the UC-S2S hindcasts (SST-anomaly, plain, fixed-input baseline v2b) and FuXi-S2S / IFS, as run on Aurora (Nov 2026)
 
 A self-contained copy of the evaluation used for the 2026-11 UC-S2S assessment (Jhayron's s2storm repository; every file, source branch and commit
 is in `PROVENANCE.md`). Updated 2026-11-30 to the code that produced the latest results: the v2b scoring of the fixed-input baseline
 (`ucs2s_v2b`), IFS reforecasts and real-time forecasts as reference systems, ITCZ, land-only scores, modes / MJO by lead, reliability, spectra,
-and the figure scripts of sets v4 to v6b. Nothing outside `metrics/S41_aurora/` and `loaders/format_s41.py` was added or changed by the
+and the figure scripts of sets v4 to v6b. Nothing outside `metrics/aurora/` and `loaders/format_aurora.py` was added or changed by the
 evaluation code (the monsoon reader hook, if present, is described in `metrics/monsoon/`).
 
 **Systems:** `ucs2s_sstanom` (SST-anomaly model), `ucs2s_plain` (plain model, first production, inputs with the skin-temperature error),
@@ -13,16 +13,16 @@ reforecasts 2019-24, 11 members, Bing's files), `ifs_rt` (IFS real time 2025-26,
 ## What is here
 | Path | What |
 |---|---|
-| `s41eval/bing_eval/` | the config-driven, resumable evaluation package: readers (`data.py`), metrics and grids (`core.py`), pipeline (`pipeline.py`), paired statistics (`stats.py`), scorecards over weeks and system pairs (`scorecard.py`), extremes / RPSS (`extremes.py`), FDR difference maps (`diffmaps.py`), summary writer (`report.py`) |
-| `s41eval/bing_modes.py`, `bing_waves.py`, `bing_helperc.py` | modes of variability (MJO RMM, NAO / PNA / AO / SAM, ENSO, stratosphere, land), Wheeler–Kiladis wave spectra and filtered waves, windows of opportunity |
-| `s41eval/bing_weak.py` | weaknesses and ensemble quality: drift, bias, vertical profiles, QBO, precipitation distribution, spectra, rank histograms, reliability, members needed, member-offset diagnostic |
-| `s41eval/bing_scores.py`, `biascorr.py`, `sci/clim_trend.py`, `hindcast_grid.py` | shared helpers: v0 scorer and reference ensembles, LOYO training sets, trend-adjusted climatology fit, the 1° → 1.5° conservative remap |
-| `s41eval/sci/palette.py` | **single source of truth for the model colours** of every figure (see "Colours") |
+| `aurora_eval/bing_eval/` | the config-driven, resumable evaluation package: readers (`data.py`), metrics and grids (`core.py`), pipeline (`pipeline.py`), paired statistics (`stats.py`), scorecards over weeks and system pairs (`scorecard.py`), extremes / RPSS (`extremes.py`), FDR difference maps (`diffmaps.py`), summary writer (`report.py`) |
+| `aurora_eval/bing_modes.py`, `bing_waves.py`, `bing_helperc.py` | modes of variability (MJO RMM, NAO / PNA / AO / SAM, ENSO, stratosphere, land), Wheeler–Kiladis wave spectra and filtered waves, windows of opportunity |
+| `aurora_eval/bing_weak.py` | weaknesses and ensemble quality: drift, bias, vertical profiles, QBO, precipitation distribution, spectra, rank histograms, reliability, members needed, member-offset diagnostic |
+| `aurora_eval/bing_scores.py`, `biascorr.py`, `sci/clim_trend.py`, `hindcast_grid.py` | shared helpers: v0 scorer and reference ensembles, LOYO training sets, trend-adjusted climatology fit, the 1° → 1.5° conservative remap |
+| `aurora_eval/sci/palette.py` | **single source of truth for the model colours** of every figure (see "Colours") |
 | `scripts/` | command-line entry points (`bing_eval.py` = pipeline; `bing_headline_mjo.py`, `bing_response_test.py`, `bing_w7_extras.py`, `bing_ablation_*`, `bing_reseed_compare.py`, `bing_helperA*.py`, `bing_weak*.py`, `bing_modes*.py`, `bing_waves.py`, `helperc_c0*.py`, figure scripts) |
 | `configs/bing_eval/` | site configs (every path the package reads or writes): `aurora.yaml` (v1.5 systems), **`aurora_v2b.yaml`** (adds `ucs2s_v2b`), `aurora_ifs.yaml` (IFS reforecast / real-time systems), `aurora_ablation.yaml`, `aurora_reseed.yaml`, `aurora_v15fix.yaml`, `v0reg.yaml` (regression vs the v0 scorer); **`derecho.yaml`** and **`derecho_v2b.yaml`** are templates (edit the `EDIT` lines) |
-| `inference/` | how the hindcasts were produced on Aurora: first production (`code/`, `hpc/`), **`baseline_v2/`** (corrected inputs v6, upstream tip 78795b4, `--seed_offset N = 1 + start index`); `README.md`, `KNOWN_ISSUES.md`, `PROVENANCE.md` there. Production-only code (job farms, input builders, guards) lives here, not in `s41eval` |
+| `inference/` | how the hindcasts were produced on Aurora: first production (`code/`, `hpc/`), **`baseline_v2/`** (corrected inputs v6, upstream tip 78795b4, `--seed_offset N = 1 + start index`); `README.md`, `KNOWN_ISSUES.md`, `PROVENANCE.md` there. Production-only code (job farms, input builders, guards) lives here, not in `aurora_eval` |
 | `tests/` | CPU tests (synthetic metric tests, palette, configs, land masks, spectra, reliability + data checks that need the Aurora files; see "Tests") |
-| `../../loaders/format_s41.py` | reader for the S41 per-member file layout, returning xarray (OLR sign and land/sea masks handled) |
+| `../../loaders/format_aurora.py` | reader for the Aurora per-member file layout, returning xarray (OLR sign and land/sea masks handled) |
 
 ### Script families (`scripts/`)
 | Files | What |
@@ -59,11 +59,11 @@ reforecasts 2019-24, 11 members, Bing's files), `ifs_rt` (IFS real time 2025-26,
   in date order (block 4, 1,000 draws), 95 % percentile CI**.
 
 ## Colours (figures from set v5 on; DECISIONS 2026-11-24)
-All model colours come from **`s41eval/sci/palette.py`**: UC-S2S current version = black solid `#000000`; older UC-S2S (the old-inputs `ucs2s_plain`
+All model colours come from **`aurora_eval/sci/palette.py`**: UC-S2S current version = black solid `#000000`; older UC-S2S (the old-inputs `ucs2s_plain`
 run) = black dashed (the SST-anomaly model = black dash-dot, our choice); FuXi-S2S `#0072B2`; IFS `#CC79A7`; ERA5 grey `#6B6B6B`; no green.
 Use `PAL.colour('ucs2s_v2b')`, `PAL.style('ucs2s_plain')` or the constants `PAL.CURRENT / OLD / FUXI / IFS / ERA5` in any new figure script
-(`from s41eval.sci import palette as PAL`); when a later run replaces `ucs2s_v2b` as the current model, change `KEY_ROLE` in that file only.
-To reproduce earlier figure sets with their original colours set `S41_PALETTE=legacy_v6` (fixed `#0072B2`, old `#56B4E9` dashed, FuXi black), `legacy_v5`
+(`from aurora_eval.sci import palette as PAL`); when a later run replaces `ucs2s_v2b` as the current model, change `KEY_ROLE` in that file only.
+To reproduce earlier figure sets with their original colours set `AURORA_PALETTE=legacy_v6` (fixed `#0072B2`, old `#56B4E9` dashed, FuXi black), `legacy_v5`
 or `legacy_v4` in the environment. The scripts wired to the palette, and the ones that are not (and why), are listed in `PROVENANCE.md` ("colours via palette.py").
 Figures were **not** regenerated when the palette was introduced.
 
@@ -111,13 +111,13 @@ Every command reads one site config; outputs go to `<out_root>/<tag>/`. Tasks ar
 array, or `bing_eval.py local` (sequential) works.
 
 ```bash
-cd metrics/S41_aurora
-export PYTHONPATH=$PWD                                  # makes `s41eval` importable
-export S41_ROOT=/glade/derecho/scratch/$USER/s2storm    # one variable for every script (default: the Aurora path /lus/flare/projects/S2Storm/s2storm); same as `root` in the config
+cd metrics/aurora
+export PYTHONPATH=$PWD                                  # makes `aurora_eval` importable
+export AURORA_ROOT=/glade/derecho/scratch/$USER/s2storm    # one variable for every script (default: the Aurora path /lus/flare/projects/S2Storm/s2storm); same as `root` in the config
 CFG=configs/bing_eval/derecho.yaml                      # or derecho_v2b.yaml (fixed-input baseline), aurora.yaml, aurora_v2b.yaml
 
 # 0. ERA5 staging (login / data node, needs internet): WB2 + ARCO -> the 1.5-degree verification store and references.
-#    The staging, modes and figure scripts take their root from S41_ROOT (older name S2STORM_ROOT still works), not from the config.
+#    The staging, modes and figure scripts take their root from AURORA_ROOT (older name S2STORM_ROOT still works), not from the config.
 python scripts/bing_eval_stage.py verif --workers 16 [--first 2019-01-01 --last 2026-11-04]
 python scripts/bing_eval_stage.py clim
 python scripts/bing_eval_stage.py lsm
@@ -139,10 +139,10 @@ python scripts/bing_headline_mjo.py --modes <out_root>/modes --a ucs2s_sstanom -
 - **Aurora (PBS, ALCF):** `module load frameworks/2026.1.0`; CPU task-farm jobs on `debug` / `debug-scaling` (12–24 ranks per node);
   `HDF5_USE_FILE_LOCKING=FALSE` on Lustre.
 - Modes, waves and weaknesses: `scripts/bing_modes.py` / `bing_modes_score.py` / `bing_modes_figs.py`, `scripts/bing_waves.py`,
-  `scripts/bing_weak.py` (see each script's `--help`). Every script and module takes its root from the environment variable `S41_ROOT`
+  `scripts/bing_weak.py` (see each script's `--help`). Every script and module takes its root from the environment variable `AURORA_ROOT`
   (default `/lus/flare/projects/S2Storm/s2storm`; `S2STORM_ROOT` is read as a fallback). Config files keep `root:` as their documented default.
 - Monsoon benchmark on the fixed-input baseline: see `metrics/monsoon/README.md` (system `ucs2s_v2b`, path = `<root>/runs/bing/hc_v2/plain/S2S/` on Aurora).
-- Reading member files from other code: `loaders/format_s41.py` (`open_start(system, start, fields, regrid='1p5')`).
+- Reading member files from other code: `loaders/format_aurora.py` (`open_start(system, start, fields, regrid='1p5')`).
 
 ## Tests
 `python -m pytest -q tests` (CPU, ≈ 1-4 min; on a login node run it niced; `PYTHONPATH=$PWD`, plus `<root>/envs/bing_pylib` on Aurora for the IFS GRIB tests that need eccodes).

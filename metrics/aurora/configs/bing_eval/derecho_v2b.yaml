@@ -1,4 +1,4 @@
-# S41 evaluation package, DERECHO TEMPLATE for the fixed-input baseline v2b (counterpart of aurora_v2b.yaml: adds ucs2s_v2b; run_systems = [ucs2s_v2b]). Copy of derecho.yaml plus the v2b system; EDIT the lines marked EDIT. Original header: DERECHO TEMPLATE for Bing (edit root, python, out_root and the system paths; the h25 names are the Aurora layout). Based on the Aurora site config (s41eval.bing_eval; brief 2026-11-11 tasks 4-6).
+# Aurora evaluation package, DERECHO TEMPLATE for the fixed-input baseline v2b (counterpart of aurora_v2b.yaml: adds ucs2s_v2b; run_systems = [ucs2s_v2b]). Copy of derecho.yaml plus the v2b system; EDIT the lines marked EDIT. Original header: DERECHO TEMPLATE for Bing (edit root, python, out_root and the system paths; the h25 names are the Aurora layout). Based on the Aurora site config (aurora_eval.bing_eval; brief 2026-11-11 tasks 4-6).
 # Paths: ${root} is substituted. Everything the package reads or writes is here (no hard-coded paths in the code).
 site: derecho
 root: /glade/derecho/scratch/CHANGE_ME/s2storm        # EDIT

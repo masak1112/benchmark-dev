@@ -8,9 +8,9 @@ for k in ('OMP_NUM_THREADS', 'MKL_NUM_THREADS', 'OPENBLAS_NUM_THREADS'):
 os.environ.setdefault('HDF5_USE_FILE_LOCKING', 'FALSE')
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bing_ifs_compare as IC
-from s41eval.bing_eval import core as K
+from aurora_eval.bing_eval import core as K
 
-R = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
+R = Path(os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
 EV = R / 'runs/bing/eval/ifs'
 FIELDS = ['t2m', 'tp24', 'z500', 'sst', 'olr', 'u850']
 out = {}

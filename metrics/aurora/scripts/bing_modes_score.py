@@ -12,8 +12,8 @@ from pathlib import Path
 
 import numpy as np
 
-from s41eval import bing_modes as BM
-from s41eval import bing_scores as BS
+from aurora_eval import bing_modes as BM
+from aurora_eval import bing_scores as BS
 
 OUT = BM.OUT
 

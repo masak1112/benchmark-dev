@@ -1,4 +1,4 @@
-# S41 reseed test scoring (ab_control vs rs_reseed, ablation tag; same starts, members 0-9). Derived from aurora_ablation.yaml.
+# Aurora reseed test scoring (ab_control vs rs_reseed, ablation tag; same starts, members 0-9). Derived from aurora_ablation.yaml.
 # Paths: ${root} is substituted. Everything the package reads or writes is here (no hard-coded paths in the code).
 site: aurora
 root: /lus/flare/projects/S2Storm/s2storm

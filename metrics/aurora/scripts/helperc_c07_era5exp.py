@@ -17,8 +17,8 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from s41eval import bing_helperc as HC  # noqa: E402
-from s41eval import bing_modes as BM  # noqa: E402
+from aurora_eval import bing_helperc as HC  # noqa: E402
+from aurora_eval import bing_modes as BM  # noqa: E402
 import bing_modes_score as MS  # noqa: E402
 from helperc_c06_enso import load_em  # noqa: E402
 from helperc_c07_windows import REG, LAT, LON, pattern_acc  # noqa: E402

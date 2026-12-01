@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import numpy as np
 
-from s41eval.bing_eval import diffmaps as DM
-from s41eval.bing_eval import extremes as EX
-from s41eval.bing_eval import scorecard as SC
-from s41eval.bing_eval import stats as ST
+from aurora_eval.bing_eval import diffmaps as DM
+from aurora_eval.bing_eval import extremes as EX
+from aurora_eval.bing_eval import scorecard as SC
+from aurora_eval.bing_eval import stats as ST
 
 
 def test_quantile_edges_match_numpy_and_flag_degenerate():
@@ -96,7 +96,7 @@ def test_quintile_rps_climatological_ensemble_debiased_zero():
     rpss = 1 - np.mean(r) / (np.mean(rc) + EX.rpss_D(M, 5))
     assert abs(rpss) < 0.02
     e3 = np.stack([np.full(P_, np.quantile(big, q)) for q in (1 / 3, 2 / 3)])
-    from s41eval.bing_eval import core as K
+    from aurora_eval.bing_eval import core as K
     ens, obs = rng.normal(size=(M, P_)), rng.normal(size=P_)
     a, _ = EX.rps_k(ens, obs, e3)
     plo, phi = K.tercile_probs(ens, e3)

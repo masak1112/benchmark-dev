@@ -1,4 +1,4 @@
-"""S41 reseed test (PI OK 2026-11-12): production seeds (member m = seed m at every start) vs per-start seeds (100000 * (1 + start index) + m),
+"""Aurora reseed test (PI OK 2026-11-12): production seeds (member m = seed m at every start) vs per-start seeds (100000 * (1 + start index) + m),
 SST-anomaly model, 89 Mondays 2025-26, members 0-9, scored in the ablation tag (systems ab_control, rs_reseed).
 
 Per field (sst, t2m, tp24, z500, olr, u850), weeks 3-4 raw member window means (work/reduce):
@@ -23,10 +23,10 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from s41eval.bing_eval import core as K  # noqa: E402
-from s41eval.bing_eval import stats as S  # noqa: E402
+from aurora_eval.bing_eval import core as K  # noqa: E402
+from aurora_eval.bing_eval import stats as S  # noqa: E402
 
-R = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
+R = Path(os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
 FIELDS = ["sst", "t2m", "tp24", "z500", "olr", "u850"]
 
 

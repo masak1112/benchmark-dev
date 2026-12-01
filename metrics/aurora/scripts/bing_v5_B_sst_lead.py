@@ -21,8 +21,8 @@ import numpy as np
 
 warnings.filterwarnings('ignore')
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from s41eval import bing_weak as B                          # noqa: E402
-from s41eval.bing_eval import data as D                     # noqa: E402
+from aurora_eval import bing_weak as B                          # noqa: E402
+from aurora_eval.bing_eval import data as D                     # noqa: E402
 
 R = B.R
 OUT = Path(os.environ.get('V5_SST_OUT', R / 'runs/bing/eval/v2b/helperB/sst_lead'))

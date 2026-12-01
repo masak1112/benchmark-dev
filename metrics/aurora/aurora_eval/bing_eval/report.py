@@ -7,8 +7,8 @@ from pathlib import Path
 
 import numpy as np
 
-from s41eval.bing_eval import core as K
-from s41eval.bing_eval import pipeline as P
+from aurora_eval.bing_eval import core as K
+from aurora_eval.bing_eval import pipeline as P
 
 COLS = ['#0072B2', '#D55E00', '#CC79A7', '#000000', '#E69F00', '#56B4E9']        # Okabe-Ito without the green
 NAMES = {'ucs2s_sstanom': 'UC-S2S SST-anomaly', 'ucs2s_plain': 'plain UC-S2S', 'fuxi': 'FuXi-S2S', 'ifs_rt': 'IFS real-time',
@@ -44,8 +44,8 @@ def write_summary(cfg, tag, figures=True):
     fields = [f for f in cfg['fields'] if f in set(df['variable'])]
     prov = json.loads((od / 'provenance.json').read_text()) if (od / 'provenance.json').exists() else {}
     fails = pd.read_csv(od / 'fail_summary.csv') if (od / 'fail_summary.csv').exists() else None
-    L = [f'# S41 evaluation `{tag}`: UC-S2S SST-anomaly, plain UC-S2S, FuXi-S2S', '',
-         f"Code `{prov.get('git_commit', '?')}` (s41eval.bing_eval), config `{cfg.get('_config_file')}`, written "
+    L = [f'# Aurora evaluation `{tag}`: UC-S2S SST-anomaly, plain UC-S2S, FuXi-S2S', '',
+         f"Code `{prov.get('git_commit', '?')}` (aurora_eval.bing_eval), config `{cfg.get('_config_file')}`, written "
          f"{prov.get('written', '?')}. Full table `scores.csv` ({len(df)} rows; columns system, variable, grid, period, season, region, "
          'window, correction, members, reference, metric, value, n_starts, sampling), per-start values `score/<system>/<field>_<grid>/'
          'perstart_<raw|dc>.nc`, maps `maps_<raw|dc>.nc`, inputs `provenance.json`, problems `fail_summary.csv`.', '',

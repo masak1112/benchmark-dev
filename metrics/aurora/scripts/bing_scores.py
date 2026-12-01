@@ -1,4 +1,4 @@
-"""CLI for s41eval.bing_scores (scores of the 2025-26 Monday starts: UC-S2S sstanom/plain, FuXi-S2S, IFS ext-range).
+"""CLI for aurora_eval.bing_scores (scores of the 2025-26 Monday starts: UC-S2S sstanom/plain, FuXi-S2S, IFS ext-range).
 
 Environment (login node; the aifs-xpu venv's xarray has files on the hung flare OST 9 since 2026-11-11, so use the frameworks python
 plus a pip --target lib that lives on a healthy OST):
@@ -28,7 +28,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from s41eval import bing_scores as B  # noqa: E402
+from aurora_eval import bing_scores as B  # noqa: E402
 
 
 def main(argv=None):

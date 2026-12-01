@@ -1,4 +1,4 @@
-"""Helper-C utilities (S41 W5/W5b/W6, exploratory): moving-block bootstrap and grades (copied from ``bing_eval.stats`` on branch
+"""Helper-C utilities (Aurora W5/W5b/W6, exploratory): moving-block bootstrap and grades (copied from ``bing_eval.stats`` on branch
 ``bing-eval`` 5cb98fa, same rules: block 4 consecutive starts in date order, 1,000 draws, 95 % percentile CI; robust = CI excludes 0
 and same sign in 2019-24 and 2025-26; suggestive = CI only; noise otherwise), loaders of the modes per-start files."""
 from __future__ import annotations
@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
-R = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
+R = Path(os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
 MODES = R / 'runs' / 'bing' / 'eval' / 'modes'
 V15 = R / 'runs' / 'bing' / 'eval' / 'v1.5'
 OUTC = V15 / 'helperC'

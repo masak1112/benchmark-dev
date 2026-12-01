@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import xarray as xr
 
-R = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
+R = Path(os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
 SC = {'ucs2s_plain (old)': R / 'runs/bing/eval/v1.5/score/ucs2s_plain', 'ucs2s_v2b (new)': R / 'runs/bing/eval/v2b/score/ucs2s_v2b', 'fuxi': R / 'runs/bing/eval/v1.5/score/fuxi'}
 lat = np.linspace(-90, 90, 121)
 w = np.cos(np.deg2rad(lat))[:, None] * np.ones((1, 240))

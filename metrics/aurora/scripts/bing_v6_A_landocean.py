@@ -10,11 +10,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import numpy as np  # noqa: E402
 
 import bing_slides_v3_A_tables as T  # noqa: E402
-from s41eval.bing_eval import core as K  # noqa: E402
-from s41eval.bing_eval import scorecard as SC  # noqa: E402
-from s41eval.bing_eval import stats as ST  # noqa: E402
+from aurora_eval.bing_eval import core as K  # noqa: E402
+from aurora_eval.bing_eval import scorecard as SC  # noqa: E402
+from aurora_eval.bing_eval import stats as ST  # noqa: E402
 
-V6 = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm') + '/runs/bing/eval/v1.5/slides_v6/work_A')
+V6 = Path(os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm') + '/runs/bing/eval/v1.5/slides_v6/work_A')
 T.AI = ['ucs2s_v2b', 'ucs2s_plain', 'fuxi']
 T.EV = V6 / 'ev4'
 T.HA = V6 / 'ha4'

@@ -1,4 +1,4 @@
-# S41 evaluation package, Aurora site config (s41eval.bing_eval; brief 2026-11-11 tasks 4-6).
+# Aurora evaluation package, Aurora site config (aurora_eval.bing_eval; brief 2026-11-11 tasks 4-6).
 # Paths: ${root} is substituted. Everything the package reads or writes is here (no hard-coded paths in the code).
 site: aurora
 root: /lus/flare/projects/S2Storm/s2storm

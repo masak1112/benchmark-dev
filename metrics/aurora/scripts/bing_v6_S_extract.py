@@ -1,15 +1,15 @@
 """v6 family S extraction: per (system, start) compact spectra. Usage: bing_v6_S_extract.py <outdir> <nproc> [stride] [members]
-Reads members 0..M-1 daily fields (package reader s41eval.bing_eval.data.read_h25_daily, regrid to g15; IFS reforecast via
+Reads members 0..M-1 daily fields (package reader aurora_eval.bing_eval.data.read_h25_daily, regrid to g15; IFS reforecast via
 bing_scores.ifs_var_daily), ERA5 daily fields on the same valid dates with each system's sampling convention.
 Writes <outdir>/<system>/<start>.npz: S01 (member-mean spectrum, ens-mean spectrum, ERA5 spectrum) and S02 (tropical-mean series)."""
 import os, sys, json, time
 from datetime import date, timedelta
 import numpy as np
 from multiprocessing import Pool
-R = os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm')
+R = os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm')
 sys.path.insert(0, os.path.dirname(__file__))
 import bing_v6_S_lib as L
-from s41eval.bing_eval import core as K, data as D
+from aurora_eval.bing_eval import core as K, data as D
 
 LEADS = [1, 7, 14, 28, 42]
 F01 = ['z500', 't2m', 'tp24', 'u850']
@@ -48,7 +48,7 @@ def model_daily(system, d, nm):
         return out
     init = date(int(d[:4]), int(d[4:6]), int(d[6:]))
     if system == 'ifs_rf':
-        from s41eval import bing_scores as B
+        from aurora_eval import bing_scores as B
         from pathlib import Path
         out = {}
         for v in ALL:

@@ -3,7 +3,7 @@ blocking-test table of the old system (independent v5 run)."""
 import os
 import csv, json, sys
 import numpy as np
-V6 = os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm') + '/runs/bing/eval/v1.5/'
+V6 = os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm') + '/runs/bing/eval/v1.5/'
 def rd(p): return list(csv.DictReader(open(p)))
 new = {(r['system'], r['field'], r['window'], r['region'], r['metric'], r['reference']): r for r in rd(V6 + 'slides_v6/tables_W/crpss_by_week_4sys.csv')}
 res = {}

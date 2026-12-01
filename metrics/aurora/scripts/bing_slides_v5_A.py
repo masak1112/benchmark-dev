@@ -29,7 +29,7 @@ import bing_v5_cfg as CFG  # noqa: E402
 import bing_slides_v2_A as V2  # noqa: E402
 from bing_slides_v2_A import (FIGSIZE, FS_LABEL, FS_PANEL, FS_TICK, GREY, System, caption, fnum, new_fig, role, rows,  # noqa: E402
                               save)
-from s41eval.sci import palette as PAL  # noqa: E402
+from aurora_eval.sci import palette as PAL  # noqa: E402
 
 _CARD_ORIG = V2.card_index
 OD = V2.OD
@@ -470,8 +470,8 @@ def fix6_rows():
     """per field x region: CRPSS (trend-adj. ref.) of the old plain run and of the new baseline, each with a 95 % block-bootstrap CI, on the
     starts both runs used (all 403; same code and seed as the package tables), + the paired difference row of tables_A/paired_v2b_minus_plain.csv."""
     import xarray as xr
-    from s41eval.bing_eval import core as K
-    from s41eval.bing_eval import stats as ST
+    from aurora_eval.bing_eval import core as K
+    from aurora_eval.bing_eval import stats as ST
     w = K.WK.index('w34')
     PT = [r for r in rows(CFG.V5 / 'tables_A' / 'paired_v2b_minus_plain.csv') if r['window'] == 'w34' and r['metric'] == 'crpss'
           and r['reference'] == 'trend']

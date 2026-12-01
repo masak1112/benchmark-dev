@@ -1,4 +1,4 @@
-"""S41 ITCZ brief (2026-11-13_aurora_bing-itcz, exploratory): daily ensemble-mean tropical fields per start, for the rainfall-structure
+"""Aurora ITCZ brief (2026-11-13_aurora_bing-itcz, exploratory): daily ensemble-mean tropical fields per start, for the rainfall-structure
 diagnostics. Raw output (no drift correction), conservative 1.5 deg grid, 30S-30N (lat rows LAT15[40:81]), all longitudes.
 
 Per start -> <out>/<system>/<YYYYMMDD>.npz: tp24 (mm/day), sst (K, NaN over land), u850 (m s-1), each [46 lead days, 41, 240] ensemble mean
@@ -20,9 +20,9 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from s41eval.bing_eval import data as D  # noqa: E402
+from aurora_eval.bing_eval import data as D  # noqa: E402
 
-R = os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm')
+R = os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm')
 J0, J1 = 40, 81                      # LAT15 rows -30 .. +30
 FIELDS = ['tp24', 'sst', 'u850']
 UC = {'ucs2s_sstanom': R + '/runs/bing/hc/sstanom/S2S_SSTANOM/S41u_sstanom_{d}/predictions/pangu_plasim_S41u_sstanom_{d}_24h_45step_{d}00_ens_{m}_h25.nc',
@@ -54,7 +54,7 @@ def one(system, init: date, out: Path):
             M += 1
         res = {v: (a / M).astype(np.float32) for v, a in acc.items() if a is not None}
     else:
-        from s41eval import bing_scores as B
+        from aurora_eval import bing_scores as B
         dd = Path(IFS[system].format(d=d))
         for v in ('tp24', 'sst', 'u850'):
             r = B.ifs_var_daily(dd, v)

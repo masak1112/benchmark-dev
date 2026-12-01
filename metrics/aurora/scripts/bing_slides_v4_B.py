@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""S41 slide figures v4, B set (UC-S2S plain vs FuXi-S2S vs IFS; SST-anomaly system removed, B09 dropped): copy of bing_slides_v3_B.py. v3 text: the v2 figures (``bing_slides_v2_B.py``) with IFS added (brief 2026-11-13_aurora_bing-ifs task 5).
+"""Aurora slide figures v4, B set (UC-S2S plain vs FuXi-S2S vs IFS; SST-anomaly system removed, B09 dropped): copy of bing_slides_v3_B.py. v3 text: the v2 figures (``bing_slides_v2_B.py``) with IFS added (brief 2026-11-13_aurora_bing-ifs task 5).
 
     python scripts/bing_slides_v3_B.py [b01 b02a b02b b03 b04 b05 b06a b07 b09 | all]
 

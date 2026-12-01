@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""S41 slide figures v5, B set: copy of bing_slides_v4_B.py with the baseline UC-S2S system configurable.
+"""Aurora slide figures v5, B set: copy of bing_slides_v4_B.py with the baseline UC-S2S system configurable.
 
     V5_SYS=ucs2s_v2b|ucs2s_plain  [V5_OUT=<dir>]  python scripts/bing_slides_v5_B.py [b01 ... b07 fix5 fix5b b06b | all]
 

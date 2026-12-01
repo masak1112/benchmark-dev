@@ -1,4 +1,4 @@
-"""S41 ITCZ brief (exploratory, not pre-registered): tropical rainfall structure of the raw forecasts vs ERA5.
+"""Aurora ITCZ brief (exploratory, not pre-registered): tropical rainfall structure of the raw forecasts vs ERA5.
 
 Input: ``bing_itcz_extract.py`` per-start ensemble means (30S-30N, 1.5 deg, lead days 0-45) + the ERA5 1.5-deg store sampled like each
 system (UC-S2S / IFS: tp24 = 24 h ending 00 UTC of the label date, states 00 UTC; FuXi: daily means of the label date).
@@ -29,10 +29,10 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from s41eval.bing_eval import data as D  # noqa: E402
-from s41eval.bing_eval import stats as S  # noqa: E402
+from aurora_eval.bing_eval import data as D  # noqa: E402
+from aurora_eval.bing_eval import stats as S  # noqa: E402
 
-R = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
+R = Path(os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
 LAT = np.arange(-90.0, 90.1, 1.5)[40:81]
 LON = np.arange(0.0, 360.0, 1.5)
 NL = 46

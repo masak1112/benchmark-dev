@@ -32,11 +32,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import numpy as np  # noqa: E402
 
 import bing_ifs_compare as IC  # noqa: E402
-from s41eval.bing_eval import core as K  # noqa: E402
-from s41eval.bing_eval import scorecard as SC  # noqa: E402
-from s41eval.bing_eval import stats as ST  # noqa: E402
+from aurora_eval.bing_eval import core as K  # noqa: E402
+from aurora_eval.bing_eval import scorecard as SC  # noqa: E402
+from aurora_eval.bing_eval import stats as ST  # noqa: E402
 
-R = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
+R = Path(os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
 EV = R / 'runs/bing/eval/ifs'
 HA = R / 'runs/bing/eval/v1.5/helperA'
 OUT = HA / 'scorecard_v3'
@@ -119,7 +119,7 @@ def system_rows():
 
 
 def bss_rows():
-    from s41eval.bing_eval import extremes as EX
+    from aurora_eval.bing_eval import extremes as EX
     out = []
     for f in ('t2m', 'tp24'):
         S, common = load(f)

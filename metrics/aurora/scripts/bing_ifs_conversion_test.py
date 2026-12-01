@@ -1,4 +1,4 @@
-"""S41 IFS conversion tests (blocking, IFS brief task 2):
+"""Aurora IFS conversion tests (blocking, IFS brief task 2):
 
 1. synthetic: ERA5 written in IFS format (the messages of a real reforecast start, values replaced by ERA5 as IFS would store them:
    2t daily mean of (step-24, step], tp / ttr accumulated from step 0 in kg m-2 / J m-2 (ttr = -OLR), gh in gpm and u at 00 UTC of the
@@ -21,12 +21,12 @@ from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm') + '/envs/bing_pylib')
+sys.path.insert(0, os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm') + '/envs/bing_pylib')
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from s41eval.bing_eval import core as K  # noqa: E402
-from s41eval.bing_eval import data as D  # noqa: E402
+from aurora_eval.bing_eval import core as K  # noqa: E402
+from aurora_eval.bing_eval import data as D  # noqa: E402
 
-R = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
+R = Path(os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
 SYS = dict(format='ifs_ecds_grib', time='00z', members=11, sampling_override={'t2m': 'prev', 'sst': 'prev'})
 FIELDS = ['t2m', 'tp24', 'olr', 'z500', 'u850', 'u200']
 
@@ -104,7 +104,7 @@ def main(argv=None):
         res[v] = dict(sampling=D.sampling(SYS, v), max_abs_diff=mx, max_rel_crps=rel, pass_=rel < 1e-3)
         ok &= rel < 1e-3
     # alignment on the real start
-    from s41eval import bing_scores as B
+    from aurora_eval import bing_scores as B
     mem, arr, _ = B.ifs_var_daily(Path(a.template), 'z500')
     em = np.nanmean(arr, 0)
     al = {}

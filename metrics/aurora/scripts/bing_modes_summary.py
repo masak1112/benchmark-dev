@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from s41eval import bing_modes as BM  # noqa: E402
+from aurora_eval import bing_modes as BM  # noqa: E402
 
 OUT = BM.OUT
 SK = ['ucs2s_sstanom', 'ucs2s_plain', 'fuxi']
@@ -82,7 +82,7 @@ def main():
     merge_parts()
     commit = subprocess.run(['git', '-C', str(Path(__file__).resolve().parents[1]), 'rev-parse', '--short', 'HEAD'],
                             capture_output=True, text=True).stdout.strip()
-    md = [f'# S41 modes and patterns (plan 2026-11-11 section 3 B)\n', f'Generated {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC, '
+    md = [f'# Aurora modes and patterns (plan 2026-11-11 section 3 B)\n', f'Generated {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC, '
           f'code s2storm `bing-modes` {commit}. Per-start values for the paired bootstrap are in the `perstart_*` files of each part. '
           'All skill numbers below are drift-corrected (LOYO, +-30 d), 2019-26 pooled, unless stated. Conventions: module docstring of '
           '`s2storm/metrics/bing_modes.py`.\n']

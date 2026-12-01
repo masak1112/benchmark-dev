@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1])); sys.path.insert(0, str(Path(__file__).resolve().parent))
 import helperc_v3_tables as T
-from s41eval import bing_helperc as HC
+from aurora_eval import bing_helperc as HC
 out = {}
 ALL = ['ucs2s_sstanom', 'ucs2s_plain', 'fuxi', 'ifs_rf']; NO = ['ucs2s_plain', 'fuxi', 'ifs_rf']
 # MJO
@@ -46,5 +46,5 @@ Z = {s: [str(x) for x in np.load(HC.OUTC / 'waves' / f'{s}.npz')['starts']] for 
 ca = sorted(set.intersection(*[set(Z[s]) for s in ALL])); cb = sorted(set.intersection(*[set(Z[s]) for s in NO]))
 out['waves_common'] = dict(n_with=len(ca), n_without=len(cb), identical=ca == cb, n_per_system={s: len(v) for s, v in Z.items()})
 # hov (same common set as mjo)
-json.dump(out, open(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm') + '/runs/bing/eval/v1.5/slides_v4/logs/C_commonstart_check.json', 'w'), indent=1)
+json.dump(out, open(os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm') + '/runs/bing/eval/v1.5/slides_v4/logs/C_commonstart_check.json', 'w'), indent=1)
 print(json.dumps(out, indent=1))

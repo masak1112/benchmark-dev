@@ -25,7 +25,7 @@ for any other model.
 
 | Path | What |
 |---|---|
-| `codes/ucs2s_benchmark/` | the full pipeline (regridding, bias correction, onset benchmark, raw-forecast metrics, figures) for the S41 hindcasts (`metrics/S41_aurora`) and NGCM |
+| `codes/ucs2s_benchmark/` | the full pipeline (regridding, bias correction, onset benchmark, raw-forecast metrics, figures) for the S41 hindcasts (`metrics/aurora`) and NGCM |
 | `codes/postprocess_raw_forecast_s2s/` | older regridding scripts (CDO) for the PanguWeather/PlaSim S2S output format |
 | `codes/onset_threshold_imd/` | computes the onset rainfall threshold `mwset2x2.nc4` from IMD |
 | `codes/mae_far_mr_probablistic_models/`, `codes/mae_far_mr_deterministic_models/`, `codes/mae_far_mr_climatology/` | onset MAE / FAR / miss-rate maps and CMZ averages |
@@ -172,7 +172,7 @@ Conventions:
 ## Drift/bias-corrected versions
 
 `codes/ucs2s_benchmark/bias_correct.py` writes a bias-corrected copy of each S41 model (`<model>_bc`).
-It uses the mean drift correction of `metrics/S41_aurora/s41eval/biascorr.py`:
+It uses the mean drift correction of `metrics/aurora/aurora_eval/biascorr.py`:
 
 - For each grid point and lead day, the bias is the mean of (ensemble mean − observation) over the
   starts of the *other* years within ±30 days of day of year (leave-one-year-out).

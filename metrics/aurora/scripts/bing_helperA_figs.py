@@ -1,4 +1,4 @@
-"""Helper A slide figures (S41 evaluation v1.5; W1 scorecards, W2 maps) from the cached outputs of ``bing_helperA.py``.
+"""Helper A slide figures (Aurora evaluation v1.5; W1 scorecards, W2 maps) from the cached outputs of ``bing_helperA.py``.
 
     python scripts/bing_helperA_figs.py tables      # bss_*.csv, landocean_*.csv (numbers with block-bootstrap CIs)
     python scripts/bing_helperA_figs.py figs [IDs]  # slide PNGs + captions + key numbers
@@ -19,7 +19,7 @@ os.environ.setdefault('OMP_NUM_THREADS', '4')
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np  # noqa: E402
 
-R = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
+R = Path(os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
 OD = R / 'runs/bing/eval/v1.5'
 HA = Path(os.environ.get('HELPERA_DIR', OD / 'helperA'))
 SLIDES = Path(os.environ.get('HELPERA_SLIDES', OD / 'slides'))
@@ -126,7 +126,7 @@ def periods(starts):
 
 def table_bss():
     """per-system and paired debiased BSS (lo = below q10, hi = above q90) and RPSS-like numbers for weeks 1-6, w34, w56."""
-    from s41eval.bing_eval import extremes as EX
+    from aurora_eval.bing_eval import extremes as EX
     out_sys, out_pair = [], []
     D = {}
     for sy in ('ucs2s_sstanom', 'ucs2s_plain', 'fuxi'):
@@ -214,7 +214,7 @@ def table_bss():
                                                  a=EX.bss_d(xa[0][ok], xa[1][ok], Ma), b=EX.bss_d(xb[0][ok], xb[1][ok], Mb), diff=v,
                                                  ci_lo=lo, ci_hi=hi, n_starts=ok.size, **{f'diff_{k}': x for k, x in m.items()},
                                                  grade=grade(lo, hi, m['2019-24'], m['2025-26']), status='exploratory'))
-    from s41eval.bing_eval.scorecard import write_csv
+    from aurora_eval.bing_eval.scorecard import write_csv
     write_csv(out_sys, HA / 'scorecard' / 'bss_system.csv')
     write_csv(out_pair, HA / 'scorecard' / 'bss_paired.csv')
     if out_q:
@@ -248,7 +248,7 @@ def table_landocean():
                         out.append(dict(system=sy, field=f, window=str(wn), region=str(rn).split('|')[0], surface=str(rn).split('|')[1],
                                         reference=ref, crpss=stat(np.arange(ok.size)), ci_lo=lo, ci_hi=hi, n_starts=ok.size,
                                         **{f'v_{k}': stat(np.flatnonzero(m)) for k, m in pr.items()}))
-    from s41eval.bing_eval.scorecard import write_csv
+    from aurora_eval.bing_eval.scorecard import write_csv
     write_csv(out, HA / 'scorecard' / 'landocean_crpss.csv')
     print('landocean table', len(out))
 
@@ -715,7 +715,7 @@ def write_keys():
     d = SLIDES / 'key_numbers'
     d.mkdir(parents=True, exist_ok=True)
     parts = ''.join(f'\n## {x.stem}\n' + x.read_text() for x in sorted(kd.glob('A*.md')))
-    (d / 'helperA.md').write_text('# Key numbers, helper A (W1 scorecards, W2 maps), S41 evaluation v1.5\n'
+    (d / 'helperA.md').write_text('# Key numbers, helper A (W1 scorecards, W2 maps), Aurora evaluation v1.5\n'
                                   'Paths relative to `runs/bing/eval/`. Δ = first − second system, 95 % block-bootstrap CI, grade.\n'
                                   + parts)
 

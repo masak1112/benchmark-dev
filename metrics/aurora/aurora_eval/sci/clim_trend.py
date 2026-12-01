@@ -11,9 +11,9 @@ points within each 1.5-degree cell, edge points half weight) -- consistency chec
 Variables: t2m, msl, z500, swvl1 (00/06/12/18 UTC) and tp24 (24-h total ending 00 UTC of day d+1 = ERA5 daily precipitation of day d,
 stored as hour 0 of day d).
 
-    python -m s41eval.sci.clim_trend stage --years 1991 ... --workers 8      # -> data/clim_trend/stage/<var>_<year>.npy [365, 4, 121, 240]
-    python -m s41eval.sci.clim_trend check                                    # WB2 vs ARCO-regrid on 2022 dates
-    python -m s41eval.sci.clim_trend fit                                      # -> data/clim_trend/<var>/clim_2025.npy, clim_2026.npy, coef
+    python -m aurora_eval.sci.clim_trend stage --years 1991 ... --workers 8      # -> data/clim_trend/stage/<var>_<year>.npy [365, 4, 121, 240]
+    python -m aurora_eval.sci.clim_trend check                                    # WB2 vs ARCO-regrid on 2022 dates
+    python -m aurora_eval.sci.clim_trend fit                                      # -> data/clim_trend/<var>/clim_2025.npy, clim_2026.npy, coef
 """
 from __future__ import annotations
 
@@ -125,7 +125,7 @@ def stage_year(arg):
             else:
                 out[k] = blk[j:j + 4]
     else:
-        from s41eval.sci import prep as P
+        from aurora_eval.sci import prep as P
         g = P._group()
         levels = [int(x) for x in g['level'][:]]
         for k, d in enumerate(days):
@@ -237,7 +237,7 @@ def main(argv=None):
             for it, r in zip(items, pool.imap(stage_year, items)):
                 print(f'stage {it}: {r} {time.time() - t0:.0f}s', flush=True)
     elif a.cmd == 'check':
-        from s41eval.sci import prep as P
+        from aurora_eval.sci import prep as P
         g = _wb2()
         res = {}
         for t in (datetime(2022, 7, 1, 0), datetime(2022, 12, 31, 12)):

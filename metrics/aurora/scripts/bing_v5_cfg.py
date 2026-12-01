@@ -5,9 +5,9 @@ whole chain re-run with the old system must reproduce the v4 numbers; everything
 """
 import os
 from pathlib import Path
-from s41eval.sci import palette as PAL  # noqa: E402
+from aurora_eval.sci import palette as PAL  # noqa: E402
 
-R = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
+R = Path(os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
 SYSKEY = os.environ.get('BING_V5_SYS', 'ucs2s_v2b')
 EVAL = R / 'runs/bing/eval'
 V15 = EVAL / 'v1.5'

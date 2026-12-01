@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
-R = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm') + '/runs/bing/eval')
+R = Path(os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm') + '/runs/bing/eval')
 out = {}
 st_new, jn = [], []
 for sy in ('ucs2s_plain', 'ucs2s_v2b'):
@@ -32,7 +32,7 @@ a = np.load(R / 'v2b/helperB/cache/agg_ucs2s_v2b.npz')
 st = list(a['starts'])
 sb = a['sfc_bias']                                    # [S, 46, 5, 4]
 import sys
-sys.path.insert(0, os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm') + '/code/s41/figs_v5_B')
+sys.path.insert(0, os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm') + '/code/s41/figs_v5_B')
 SFC = ['t2m', 'msl', 'sst', 'tp24', 'olr']
 for fd, d in (('sst', 28), ('sst', 42), ('t2m', 28), ('t2m', 42), ('tp24', 28)):
     x = sb[:, d, SFC.index(fd), 0]

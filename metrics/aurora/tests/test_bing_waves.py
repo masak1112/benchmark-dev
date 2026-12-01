@@ -1,7 +1,7 @@
 """Synthetic tests of the Wheeler-Kiladis spectrum and filter (bing_waves): prescribed waves must land in their band."""
 import numpy as np
 
-from s41eval import bing_waves as W
+from aurora_eval import bing_waves as W
 
 LON = np.deg2rad(np.arange(240) * 1.5)
 LAT = W.LATEQ

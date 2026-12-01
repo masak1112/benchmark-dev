@@ -28,7 +28,7 @@ from pathlib import Path
 
 import numpy as np
 
-from s41eval.bing_eval import core as K
+from aurora_eval.bing_eval import core as K
 
 FORMATS = {}
 
@@ -176,7 +176,7 @@ def read_ifs_start(day_dir, init, fields, sys_cfg=None):
     """IFS ENS extended range from ECDS (``runs/bing/ifs/data/<YYYYMMDD>/<part>.grib``, 1.5 deg; split by ``ifs_ext.py``):
     all members of one start -> list of per-member dicts (window means, output units). Reuses ``bing_scores.read_ifs``
     (olr = -d(ttr)/86400 positive up; tp m; 2t/sst daily means at lead k = (k-1, k] days)."""
-    from s41eval import bing_scores as B
+    from aurora_eval import bing_scores as B
     vs = [v for v in fields if v in B.VARS]
     recs = B.read_ifs(Path(day_dir), init, vs, mjo=False)
     return [{v: r[v] for v in vs if v in r} for r in recs], {'members': len(recs)}
@@ -280,7 +280,7 @@ class Climatology:
     @lru_cache(maxsize=8)
     def slope(self, var, hrs):
         """trend slope b(d) [365, 121, 240] per year, mean over hour slots (smoothed with the fit's harmonics)."""
-        from s41eval.sci.clim_trend import harmonics
+        from aurora_eval.sci.clim_trend import harmonics
         d = self.trend_dir(var)
         if d is None:
             return None
@@ -292,7 +292,7 @@ class Climatology:
     def trend_mean(self, var, hrs, Y):
         """fitted trend climatology at year Y, [365, 121, 240] mean over the hour slots (clim_<Y>.npy if present, else from the
         coefficients with the NaN mask of clim_2025)."""
-        from s41eval.sci.clim_trend import Y0, harmonics
+        from aurora_eval.sci.clim_trend import Y0, harmonics
         d = self.trend_dir(var)
         if d is None:
             return None
@@ -359,7 +359,7 @@ class V0Verif:
     """the verification and trend reference of ``bing_scores`` v0 (era5_verif00 / era5_verif / era5_bing_obs, 1 deg remapped)."""
 
     def __init__(self):
-        from s41eval import bing_scores as B
+        from aurora_eval import bing_scores as B
         self.B = B
 
     def windows_and_trend(self, var, samp, starts):

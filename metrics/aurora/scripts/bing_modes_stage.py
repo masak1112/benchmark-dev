@@ -1,4 +1,4 @@
-"""Login-node ERA5 staging for the modes evaluation (``s41eval.bing_modes``), into NEW dirs only.
+"""Login-node ERA5 staging for the modes evaluation (``aurora_eval.bing_modes``), into NEW dirs only.
 
 mjo    OLR, u850, u200 (u250 comes with the same read) for years not yet in ``data/clim_trend_bing/stage`` (1979-1990 by default),
        same layout and method as ``scripts/bing_stage_era5.py stage`` ([365, 4, 240, 121], Feb 29 dropped; u from WB2 1.5 deg
@@ -28,7 +28,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
 
-R = Path(os.environ.get('S41_ROOT', os.environ.get('S2STORM_ROOT', '/lus/flare/projects/S2Storm/s2storm')))
+R = Path(os.environ.get('AURORA_ROOT', os.environ.get('S2STORM_ROOT', '/lus/flare/projects/S2Storm/s2storm')))
 OUT = R / 'data' / 'era5_modes'
 WB512 = 'gs://weatherbench2/datasets/era5/1959-2023_01_10-full_37-1h-512x256_equiangular_conservative.zarr'
 STRAT_U = (10, 50)
@@ -143,7 +143,7 @@ def stl1_item(arg):
     """ERA5 soil temperature level 1, 00 UTC, ARCO 0.25 deg -> 1.5 deg (clim_trend.to15) in the stage layout (hour 0 only)."""
     year = int(arg)
     import bing_stage_era5 as B
-    from s41eval.sci.clim_trend import days365
+    from aurora_eval.sci.clim_trend import days365
     f = OUT / 'stage' / f'stl1_{year}.npy'
     if f.exists():
         return 'cached'
@@ -171,7 +171,7 @@ def main(argv=None):
     p.add_argument('--groups', nargs='+', default=['olr', 'u'])
     p.add_argument('--workers', type=int, default=12)
     a = p.parse_args(argv)
-    from s41eval.bing_scores import mkdir_striped
+    from aurora_eval.bing_scores import mkdir_striped
     t0 = time.time()
     yrs = list(range(a.years[0], a.years[1] + 1))
     if a.cmd == 'mjo':

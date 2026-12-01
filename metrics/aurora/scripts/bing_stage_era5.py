@@ -1,6 +1,6 @@
-"""Login-node staging of the ERA5 pieces that ``s41eval.bing_scores`` needs and that do not exist yet on Aurora.
+"""Login-node staging of the ERA5 pieces that ``aurora_eval.bing_scores`` needs and that do not exist yet on Aurora.
 
-1. ``stage``: 1.5-degree 6-hourly arrays per (variable, year), same layout and method as ``s41eval.sci.clim_trend stage``
+1. ``stage``: 1.5-degree 6-hourly arrays per (variable, year), same layout and method as ``aurora_eval.sci.clim_trend stage``
    ([365 days, 4 hours, 240 lon, 121 lat], Feb 29 dropped) -> ``data/clim_trend_bing/stage/<var>_<year>.npy``:
      1991-2022 from WeatherBench2 (conservative 1.5 deg, all four hours), except olr (WB2 olr is all NaN) -> ARCO every year;
      2023-2025 from ARCO 0.25 deg (cos-lat block mean to the same cells, ``clim_trend.to15``), 00 UTC only for the pressure-level
@@ -32,7 +32,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-R = Path(os.environ.get('S41_ROOT', os.environ.get('S2STORM_ROOT', '/lus/flare/projects/S2Storm/s2storm')))
+R = Path(os.environ.get('AURORA_ROOT', os.environ.get('S2STORM_ROOT', '/lus/flare/projects/S2Storm/s2storm')))
 OUT = R / 'data' / 'clim_trend_bing'
 OBS = R / 'data' / 'era5_bing_obs'
 WB2 = 'gs://weatherbench2/datasets/era5/1959-2023_01_10-6h-240x121_equiangular_with_poles_conservative.zarr'
@@ -70,7 +70,7 @@ def arco_t(t: datetime) -> int:
 
 def arco_field(name, t: datetime, levels=None):
     """ARCO 0.25 deg at time t -> {level or None: [240, 121] 1.5 deg (clim_trend layout)}."""
-    from s41eval.sci.clim_trend import to15
+    from aurora_eval.sci.clim_trend import to15
     g = grp(ARCO)
     x = _retry(lambda: np.asarray(g[name][arco_t(t)]))
     if levels is None:
@@ -82,7 +82,7 @@ def arco_field(name, t: datetime, levels=None):
 def stage_item(arg):
     gname, year = arg.split('|')
     year = int(year)
-    from s41eval.sci.clim_trend import days365
+    from aurora_eval.sci.clim_trend import days365
     name, outs = GROUPS[gname]
     files = {v: OUT / 'stage' / f'{v}_{year}.npy' for v in outs}
     if all(f.exists() for f in files.values()):
@@ -168,7 +168,7 @@ def main(argv=None):
     o.add_argument('--ua_dmean', action='store_true')
     a = p.parse_args(argv)
     t0 = time.time()
-    from s41eval.bing_scores import mkdir_striped       # every output dir striped away from the hung OST 9
+    from aurora_eval.bing_scores import mkdir_striped       # every output dir striped away from the hung OST 9
     mkdir_striped(OUT)
     mkdir_striped(OUT / 'stage')
     mkdir_striped(OBS)
@@ -180,7 +180,7 @@ def main(argv=None):
             for it, r in zip(items, pool.imap(stage_item, items)):
                 print(f'{datetime.now(timezone.utc):%H:%M:%S} stage {it}: {r} ({time.time() - t0:.0f}s)', flush=True)
     elif a.cmd == 'fit':
-        from s41eval.sci import clim_trend as CT
+        from aurora_eval.sci import clim_trend as CT
         CT.OUT = OUT
         for v in a.vars:
             mkdir_striped(OUT / v)

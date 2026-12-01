@@ -1,4 +1,4 @@
-"""Grids, fields, windows and the pure score functions of the S41 evaluation package (no I/O).
+"""Grids, fields, windows and the pure score functions of the Aurora evaluation package (no I/O).
 
 Grid: the common conservative 1.5-degree WeatherBench2 grid ``g15`` (121 x 240; cells centred on lat -90..90 step 1.5 with half cells at
 the poles, lon 0..358.5), internal latitude order **ascending** (-90..90); written maps are flipped to 90..-90 (WB2 order).
@@ -106,7 +106,7 @@ def to_g15(x):
         return x.astype(np.float32)
     if x.shape[-2:] != (180, 360):
         raise ValueError(f'unexpected grid {x.shape[-2:]}')
-    from s41eval.hindcast_grid import to_1p5
+    from aurora_eval.hindcast_grid import to_1p5
     return to_1p5(x)
 
 
@@ -229,7 +229,7 @@ def tercile_edges(ref_ens, sorted_last=None):
 def loyo_weights(starts, valid=None, window=30):
     """leave-one-year-out drift training weights: W [S, S] (rows sum to 1 or 0); row s = equal weights on the starts of OTHER years
     whose day of year is within +-window days (circular) of s (``biascorr.training_sets``), restricted to ``valid`` [S] starts."""
-    from s41eval.biascorr import training_sets
+    from aurora_eval.biascorr import training_sets
     tr = training_sets(list(starts), window)
     S = len(starts)
     W = np.zeros((S, S))

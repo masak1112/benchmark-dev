@@ -1,5 +1,5 @@
 #!/bin/bash
-# S41 UC-S2S production, one rank per tile. Local rank 0 copies both checkpoint bundles (16-stripe copies) to /dev/shm once per node;
+# Aurora UC-S2S production, one rank per tile. Local rank 0 copies both checkpoint bundles (16-stripe copies) to /dev/shm once per node;
 # the other ranks wait for READY. PALS_* stay set: the farm reads its rank from them and strips them from every child.
 R=/lus/flare/projects/S2Storm/s2storm; H=$R/runs/bing/hc
 G=${PALS_RANKID:-0}; L=${PALS_LOCAL_RANKID:-0}

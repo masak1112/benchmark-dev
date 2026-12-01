@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""S41 helper B (W3 weaknesses / W4 ensemble quality) bulk driver. See ``s41eval.bing_weak``.
+"""Aurora helper B (W3 weaknesses / W4 ensemble quality) bulk driver. See ``aurora_eval.bing_weak``.
 
     python scripts/bing_weak.py <phase> [--nproc N] [--rank r --nranks n] [--limit k]
 phases: era5 | start | profile | members (run in this order; every task skips when its output exists).
@@ -20,8 +20,8 @@ from pathlib import Path
 import numpy as np
 
 warnings.filterwarnings('ignore', category=RuntimeWarning)
-from s41eval import bing_weak as B                      # noqa: E402
-from s41eval.bing_eval import core as K                 # noqa: E402
+from aurora_eval import bing_weak as B                      # noqa: E402
+from aurora_eval.bing_eval import core as K                 # noqa: E402
 
 R = B.R
 V15 = R / 'runs/bing/eval/v1.5'
@@ -229,7 +229,7 @@ def task_members(sy, field):
     if f.exists():
         return 'cached'
     t0 = time.time()
-    from s41eval.bing_eval import data as D
+    from aurora_eval.bing_eval import data as D
     sd = V15 / 'score' / sy / f'{field}_g15'
     dj = json.loads((sd / 'done_dc.json').read_text())
     st = [date.fromisoformat(s) for s in dj['starts']]

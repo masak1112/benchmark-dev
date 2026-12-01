@@ -43,7 +43,7 @@ Later commits on `bing-hindcasts` (ablation hooks 3b22f49/2b2f607, reseed `--see
 | `hpc/env/envs-ucs2s-xpu.freeze.txt` | `pip freeze` of `<root>/envs/ucs2s-xpu`, taken 2026-11-23 | not the production env |
 | `hpc/env/envs-ucs2s-xpu.pip_install.log` | `<root>/logs/pip_ucs2s.log` | build log 2026-10-31 |
 | `hpc/env/constraints_frameworks.txt` | `<root>/envs/constraints_frameworks.txt` | |
-| `hpc/jobs/logs/<job>.OU` | `<root>/logs/S41/<job>.aurora-pbs-0001.hostmgmt.cm.aurora.alcf.anl.gov.OU` | renamed only |
+| `hpc/jobs/logs/<job>.OU` | `<root>/logs/Aurora/<job>.aurora-pbs-0001.hostmgmt.cm.aurora.alcf.anl.gov.OU` | renamed only |
 | `hpc/jobs/logs/S41u_*_20250106_m00.{log,state.json,timing.json}` | `<root>/runs/bing/hc/state/{logs/<id>.log,<id>.json,timing/<id>/rank0.json}` | |
 | `hpc/jobs/logs/failed_attempts.jsonl` | `cat <root>/runs/bing/hc/state/*.failed` | 9 lines |
 

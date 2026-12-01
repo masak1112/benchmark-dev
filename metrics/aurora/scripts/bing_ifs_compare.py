@@ -1,4 +1,4 @@
-"""S41 IFS comparisons (brief 2026-11-13_aurora_bing-ifs, task 4; pre-registered secondary spec of report §2: "A and B each vs FuXi and
+"""Aurora IFS comparisons (brief 2026-11-13_aurora_bing-ifs, task 4; pre-registered secondary spec of report §2: "A and B each vs FuXi and
 IFS, same quantities"): paired A - IFS on the starts both systems scored, drift-corrected, per field x region x window x reference.
 
 Differences from ``stats.run_headline`` (needed because IFS is verified with its own ERA5 sampling, e.g. t2m daily mean vs UC-S2S 00 UTC):
@@ -29,8 +29,8 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from s41eval.bing_eval import core as K  # noqa: E402
-from s41eval.bing_eval import stats as S  # noqa: E402
+from aurora_eval.bing_eval import core as K  # noqa: E402
+from aurora_eval.bing_eval import stats as S  # noqa: E402
 
 FIELDS = ['t2m', 'tp24', 'z500', 'sst', 'olr', 'u850', 'u200']
 WINDOWS = ['w1', 'w2', 'w34', 'w56'] + (['w12'] if 'w12' in K.WK else [])
@@ -223,7 +223,7 @@ def main(argv=None):
     a = p.parse_args(argv)
     ev, out = Path(a.eval), Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    K.set_lsm(np.load(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm') + '/data/era5_bing_1p5/lsm.npy'))
+    K.set_lsm(np.load(os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm') + '/data/era5_bing_1p5/lsm.npy'))
     rows = []
     for sa in a.a:
         for sb in a.b:

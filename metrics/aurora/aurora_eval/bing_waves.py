@@ -1,4 +1,4 @@
-"""Convectively coupled equatorial waves (plan v2 W5b) for the S41 hindcasts: latitude-resolved 15S-15N extraction, Wheeler-Kiladis
+"""Convectively coupled equatorial waves (plan v2 W5b) for the Aurora hindcasts: latitude-resolved 15S-15N extraction, Wheeler-Kiladis
 space-time spectra, wave-band power ratios and WK-filtered wave skill. Exploratory (not pre-registered).
 
 Conventions
@@ -26,8 +26,8 @@ from pathlib import Path
 
 import numpy as np
 
-from s41eval import bing_modes as BM
-from s41eval import bing_scores as BS
+from aurora_eval import bing_modes as BM
+from aurora_eval import bing_scores as BS
 
 EQ = np.abs(BS.LAT15) <= 15.0 + 1e-6
 LATEQ = BS.LAT15[EQ]                          # 21 rows -15..15

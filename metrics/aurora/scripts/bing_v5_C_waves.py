@@ -12,7 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from s41eval import bing_waves as W  # noqa: E402
+from aurora_eval import bing_waves as W  # noqa: E402
 
 p = argparse.ArgumentParser()
 p.add_argument('cmd', choices=['extract', 'waves'])

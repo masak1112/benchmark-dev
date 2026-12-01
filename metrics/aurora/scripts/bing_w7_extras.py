@@ -25,7 +25,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bing_response_test as RT  # noqa: E402
 
-R = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
+R = Path(os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
 WK = RT.WK
 REGB = {"global": (-90, 90), "tropics": (-20, 20), "nh_extratropics": (20, 90), "conus": (25, 50)}
 PREG = {"global": (-60, 60), "tropics": (-20, 20), "nh_extratropics": (20, 60), "conus": (-60, 60)}   # conus: global SSTA magnitude (remote forcing)

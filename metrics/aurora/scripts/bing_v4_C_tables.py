@@ -24,10 +24,10 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from s41eval import bing_helperc as HC  # noqa: E402
-from s41eval import bing_modes as BM  # noqa: E402
+from aurora_eval import bing_helperc as HC  # noqa: E402
+from aurora_eval import bing_modes as BM  # noqa: E402
 
-OUT = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm') + '/runs/bing/eval/v1.5/slides_v4/tables_C')
+OUT = Path(os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm') + '/runs/bing/eval/v1.5/slides_v4/tables_C')
 SYSTEMS = ['ucs2s_plain', 'fuxi', 'ifs_rf']      # v4: UC-S2S SST-anomaly dropped
 LABEL = dict(HC.LABEL, ifs_rf='IFS reforecast')
 FILE = {'ifs_rf': 'ifs_rf__ifs_rf'}
@@ -312,7 +312,7 @@ def waves():
     """band power ratios (days 1-45) and WK-filtered variance ratios by lead window, paired on the starts common to all systems
     (members 0-9 of every system; helperC/waves/<system>.npz from helperc_c03_waves.py); sub-band ratios from the mean spectra
     (all starts of each system, no CI)."""
-    from s41eval import bing_waves as Wv
+    from aurora_eval import bing_waves as Wv
     out = OUT / 'waves'
     out.mkdir(parents=True, exist_ok=True)
     Z = {s: np.load(HC.OUTC / 'waves' / f'{s}.npz') for s in SYSTEMS}

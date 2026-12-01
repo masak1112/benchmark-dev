@@ -1,4 +1,4 @@
-"""S41 evaluation package for Bing's hindcasts (UC-S2S SST-anomaly / plain, FuXi-S2S, IFS): brief
+"""Aurora evaluation package for Bing's hindcasts (UC-S2S SST-anomaly / plain, FuXi-S2S, IFS): brief
 ``research-os/projects/s2storm/briefs/2026-11-11_aurora_bing-evaluation.md`` and its plan (§1 "our version", §2 design, §3 A/D).
 
 Modules

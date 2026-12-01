@@ -1,4 +1,4 @@
-# S41 Aurora UC-S2S hindcasts — inference package
+# Aurora UC-S2S hindcasts — inference package
 
 Read-only copy of the code, job scripts, commands and input recipe used for the production UC-S2S hindcasts run on
 ALCF Aurora on 2026-11-11 (project S2Storm), for reproducing the runs and for looking into the +1.1 K day-1 SST jump
@@ -72,7 +72,7 @@ qsub hpc/pbs/s41_hc.pbs  (or s41_hc2.pbs / s41_hc0921d.pbs; job scripts below)
 
 ## Our code (copied byte-identical from s2storm commit **0b3e213**)
 All jobs ran code commit **0b3e213** (`bing_hc_tasks: --ckpt_root`). Each job log prints it:
-`logs/S41/<job>.OU: "job … code 0b3e213"` for 9074289, 9075362, 9075522, 9076613. The jobs ran the detached worktree
+`logs/Aurora/<job>.OU: "job … code 0b3e213"` for 9074289, 9075362, 9075522, 9076613. The jobs ran the detached worktree
 `code/s41/run_hc` (clean) of `jhayron-perez/s2storm`. 0b3e213 is on branch `bing-hindcasts` (later commits on that branch are
 ablation/reseed hooks that production did not use). Files and their history: `PROVENANCE.md`.
 
@@ -97,7 +97,7 @@ ablation/reseed hooks that production did not use). Files and their history: `PR
 | 9075522 | `hpc/pbs/s41_hc2.pbs` (submitted by `chain2.sh`) | prod | 256 × 1:05 | 00:57:41 | 246.1 | same pool | 18,780/18,780 |
 | 9076613 | `hpc/pbs/s41_hc0921d.pbs` (submitted by `chain0921b.sh`) | debug | 2 × 1:00 | 00:53:19 | 1.78 | `tasks_20260921.jsonl` (60) | 60/60 |
 
-Elapsed and node-h are from the S41 experiment record (`experiments/S41_bing-hindcasts/aurora.md` in research-os, taken from PBS).
+Elapsed and node-h are from the Aurora experiment record (`experiments/S41_bing-hindcasts/aurora.md` in research-os, taken from PBS).
 Per-node and per-tile settings (from the scripts):
 - `#PBS -A S2Storm -l filesystems=home:flare -j oe`; `module avail frameworks; module load frameworks/2026.1.0` (oneAPI 2026.1.0,
   Python 3.12.12, torch 2.13.0a0+gitcf30153 XPU); venv `runs/bing/env/ucs2s-xpu` (`--system-site-packages`; `hpc/env/install_runs-bing-env.sh`,
@@ -159,7 +159,7 @@ ensemble-statistics jobs later deleted the full files of members 1–29 (9075219
   ×cos lat for all other fields; tp24 = sum of the 24 hourly accumulations ending at t).
 - Command (driver `data/build_2019_2024.sh`, env `data/env.sh`, 6 strided shards on the login node, 2026-11-10 01:49 → 07:25 UTC):
   `python -u -m s2storm.data.era5_h5 --start 2019-01-01 --end 2024-12-31 --hours 0 --task <k> --ntasks 6 --skip_existing --out aurora_bundle_v5/h5data`
-  (`--regrid hybrid` is the default and was not typed; the S41 report records the recipe as `--hours 0 --regrid hybrid --skip_existing`).
+  (`--regrid hybrid` is the default and was not typed; the Aurora report records the recipe as `--hours 0 --regrid hybrid --skip_existing`).
 - Check against Bing's DSI file `2020_0664.h5` (2020-06-15 00 UTC) (`data/compare_hybrid.json`): 106 fields compared, **0 NaN-pattern mismatches**;
   the six point-sampled fields incl. **SST identical (max |Δ| = 0)**; area-mean fields within ≤ 0.19 % relative RMS (worst v at 5 hPa,
   0.194 %; t2m 0.015 %, skt 0.016 %); 19/106 pass `allclose`.
@@ -221,4 +221,4 @@ debug-node slot.
 
 ## Other files
 `hpc/` (tile and job scripts, environments, job records and two full member logs; `hpc/README.md`), `PROVENANCE.md` (every file: source path, commit, differences from upstream), `KNOWN_ISSUES.md` (facts with evidence, incl. where
-step 0 gets its SST). Evaluation code: `../` (`metrics/S41_aurora/`, commit f433b3d).
+step 0 gets its SST). Evaluation code: `../` (`metrics/aurora/`, commit f433b3d).

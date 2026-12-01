@@ -1,7 +1,7 @@
 # Known issues (facts with evidence; anything not shown by a file, log or test is marked [inferred])
 
 Line numbers refer to upstream `masak1112/S2S` at **db18364** (`v2.0/…`) unless the path starts with `code/` (this package, s2storm 0b3e213).
-Numbers are from the S41 evaluation report (research-os `projects/s2storm/reports/2026-11-11_aurora_bing-evaluation.md`, sections named
+Numbers are from the Aurora evaluation report (research-os `projects/s2storm/reports/2026-11-11_aurora_bing-evaluation.md`, sections named
 below) and the fix-test summary (`runs/bing/eval/v1.5/fixtest/fixtest_summary.md` on Aurora).
 
 ## 1. +1.1 K SST jump from lead 0 to lead 1, both models

@@ -11,7 +11,7 @@ import numpy as np  # noqa: E402
 
 import bing_slides_v2_A as V2  # noqa: E402
 import bing_v6_M_lib as L  # noqa: E402
-from s41eval.sci import palette as PAL  # noqa: E402
+from aurora_eval.sci import palette as PAL  # noqa: E402
 
 V6 = L.R / 'runs/bing/eval/v1.5/slides_v6'
 V2.OUT = V6

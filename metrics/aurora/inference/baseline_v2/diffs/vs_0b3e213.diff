@@ -30,7 +30,7 @@ index ca1862f..bf3ad75 100644
      p.add_argument("--hc_complevel", type=int, default=4)
      p.add_argument("--hc_keepbits", type=int, default=None, help="hindcast mode: mantissa bits kept (lossy); default lossless")
 +    p.add_argument("--seed_offset", type=int, default=0,
-+                   help="S41 reseed: every torch seed set inside predict() is shifted by 100000 * N (upstream seeds "
++                   help="Aurora reseed: every torch seed set inside predict() is shifted by 100000 * N (upstream seeds "
 +                        "100000 * batch_idx + member, and batch_idx = 0 when a run holds one start); 0 = upstream seeds")
      p.add_argument("--check_ckpts", action="store_true",
                     help="only build the model and try strict loading of every candidate checkpoint")

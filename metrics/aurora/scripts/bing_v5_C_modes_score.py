@@ -13,7 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bing_modes_score as S  # noqa: E402
-from s41eval import bing_scores as BS  # noqa: E402
+from aurora_eval import bing_scores as BS  # noqa: E402
 
 p = argparse.ArgumentParser()
 p.add_argument('--system', required=True)

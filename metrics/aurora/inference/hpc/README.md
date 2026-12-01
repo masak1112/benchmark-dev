@@ -57,7 +57,7 @@ Installs use `-c constraints_frameworks.txt` (frameworks pins written as `name==
 
 ## Job records (`jobs/`)
 PBS history (`qstat -xf`) has expired for these jobs ("Unknown Job Id" on 2026-11-23). Values below come from the job scripts, the job
-logs (`jobs/logs/<job>.OU`: code commit, node count, start/end, tasks done) and the S41 experiment record (elapsed and node-h, taken
+logs (`jobs/logs/<job>.OU`: code commit, node count, start/end, tasks done) and the Aurora experiment record (elapsed and node-h, taken
 from PBS on 2026-11-11).
 | job | queue (requested → ran) | nodes | walltime requested | elapsed | node-h | start → end (UTC, from .OU) | pool / done |
 |---|---|---|---|---|---|---|---|

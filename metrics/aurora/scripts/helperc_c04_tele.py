@@ -12,8 +12,8 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from s41eval import bing_helperc as HC  # noqa: E402
-from s41eval import bing_modes as BM  # noqa: E402
+from aurora_eval import bing_helperc as HC  # noqa: E402
+from aurora_eval import bing_modes as BM  # noqa: E402
 
 OUT = HC.OUTC / 'tele'
 IDX = ['nao', 'pna', 'ao', 'sam']

@@ -11,9 +11,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import numpy as np  # noqa: E402
 import bing_slides_v2_A as V2  # noqa: E402
 from bing_slides_v2_A import FS_LABEL, FS_PANEL, FS_TICK, GREY, fnum, new_fig, save  # noqa: E402
-from s41eval.sci import palette as PAL  # noqa: E402
+from aurora_eval.sci import palette as PAL  # noqa: E402
 
-R = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
+R = Path(os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
 V6 = R / 'runs/bing/eval/v1.5/slides_v6'
 TB = V6 / 'tables_W'
 MP = V6 / 'work_W/maps'

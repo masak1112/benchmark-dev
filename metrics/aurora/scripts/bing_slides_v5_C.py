@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""v5 copy of bing_slides_v4_C.py (baseline v2b): the system drawn as "UC-S2S" is NEW (env S41_NEW, default ucs2s_v2b; blocking test ucs2s_plain), tables from CFG.TABLES (slides_v5/tables_C).
+"""v5 copy of bing_slides_v4_C.py (baseline v2b): the system drawn as "UC-S2S" is NEW (env AURORA_NEW, default ucs2s_v2b; blocking test ucs2s_plain), tables from CFG.TABLES (slides_v5/tables_C).
 v4: UC-S2S SST-anomaly dropped (UC-S2S plain shown as "UC-S2S").
 Original docstring: Slide figures v3, C set (modes, MJO, waves) with the IFS reforecast, following briefs/2026-11-13_aurora_bing-ifs.md task 5 and the
 v2 figure rules (6.1 x 3.43 in, 300 dpi, >= 12 pt, units on every axis, <= 4 panels / legend entries, no titles or footnotes).
@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bing_slides_v2_C as V2  # noqa: E402
 import bing_v5_C_cfg as CFG  # noqa: E402
-from s41eval.sci import palette as PAL  # noqa: E402
+from aurora_eval.sci import palette as PAL  # noqa: E402
 
 NEW, NL = CFG.NEW, CFG.NEW_LABEL          # system drawn as "UC-S2S" (v5: ucs2s_v2b; blocking test: ucs2s_plain) and its label in the tables
 V2.OUT = CFG.SLIDES
@@ -240,7 +240,7 @@ C03_APPX = []        # v4: C03s (plain ratio) is the plain column of C03r -> red
 
 
 def c03(keys, fid, name, var='olr'):
-    from s41eval import bing_waves as Wv
+    from aurora_eval import bing_waves as Wv
     p = plt()
     keys = [k for k in keys if (CFG.waves_file(k)).exists()]
     nc = len(keys)
@@ -510,7 +510,7 @@ def wk_load(key, var='olr', obs=False):
 
 
 def wk_regions(freq, ks):
-    from s41eval import bing_waves as Wv
+    from aurora_eval import bing_waves as Wv
     F = np.concatenate([[0.0], freq])
     m = {b: Wv.band_mask(F, ks, b)[1:] for b in ('kelvin', 'er', 'mrg')}
     Fq, K = np.meshgrid(freq, ks, indexing='ij')
@@ -519,7 +519,7 @@ def wk_regions(freq, ks):
 
 
 def _wk_panel(ax, D, comp, lab, show_lab=True):
-    from s41eval import bing_waves as Wv
+    from aurora_eval import bing_waves as Wv
     sel = np.abs(D['ks']) <= KMAX
     import matplotlib.colors as mc
     cmap = plt().get_cmap('Oranges')
@@ -641,7 +641,7 @@ def wkbg_numbers():
                 extra.append(dict(system=SK[key]['label'], freq_band=nm, component=comp, raw_ratio_all_k=float(a), raw_ratio_westward_k1_10=float(w)))
     out = T3 / 'waves'
     out.mkdir(parents=True, exist_ok=True)
-    from s41eval import bing_helperc as HCm
+    from aurora_eval import bing_helperc as HCm
     HCm.write_csv(rows, out / 'v5_wk_power_background.csv')
     HCm.write_csv(extra, out / 'v5_wk_raw_ratio_by_freq.csv')
     (out / 'v5_wk_power_background_meta.json').write_text(__import__('json').dumps(dict(

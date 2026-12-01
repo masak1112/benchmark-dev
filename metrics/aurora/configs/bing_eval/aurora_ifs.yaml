@@ -1,4 +1,4 @@
-# S41 IFS pass (brief 2026-11-13_aurora_bing-ifs): IFS reforecasts 2019-24 (Bing, model version 2025, 11 members) and IFS real-time ENS 2025-26
+# Aurora IFS pass (brief 2026-11-13_aurora_bing-ifs): IFS reforecasts 2019-24 (Bing, model version 2025, 11 members) and IFS real-time ENS 2025-26
 # (ECDS, 101 members) scored with the v1.5 package; AI systems' reduce/verif/score hard-linked from v1.5 (tag 'ifs' = v1.5 + IFS).
 # Paths: ${root} is substituted. Everything the package reads or writes is here (no hard-coded paths in the code).
 site: aurora

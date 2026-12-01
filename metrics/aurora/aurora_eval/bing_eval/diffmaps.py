@@ -13,7 +13,7 @@ import math
 
 import numpy as np
 
-from s41eval.bing_eval import stats as ST
+from aurora_eval.bing_eval import stats as ST
 
 
 def fdr_wilks(p, alpha=0.1):

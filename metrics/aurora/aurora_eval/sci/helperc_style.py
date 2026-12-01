@@ -1,4 +1,4 @@
-"""Slide style for the S41 helper-C figures (2026-11-13 set). Constants copied (not imported) from ``s2storm/sci/slide_style.py`` on
+"""Slide style for the Aurora helper-C figures (2026-11-13 set). Constants copied (not imported) from ``s2storm/sci/slide_style.py`` on
 branch ``aurora-port``, with the model colours fixed by v1.5/HELPERS.md for this set. White, 16:9, Open Sans / DejaVu, base 16 pt, no
 green, no figure-level title, small grey footer, grades written on the figure."""
 from __future__ import annotations
@@ -6,7 +6,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-R = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
+R = Path(os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
 V15 = R / 'runs' / 'bing' / 'eval' / 'v1.5'
 SLIDES = V15 / 'slides'
 EXTRA = V15 / 'helperC' / 'figs'
@@ -67,7 +67,7 @@ def key_numbers(fid, lines):
     d = SLIDES / 'key_numbers'
     d.mkdir(parents=True, exist_ok=True)
     f = d / 'helperC.md'
-    txt = f.read_text() if f.exists() else '# Key numbers, helper C (S41 W5/W5b/W6; all exploratory — none is a pre-registered row). Files are under v1.5/helperC/: C01 mjo/, C02 hov/, C03 waves/, C04 tele/, C05 strat/, C06 enso/, C07 windows/ and c07_era5/. Brackets = 95 % block-bootstrap CI.\n'
+    txt = f.read_text() if f.exists() else '# Key numbers, helper C (Aurora W5/W5b/W6; all exploratory — none is a pre-registered row). Files are under v1.5/helperC/: C01 mjo/, C02 hov/, C03 waves/, C04 tele/, C05 strat/, C06 enso/, C07 windows/ and c07_era5/. Brackets = 95 % block-bootstrap CI.\n'
     blocks, cur = {}, None
     head = []
     for ln in txt.splitlines():

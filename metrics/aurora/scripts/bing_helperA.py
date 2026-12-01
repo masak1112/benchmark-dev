@@ -1,4 +1,4 @@
-"""Helper A of the S41 evaluation v1.5 (W1 scorecards, W2 maps; plan v2 §2). One sub-command = one independent task.
+"""Helper A of the Aurora evaluation v1.5 (W1 scorecards, W2 maps; plan v2 §2). One sub-command = one independent task.
 
     PY=/opt/aurora/26.181.0/frameworks/aurora_frameworks-2026.1.0/bin/python3 (PYTHONPATH=envs/bing_pylib:<worktree>)
     $PY scripts/bing_helperA.py scorecard --a ucs2s_sstanom --b ucs2s_plain --field t2m     # paired rows, all windows
@@ -26,11 +26,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import numpy as np  # noqa: E402
 
-from s41eval.bing_eval import core as K  # noqa: E402
-from s41eval.bing_eval import data as D  # noqa: E402
-from s41eval.bing_eval import pipeline as P  # noqa: E402
+from aurora_eval.bing_eval import core as K  # noqa: E402
+from aurora_eval.bing_eval import data as D  # noqa: E402
+from aurora_eval.bing_eval import pipeline as P  # noqa: E402
 
-R = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
+R = Path(os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
 OD = Path(os.environ.get('BING_EVAL_OD', R / 'runs/bing/eval/v1.5'))      # v5: BING_EVAL_OD=runs/bing/eval/v2b (v1.5 + ucs2s_v2b)
 CFG = Path(__file__).resolve().parents[1] / 'configs/bing_eval/aurora.yaml'
 SUBSETS = ['all', 'DJF', 'MAM', 'JJA', 'SON']
@@ -56,7 +56,7 @@ def sysinfo(system, field):
 
 
 def cmd_scorecard(a):
-    from s41eval.bing_eval import scorecard as SC
+    from aurora_eval.bing_eval import scorecard as SC
     out = Path(a.out) / 'scorecard' / f'paired_{a.a}_vs_{a.b}_{a.field}.csv'
     if done_or(out):
         return
@@ -66,7 +66,7 @@ def cmd_scorecard(a):
 
 
 def cmd_system(a):
-    from s41eval.bing_eval import scorecard as SC
+    from aurora_eval.bing_eval import scorecard as SC
     out = Path(a.out) / 'scorecard' / f'system_{a.sys}_{a.field}.csv'
     if done_or(out):
         return
@@ -76,7 +76,7 @@ def cmd_system(a):
 
 
 def cmd_edges(a):
-    from s41eval.bing_eval import extremes as EX
+    from aurora_eval.bing_eval import extremes as EX
     cfg = P.load_config(str(CFG))
     vd = OD / 'work' / 'verif' / f'{a.field}_{a.samp}'
     meta = json.loads((vd / 'meta.json').read_text())
@@ -110,7 +110,7 @@ def cmd_edges(a):
 
 
 def cmd_bss(a):
-    from s41eval.bing_eval import extremes as EX
+    from aurora_eval.bing_eval import extremes as EX
     cfg = P.load_config(str(CFG))
     P.set_lsm(cfg)
     out = Path(a.out) / 'bss' / f'bss_{a.sys}_{a.field}.npz'
@@ -172,7 +172,7 @@ def _common(sa, sb):
 def cmd_diffmap(a):
     import xarray as xr
 
-    from s41eval.bing_eval import diffmaps as DM
+    from aurora_eval.bing_eval import diffmaps as DM
     out = Path(a.out) / 'diffmaps' / f'diff_{a.a}_vs_{a.b}_{a.field}.nc'
     if done_or(out):
         return

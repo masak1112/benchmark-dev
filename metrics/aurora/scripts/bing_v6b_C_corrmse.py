@@ -1,16 +1,16 @@
 #!/usr/bin/env python
 """C01L: MJO bivariate COR and RMSE by lead (11-member ensemble means, drift-corrected, 4 systems), block-bootstrap CI (same draws as C01: mbb_indices(n,4,1000,seed=1)).
-Uses the v5 tables module (S41_OLDNEW=1: v2b, old plain, FuXi, IFS on the common starts). Blocking test: skill days / CIs must equal tables_C_oldnew v5_skill_day_by_group.csv."""
+Uses the v5 tables module (AURORA_OLDNEW=1: v2b, old plain, FuXi, IFS on the common starts). Blocking test: skill days / CIs must equal tables_C_oldnew v5_skill_day_by_group.csv."""
 import os, sys, json
-os.environ['S41_OLDNEW'] = '1'
+os.environ['AURORA_OLDNEW'] = '1'
 from pathlib import Path
 import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1])); sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bing_v5_C_tables as T
-from s41eval import bing_helperc as HC
+from aurora_eval import bing_helperc as HC
 import bing_slides_v2_C as V2
-from s41eval.sci import palette as PAL  # noqa: E402
-R = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm') + '/runs/bing/eval/v1.5')
+from aurora_eval.sci import palette as PAL  # noqa: E402
+R = Path(os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm') + '/runs/bing/eval/v1.5')
 OUT = R / 'slides_v6b'
 SYS = [('ucs2s_v2b', 'UC-S2S (fixed inputs)', PAL.CURRENT, '-'), ('ucs2s_plain', 'UC-S2S (old inputs)', PAL.OLD, '--'), ('fuxi', 'FuXi-S2S', PAL.FUXI, '-'), ('ifs_rf', 'IFS reforecast (11 m.)', PAL.IFS, '-')]
 LEADS = T.LEADS

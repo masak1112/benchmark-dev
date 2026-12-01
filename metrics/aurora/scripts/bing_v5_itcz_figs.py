@@ -1,4 +1,4 @@
-"""v5 copy of bing_itcz_figs_v4.py (baseline v2b: system key NEW = env S41_NEW, default ucs2s_v2b, drawn as "UC-S2S"). v4: UC-S2S SST-anomaly dropped; plain renamed UC-S2S; I03 = plain + FuXi. Original: S41 ITCZ brief figures (exploratory): I01 Pacific rainfall profiles, I01b Atlantic, I01m Pacific MAM starts, I02 indices vs lead day,
+"""v5 copy of bing_itcz_figs_v4.py (baseline v2b: system key NEW = env AURORA_NEW, default ucs2s_v2b, drawn as "UC-S2S"). v4: UC-S2S SST-anomaly dropped; plain renamed UC-S2S; I03 = plain + FuXi. Original: Aurora ITCZ brief figures (exploratory): I01 Pacific rainfall profiles, I01b Atlantic, I01m Pacific MAM starts, I02 indices vs lead day,
 I03 strip size vs SST / wind bias across starts. Figure rules of brief 2026-11-12_aurora_bing-figures-v2 (6.1 x 3.43 in, >= 12 pt,
 labelled axes with units, <= 4 panels, no titles, fixed colours, no green). Reads the outputs of ``bing_itcz_analysis.py``.
 
@@ -18,9 +18,9 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import os  # noqa: E402
-from s41eval.sci import palette as PAL  # noqa: E402
+from aurora_eval.sci import palette as PAL  # noqa: E402
 
-NEW = os.environ.get('S41_NEW', 'ucs2s_v2b')
+NEW = os.environ.get('AURORA_NEW', 'ucs2s_v2b')
 
 plt.rcParams.update({'font.size': 12, 'axes.labelsize': 13, 'xtick.labelsize': 12, 'ytick.labelsize': 12, 'legend.fontsize': 12,
                      'axes.titlesize': 13, 'axes.spines.top': False, 'axes.spines.right': False, 'savefig.dpi': 300})

@@ -20,7 +20,7 @@ import matplotlib  # noqa: E402
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt  # noqa: E402
 
-from s41eval import bing_modes as BM  # noqa: E402
+from aurora_eval import bing_modes as BM  # noqa: E402
 
 OUT = BM.OUT
 FIG = OUT / 'figures'

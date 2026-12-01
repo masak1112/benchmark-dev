@@ -1,4 +1,4 @@
-"""S41 IFS reforecasts (Bing, model version 2025, ECMWF S2S archive, Globus copy in ext/bing_ifs_20261112/, read only) ->
+"""Aurora IFS reforecasts (Bing, model version 2025, ECMWF S2S archive, Globus copy in ext/bing_ifs_20261112/, read only) ->
 per-start GRIB parts in the ECDS split layout read by ``bing_scores.read_ifs``:
 
   <out>/<YYYYMMDD>/p1sfc.grib  2t (daily mean, 0-24 ... 1080-1104 h), tp (accumulated from 0), ttr (accumulated; Bing's MJO set,
@@ -137,5 +137,5 @@ def main(argv=None):
 
 
 if __name__ == '__main__':
-    sys.path.insert(0, os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm') + '/envs/bing_pylib')
+    sys.path.insert(0, os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm') + '/envs/bing_pylib')
     main()

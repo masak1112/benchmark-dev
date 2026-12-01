@@ -14,7 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bing_v5_cfg as CFG  # noqa: E402
 import bing_slides_v2_A_tables as T2  # noqa: E402
-from s41eval.bing_eval import scorecard as SC  # noqa: E402
+from aurora_eval.bing_eval import scorecard as SC  # noqa: E402
 
 A, B = 'ucs2s_v2b', 'ucs2s_plain'
 T2.OD = CFG.OD5

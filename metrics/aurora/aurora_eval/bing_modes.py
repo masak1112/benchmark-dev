@@ -1,4 +1,4 @@
-"""Modes and patterns evaluation of the S41 hindcasts (plan 2026-11-11 section 3 B): MJO (WH04 RMM and winds-only RMM), NAO / PNA /
+"""Modes and patterns evaluation of the Aurora hindcasts (plan 2026-11-11 section 3 B): MJO (WH04 RMM and winds-only RMM), NAO / PNA /
 AO / SAM, MJO -> extratropics, stratosphere (U60N10, polar-cap height, SSWs), ENSO / SST vs damped persistence, land, QBO drift.
 
 Conventions (recorded choices; deviations from the plan are marked DEVIATION)
@@ -50,7 +50,7 @@ from pathlib import Path
 
 import numpy as np
 
-from s41eval import bing_scores as BS
+from aurora_eval import bing_scores as BS
 
 R = BS.R
 DATA = BS.DATA
@@ -361,7 +361,7 @@ def window_mid(init, w):
 
 def loyo_bias(err, starts):
     """err [S, ...] forecast - obs -> LOYO +-30 d mean error per start [S, ...] (NaN-aware; NaN if no training start)."""
-    from s41eval.biascorr import training_sets
+    from aurora_eval.biascorr import training_sets
     tr = training_sets(list(starts))
     out = np.full(err.shape, np.nan, np.float64)
     import warnings
@@ -781,7 +781,7 @@ def _zm_rows(lat_zm, x, lat_target, half=0.0):
 
 @lru_cache(maxsize=1)
 def _w15():
-    from s41eval.hindcast_grid import conservative_1p5_weights
+    from aurora_eval.hindcast_grid import conservative_1p5_weights
     Wlat, Wlon = conservative_1p5_weights()[:2]
     full = Wlat.sum(1)[:, None] * Wlon.sum(1)[None, :]
     return Wlat.astype(np.float32), np.ascontiguousarray(Wlon.T.astype(np.float32)), full.astype(np.float32)

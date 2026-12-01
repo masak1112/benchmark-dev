@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import numpy as np  # noqa: E402
 
 import bing_v6_M_lib as L  # noqa: E402
-from s41eval.bing_eval import core as K  # noqa: E402
+from aurora_eval.bing_eval import core as K  # noqa: E402
 
 OUT = L.R / 'runs/bing/eval/v1.5/slides_v6/work_M/extract'
 FIELDS = ['tp24', 't2m', 'u850']

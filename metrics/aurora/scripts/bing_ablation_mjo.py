@@ -2,7 +2,7 @@
 daily COR over leads 15-28 (same metric, EOFs and fixed rotation as the headline MJO test, ``scripts/bing_headline_mjo.py``), variant -
 control paired by start, moving-block bootstrap (block 4, 1,000 draws), halves 2025 / 2026. Full and winds-only RMM.
 
-Needs the bing-modes code on the path (``s41eval.bing_modes``; run with PYTHONPATH=<bing-modes worktree>):
+Needs the bing-modes code on the path (``aurora_eval.bing_modes``; run with PYTHONPATH=<bing-modes worktree>):
     python bing_ablation_mjo.py extract --workers 24          # compute node: member files -> RMM per (system, start)
     python bing_ablation_mjo.py score --out <csv>             # login node (light)
 Drift correction: LOYO within +-30 days (bing_modes.loyo_bias) -> with 2025-26 only, each start's bias comes from the other year.
@@ -19,7 +19,7 @@ from pathlib import Path
 
 import numpy as np
 
-R = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
+R = Path(os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
 OUT = R / "runs/bing/eval/ablation/mjo"
 MODES = R / "runs/bing/eval/modes"
 SYS = {
@@ -53,7 +53,7 @@ def ix():
 
 
 def one(arg):
-    from s41eval import bing_modes as BM
+    from aurora_eval import bing_modes as BM
     sysn, d = arg
     f = OUT / "extract" / sysn / f"{d:%Y%m%d}.npz"
     if f.exists():
@@ -117,7 +117,7 @@ def load(sysn, nm, st):
 
 
 def cmd_score(a):
-    from s41eval import bing_modes as BM
+    from aurora_eval import bing_modes as BM
     st = starts()
     rows = []
     for nm in ("full", "winds"):

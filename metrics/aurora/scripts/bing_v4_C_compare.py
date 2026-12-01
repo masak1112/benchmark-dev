@@ -3,7 +3,7 @@ import os
 import csv, json, sys
 from pathlib import Path
 import numpy as np
-V3 = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm') + '/runs/bing/eval/v1.5/helperC/v3'); V4 = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm') + '/runs/bing/eval/v1.5/slides_v4/tables_C')
+V3 = Path(os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm') + '/runs/bing/eval/v1.5/helperC/v3'); V4 = Path(os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm') + '/runs/bing/eval/v1.5/slides_v4/tables_C')
 pairs = [('mjo/v3_skill_day_by_group.csv', 'mjo/v4_skill_day_by_group.csv'), ('mjo/v3_skill_day_pairs.csv', 'mjo/v4_skill_day_pairs.csv'),
          ('mjo/v3_amp_phase_by_lead.csv', 'mjo/v4_amp_phase_by_lead.csv'), ('hov/v3_hov_scores.csv', 'hov/v4_hov_scores.csv'),
          ('hov/v3_propagation.csv', 'hov/v4_propagation.csv'), ('tele/v3_tele_cor.csv', 'tele/v4_tele_cor.csv'), ('tele/v3_tele_pairs.csv', 'tele/v4_tele_pairs.csv'),
@@ -35,4 +35,4 @@ for a, b in pairs:
                 gm += 1
     out[b] = dict(rows_v4=len(B), rows_missing_in_v3=miss, max_abs_diff=mx, grade_mismatches=gm, worst=worst)
     print(b, out[b])
-json.dump(out, open(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm') + '/runs/bing/eval/v1.5/slides_v4/logs/C_v3_v4_compare.json', 'w'), indent=1, default=str)
+json.dump(out, open(os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm') + '/runs/bing/eval/v1.5/slides_v4/logs/C_v3_v4_compare.json', 'w'), indent=1, default=str)

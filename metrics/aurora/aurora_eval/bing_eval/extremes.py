@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from s41eval.bing_eval import core as K
+from aurora_eval.bing_eval import core as K
 
 QS = (0.1, 0.9)
 QUINT = (0.2, 0.4, 0.6, 0.8)                         # quintile categories (AI Weather Quest style, weekly means) [inferred setup]

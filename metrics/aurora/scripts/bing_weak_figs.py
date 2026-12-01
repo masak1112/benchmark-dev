@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""S41 v1.5 helper-B figures and key numbers (light: plotting from cached arrays; run on a quiet login node).
+"""Aurora v1.5 helper-B figures and key numbers (light: plotting from cached arrays; run on a quiet login node).
 
     python scripts/bing_weak_figs.py <fig> [<fig> ...]      figs: b01 b02 b03 b04 b05 b06 b07 b08 all
 Every number written to ``slides/key_numbers/helperB.md`` comes from the file named next to it.
@@ -17,9 +17,9 @@ from pathlib import Path
 import numpy as np
 
 warnings.filterwarnings('ignore')
-from s41eval import bing_weak as B                      # noqa: E402
-from s41eval.bing_eval import core as K                 # noqa: E402
-from s41eval.sci import helperB_style as S                      # noqa: E402
+from aurora_eval import bing_weak as B                      # noqa: E402
+from aurora_eval.bing_eval import core as K                 # noqa: E402
+from aurora_eval.sci import helperB_style as S                      # noqa: E402
 
 V15 = S.V15
 HB = V15 / 'helperB'
@@ -28,20 +28,20 @@ SYSL = list(S.SYS)
 KN = S.SLIDES / 'key_numbers' / 'helperB.md'
 UNITS = {'t2m': 'K', 'sst': 'K', 'tp24': 'mm/day', 'olr': 'W m⁻²', 'z500': 'm', 'u250': 'm/s', 'msl': 'hPa', 'u850': 'm/s',
          'z50': 'm', 'u50': 'm/s', 't850': 'K'}
-FOOT_E = ('S41 v1.5 · per-start ensemble-mean files (ensstats): 402 UC-S2S starts (2019-01-07 … 2026-09-14; 2026-09-21 has none) × 30 members, '
+FOOT_E = ('Aurora v1.5 · per-start ensemble-mean files (ensstats): 402 UC-S2S starts (2019-01-07 … 2026-09-14; 2026-09-21 has none) × 30 members, '
           'FuXi-S2S 404 × 30 · 1.5° grid · ERA5 · IFS not yet in · exploratory (not pre-registered)')
 SCALE = {'z500': 1 / 9.80665, 'z50': 1 / 9.80665, 'msl': 0.01}
 NAME = {'t2m': '2-m temperature', 'sst': 'SST', 'tp24': 'precipitation', 'olr': 'OLR (positive up)', 'z500': 'z500', 'u250': 'u250',
         'msl': 'MSLP', 'u850': 'u850', 't850': 't850'}
 LIM = {'t2m': 4, 'sst': 2, 'tp24': 3, 'olr': 20, 'z500': 60, 'u250': 6, 'msl': 6}
-FOOT = ('S41 v1.5 · 403 UC-S2S starts (2019-01-07 … 2026-09-21) × 30 members, FuXi-S2S 404 × 30 · common 1.5° grid · ERA5 verification · '
+FOOT = ('Aurora v1.5 · 403 UC-S2S starts (2019-01-07 … 2026-09-21) × 30 members, FuXi-S2S 404 × 30 · common 1.5° grid · ERA5 verification · '
         'IFS not yet in · exploratory (not pre-registered)')
 
 
 def kn(section, lines):
     """replace the section ``## <section>`` of the key-numbers file."""
     KN.parent.mkdir(parents=True, exist_ok=True)
-    txt = KN.read_text() if KN.exists() else '# Key numbers, helper B (S41 W3/W4; exploratory unless marked)\n'
+    txt = KN.read_text() if KN.exists() else '# Key numbers, helper B (Aurora W3/W4; exploratory unless marked)\n'
     parts = txt.split('\n## ')
     head, secs = parts[0], {p.split('\n', 1)[0]: p for p in parts[1:]}
     secs[section] = section + '\n' + '\n'.join(f'- {l}' for l in lines) + '\n'

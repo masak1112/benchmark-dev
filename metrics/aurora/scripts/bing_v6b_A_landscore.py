@@ -17,10 +17,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import numpy as np  # noqa: E402
 
 import bing_v4_land_masks as LM  # noqa: E402
-from s41eval.bing_eval import core as K  # noqa: E402
-from s41eval.bing_eval import extremes as EX  # noqa: E402
+from aurora_eval.bing_eval import core as K  # noqa: E402
+from aurora_eval.bing_eval import extremes as EX  # noqa: E402
 
-R = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
+R = Path(os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
 V15 = R / 'runs/bing/eval/v1.5'
 EV4 = V15 / 'slides_v6/work_A/ev4'
 OUT = V15 / 'slides_v6b/work_A/land'

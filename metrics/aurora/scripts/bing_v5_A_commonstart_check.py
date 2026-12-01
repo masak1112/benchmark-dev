@@ -9,7 +9,7 @@ os.environ.setdefault('HDF5_USE_FILE_LOCKING', 'FALSE')
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bing_v5_cfg as CFG
 import bing_ifs_compare as IC
-from s41eval.bing_eval import core as K
+from aurora_eval.bing_eval import core as K
 EV = CFG.EV5
 FIELDS = ['t2m', 'tp24', 'z500', 'sst', 'olr', 'u850']
 out = {}

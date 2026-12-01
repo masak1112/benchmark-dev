@@ -21,8 +21,8 @@ from pathlib import Path
 
 import numpy as np
 
-from s41eval.bing_eval import core as K
-from s41eval.bing_eval import stats as ST
+from aurora_eval.bing_eval import core as K
+from aurora_eval.bing_eval import stats as ST
 
 FIELDS = ['t2m', 'tp24', 'z500', 'sst', 'olr', 'u850']
 REGIONS = ['global', 'tropics', 'nh_extratropics', 'conus']

@@ -27,9 +27,9 @@ from pathlib import Path
 import numpy as np
 
 warnings.filterwarnings('ignore', category=RuntimeWarning)
-from s41eval import bing_weak as B                      # noqa: E402
-from s41eval import bing_scores as BS                   # noqa: E402
-from s41eval.bing_eval import core as K                 # noqa: E402
+from aurora_eval import bing_weak as B                      # noqa: E402
+from aurora_eval import bing_scores as BS                   # noqa: E402
+from aurora_eval.bing_eval import core as K                 # noqa: E402
 
 R = B.R
 IFS_SCORE = R / 'runs/bing/eval/ifs/score'
@@ -88,7 +88,7 @@ _ST = {}
 
 def store():
     if 'E' not in _ST:
-        from s41eval.bing_eval import data as D
+        from aurora_eval.bing_eval import data as D
         _ST['E'] = D.Era5(B.STORE)
         K.set_lsm(np.load(B.STORE / 'lsm.npy'))
         _ST['mk'] = K.masks('g15')

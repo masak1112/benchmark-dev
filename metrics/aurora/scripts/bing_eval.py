@@ -1,4 +1,4 @@
-"""CLI of the S41 evaluation package ``s41eval.bing_eval`` (brief 2026-11-11 tasks 3-6).
+"""CLI of the Aurora evaluation package ``aurora_eval.bing_eval`` (brief 2026-11-11 tasks 3-6).
 
     PY=<python with numpy, netCDF4, xarray, pyyaml>   # Aurora: frameworks python + envs/bing_pylib on PYTHONPATH
     $PY scripts/bing_eval.py tasks   --config configs/bing_eval/aurora.yaml --tag v1 --phase 1   # reduce + verification task list
@@ -26,7 +26,7 @@ for _k, _v in (('OMP_NUM_THREADS', '4'), ('MKL_NUM_THREADS', '4'), ('OPENBLAS_NU
     os.environ.setdefault(_k, _v)
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from s41eval.bing_eval import pipeline as P  # noqa: E402
+from aurora_eval.bing_eval import pipeline as P  # noqa: E402
 
 
 def main(argv=None):
@@ -40,7 +40,7 @@ def main(argv=None):
     p.add_argument('--match', default=None, help='local: only tasks whose id contains this')
     p.add_argument('--a', default='ucs2s_sstanom')
     p.add_argument('--b', default='ucs2s_plain')
-    p.add_argument('--v0', default=os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm') + '/runs/bing/scores/v0_ucs2s/scores.csv')
+    p.add_argument('--v0', default=os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm') + '/runs/bing/scores/v0_ucs2s/scores.csv')
     p.add_argument('--set', action='append', default=[], help='override a top-level config key: key=json')
     a = p.parse_args(argv)
     ov = {k: json.loads(v) for k, v in (s.split('=', 1) for s in a.set)}
@@ -75,19 +75,19 @@ def main(argv=None):
             print(f'phase {ph}: {done}/{len(ids)} done, {len(failed)} failed', failed[:10])
     elif a.cmd == 'collect':
         P.collect(cfg, a.tag)
-        from s41eval.bing_eval import report
+        from aurora_eval.bing_eval import report
         report.write_summary(cfg, a.tag)
     elif a.cmd == 'summary':
-        from s41eval.bing_eval import report
+        from aurora_eval.bing_eval import report
         report.write_summary(cfg, a.tag)
     elif a.cmd == 'regress':
-        from s41eval.bing_eval import report
+        from aurora_eval.bing_eval import report
         r = report.compare_v0(cfg, a.tag, a.v0)
         print(r['summary'])
         for w in r['worst']:
             print(w)
     elif a.cmd == 'headline':
-        from s41eval.bing_eval import stats
+        from aurora_eval.bing_eval import stats
         g = getattr(a, 'grid', 'g15') or 'g15'
         suf = '' if g == 'g15' else f'_{g}'
         rows = stats.run_headline(od, a.a, a.b, out_csv=od / f'headline_{a.a}_vs_{a.b}{suf}.csv', grid=g)

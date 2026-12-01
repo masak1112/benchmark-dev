@@ -1,4 +1,4 @@
-"""S41 production task list for the UC-S2S hindcasts (s2storm.aurora.taskfarm): one task = one (model, start, member) on one tile.
+"""Aurora production task list for the UC-S2S hindcasts (s2storm.aurora.taskfarm): one task = one (model, start, member) on one tile.
 
     python scripts/bing_hc_tasks.py --models sstanom plain --years 2025 2026 --members 30 --out runs/bing/hc/tasks_2025-26.jsonl \
         [--exclude 2026-09-21 2026-09-28] [--pin]

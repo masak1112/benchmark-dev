@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""S41 W5b equatorial waves (helper C, exploratory): extraction of the 15S-15N strip, ERA5 strip, WK spectra, filtered-wave skill.
+"""Aurora W5b equatorial waves (helper C, exploratory): extraction of the 15S-15N strip, ERA5 strip, WK spectra, filtered-wave skill.
     python scripts/bing_waves.py era5
     python scripts/bing_waves.py tasks [--chunk 8] [--out F]
     python scripts/bing_waves.py extract --system S --starts YYYY-MM-DD ...
@@ -16,9 +16,9 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from s41eval import bing_modes as BM  # noqa: E402
-from s41eval import bing_scores as BS  # noqa: E402
-from s41eval import bing_waves as W  # noqa: E402
+from aurora_eval import bing_modes as BM  # noqa: E402
+from aurora_eval import bing_scores as BS  # noqa: E402
+from aurora_eval import bing_waves as W  # noqa: E402
 
 SYSTEMS = ['ucs2s_sstanom', 'ucs2s_plain', 'fuxi']
 

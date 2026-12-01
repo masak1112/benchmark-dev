@@ -1,6 +1,6 @@
-"""S41 W3 (weaknesses of the raw output) and W4 (ensemble quality) diagnostics for Bing's UC-S2S hindcasts and FuXi-S2S.
+"""Aurora W3 (weaknesses of the raw output) and W4 (ensemble quality) diagnostics for Bing's UC-S2S hindcasts and FuXi-S2S.
 
-Helper B of the S41 evaluation v1.5 (2026-11-12). Grid / regions / windows / drift correction are those of ``bing_eval`` (``core``).
+Helper B of the Aurora evaluation v1.5 (2026-11-12). Grid / regions / windows / drift correction are those of ``bing_eval`` (``core``).
 
 Phases (``scripts/bing_weak.py``):
   era5   one task per valid day: ERA5 00 UTC pressure levels from the UC-S2S input h5 (``aurora_bundle_v5/h5data/<Y>_<4*doy>.h5``,
@@ -23,9 +23,9 @@ from pathlib import Path
 
 import numpy as np
 
-from s41eval.bing_eval import core as K
+from aurora_eval.bing_eval import core as K
 
-R = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
+R = Path(os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
 K.FIELDS.setdefault('v250', dict(units='m s-1'))          # member reader (read_h25_daily) needs a FIELDS entry; local only
 H5 = R / 'aurora_bundle_v5' / 'h5data'
 STORE = R / 'data' / 'era5_bing_1p5'
@@ -245,7 +245,7 @@ class Store:
     """the package's 1.5 deg ERA5 store (``bing_eval.data.Era5``) with the package samplings."""
 
     def __init__(self):
-        from s41eval.bing_eval import data as D
+        from aurora_eval.bing_eval import data as D
         self.E = D.Era5(STORE)
 
     def field(self, var, sys_time, d):
@@ -276,7 +276,7 @@ def read_ensstats(sys, init: date):
             for j, v in enumerate(UA):
                 em_ua[:, j][:, li] = K.to_g15(np.asarray(ds[f'{UA_LONG[v]}_mean'][:T], np.float32))
                 va_ua[:, j][:, li] = K.to_g15(np.asarray(ds[f'{UA_LONG[v]}_sd'][:T], np.float32) ** 2)
-            from s41eval.bing_eval import data as D
+            from aurora_eval.bing_eval import data as D
             for j, v in enumerate(SFC):
                 m = np.asarray(ds[f'{UC_SFC[v]}_mean'][:T], np.float32)
                 s = np.asarray(ds[f'{UC_SFC[v]}_sd'][:T], np.float32)
@@ -337,7 +337,7 @@ def windows_of(x, keep=WKEEP):
 
 
 def member_daily(sys, init, m, fields=('tp24', 'z500', 'u250', 'v250')):
-    from s41eval.bing_eval import data as D
+    from aurora_eval.bing_eval import data as D
     p = SYSTEMS[sys]['member'].format(d=f'{init:%Y%m%d}', m=m)
     if not os.path.exists(p):
         return None, None

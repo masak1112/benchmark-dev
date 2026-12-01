@@ -1,4 +1,4 @@
-"""CPU tests of s41eval.sci.palette (colours of every S41 figure, DECISIONS 2026-11-24)."""
+"""CPU tests of aurora_eval.sci.palette (colours of every Aurora figure, DECISIONS 2026-11-24)."""
 from __future__ import annotations
 
 import colorsys
@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from s41eval.sci import palette as P
+from aurora_eval.sci import palette as P
 
 PKG = Path(__file__).resolve().parents[1]
 
@@ -60,7 +60,7 @@ def test_style_and_use_switch():
 
 
 def test_env_selects_palette():
-    env = dict(os.environ, S41_PALETTE='legacy_v6', PYTHONPATH=str(PKG))
-    out = subprocess.run([sys.executable, '-c', 'from s41eval.sci import palette as P; print(P.NAME, P.CURRENT, P.OLD)'],
+    env = dict(os.environ, AURORA_PALETTE='legacy_v6', PYTHONPATH=str(PKG))
+    out = subprocess.run([sys.executable, '-c', 'from aurora_eval.sci import palette as P; print(P.NAME, P.CURRENT, P.OLD)'],
                          env=env, stdout=subprocess.PIPE, universal_newlines=True, check=True).stdout.split()
     assert out == ['legacy_v6', '#0072B2', '#56B4E9']

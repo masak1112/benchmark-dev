@@ -1,5 +1,5 @@
 #!/bin/bash
-# S41 fix test (Bing 7ceed2a boundary off-by-one): same as hc/hc_tile.sh, plain checkpoints only, UCS2S_REPO = new worktree, own state dir.
+# Aurora fix test (Bing 7ceed2a boundary off-by-one): same as hc/hc_tile.sh, plain checkpoints only, UCS2S_REPO = new worktree, own state dir.
 R=/lus/flare/projects/S2Storm/s2storm; H=$R/runs/bing/hc; F=$R/runs/bing/hcfix
 G=${PALS_RANKID:-0}; L=${PALS_LOCAL_RANKID:-0}
 export ZE_AFFINITY_MASK=$(( L % 12 ))

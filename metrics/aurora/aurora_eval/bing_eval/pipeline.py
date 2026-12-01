@@ -25,8 +25,8 @@ from pathlib import Path
 
 import numpy as np
 
-from s41eval.bing_eval import core as K
-from s41eval.bing_eval import data as D
+from aurora_eval.bing_eval import core as K
+from aurora_eval.bing_eval import data as D
 
 warnings.filterwarnings('ignore', category=RuntimeWarning, message='(Mean of empty slice|All-NaN|invalid value|divide by zero|Degrees)')
 GOOD_OSTS = [5, 19, 33, 47, 61, 77, 91, 107, 121, 139, 153]
@@ -603,7 +603,7 @@ def external_drift(cfg, tag, src, field, grid, starts, window=30):
     reforecasts) over its starts within +-window days of calendar date, excluding starts of the target's own year (leave-one-year-out
     when the years overlap, e.g. the 2019-24 gap Mondays). Uses ``src``'s raw ensemble means (score dir em_raw.npy, 1.5 deg; regridded for g30) and its own verification sampling.
     -> [S, W, y, x] float32 (NaN where no training start)."""
-    from s41eval.biascorr import _doy_dist
+    from aurora_eval.biascorr import _doy_dist
     sd = out_dir(cfg, tag) / 'score' / src / f'{field}_g15'
     dj = json.loads((sd / 'done_raw.json').read_text())
     tst = [date.fromisoformat(x) for x in dj['starts']]
@@ -677,7 +677,7 @@ def write_perstart(path, per, starts, M, system, field, grid):
                     description='per-start cos-lat region means (crps = fair CRPS; cc_<ref> = fair CRPS of the 30-member reference; '
                                 'se = squared error of the ensemble mean; var = member variance ddof 1; rps/rpscl = tercile RPS of the '
                                 'forecast / of 1/3-1/3-1/3), area-weighted rank histograms and w34 reliability counts. '
-                                'NaN where the start/window is not used. s41eval.bing_eval')
+                                'NaN where the start/window is not used. aurora_eval.bing_eval')
     ds.to_netcdf(str(path) + '.partial', format='NETCDF4')
     os.replace(str(path) + '.partial', path)
 
@@ -841,7 +841,7 @@ def collect(cfg, tag, log=print):
     os.replace(od / 'scores.csv.partial', od / 'scores.csv')
     (od / 'inputs_hindcast_files.txt').write_text('\n'.join(inputs) + '\n')
     prov = dict(tag=tag, written=f'{datetime.now(timezone.utc):%Y-%m-%dT%H:%M:%SZ}', git_commit=D.git_commit(), config=cfg,
-                package='s41eval.bing_eval', python=sys.version.split()[0], numpy=np.__version__,
+                package='aurora_eval.bing_eval', python=sys.version.split()[0], numpy=np.__version__,
                 hindcast_files_read=nfiles, hindcast_file_list='inputs_hindcast_files.txt',
                 era5_store=cfg['verification'].get('store'), climatology=cfg['climatology'], rows=n,
                 verification_inputs={f'{f}_{s}': json.loads((verif_dir(cfg, tag, f, s) / 'meta.json').read_text()).get('clim_inputs')
@@ -857,5 +857,5 @@ def scores_to_nc(od):
     import pandas as pd
     df = pd.read_csv(od / 'scores.csv')
     ds = df.to_xarray()
-    ds.attrs['description'] = 'long table of s41eval.bing_eval scores (same content as scores.csv)'
+    ds.attrs['description'] = 'long table of aurora_eval.bing_eval scores (same content as scores.csv)'
     ds.to_netcdf(od / 'scores.nc')

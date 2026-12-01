@@ -1,4 +1,4 @@
-# S41 evaluation v1.5 re-run config: UC-S2S sst + swvl1 after the native land/sea mask fix (data.py 4b9a4ea); collect with aurora.yaml.
+# Aurora evaluation v1.5 re-run config: UC-S2S sst + swvl1 after the native land/sea mask fix (data.py 4b9a4ea); collect with aurora.yaml.
 # Paths: ${root} is substituted. Everything the package reads or writes is here (no hard-coded paths in the code).
 site: aurora
 root: /lus/flare/projects/S2Storm/s2storm

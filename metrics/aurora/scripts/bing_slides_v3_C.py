@@ -230,7 +230,7 @@ C03_APPX = ['ucs2s_plain']
 
 
 def c03(keys, fid, name, var='olr'):
-    from s41eval import bing_waves as Wv
+    from aurora_eval import bing_waves as Wv
     p = plt()
     keys = [k for k in keys if (V2.HC / 'waves' / f'{k}.npz').exists()]
     nc = len(keys)
@@ -429,7 +429,7 @@ def wk_load(key, var='olr', obs=False):
 
 
 def wk_regions(freq, ks):
-    from s41eval import bing_waves as Wv
+    from aurora_eval import bing_waves as Wv
     F = np.concatenate([[0.0], freq])
     m = {b: Wv.band_mask(F, ks, b)[1:] for b in ('kelvin', 'er', 'mrg')}
     Fq, K = np.meshgrid(freq, ks, indexing='ij')
@@ -438,7 +438,7 @@ def wk_regions(freq, ks):
 
 
 def _wk_panel(ax, D, comp, lab, show_lab=True):
-    from s41eval import bing_waves as Wv
+    from aurora_eval import bing_waves as Wv
     sel = np.abs(D['ks']) <= KMAX
     import matplotlib.colors as mc
     cmap = plt().get_cmap('Oranges')
@@ -560,7 +560,7 @@ def wkbg_numbers():
                 extra.append(dict(system=SK[key]['label'], freq_band=nm, component=comp, raw_ratio_all_k=float(a), raw_ratio_westward_k1_10=float(w)))
     out = T3 / 'waves'
     V2.HC.mkdir(exist_ok=True)
-    from s41eval import bing_helperc as HCm
+    from aurora_eval import bing_helperc as HCm
     HCm.write_csv(rows, out / 'v3_wk_power_background.csv')
     HCm.write_csv(extra, out / 'v3_wk_raw_ratio_by_freq.csv')
     (out / 'v3_wk_power_background_meta.json').write_text(__import__('json').dumps(dict(

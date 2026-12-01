@@ -1,4 +1,4 @@
-"""Slide style for the S41 v1.5 helper-B figures (constants copied from ``s2storm/sci/slide_style.py`` on origin/aurora-port, not
+"""Slide style for the Aurora v1.5 helper-B figures (constants copied from ``s2storm/sci/slide_style.py`` on origin/aurora-port, not
 imported across branches; model colours fixed by HELPERS.md 2026-11-12).
 
 White, 16:9 (13.33 x 7.5 in), Open Sans / DejaVu, base 16 pt, no green, no figure-level title, small grey footer, grades on the figure.
@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
-R = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
+R = Path(os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
 V15 = R / 'runs/bing/eval/v1.5'
 SLIDES = V15 / 'slides'
 EXTRA = V15 / 'helperB' / 'figs'

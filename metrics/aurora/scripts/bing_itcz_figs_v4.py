@@ -1,4 +1,4 @@
-"""v4 copy of bing_itcz_figs.py (UC-S2S SST-anomaly dropped; plain renamed UC-S2S; I03 = plain + FuXi). Original: S41 ITCZ brief figures (exploratory): I01 Pacific rainfall profiles, I01b Atlantic, I01m Pacific MAM starts, I02 indices vs lead day,
+"""v4 copy of bing_itcz_figs.py (UC-S2S SST-anomaly dropped; plain renamed UC-S2S; I03 = plain + FuXi). Original: Aurora ITCZ brief figures (exploratory): I01 Pacific rainfall profiles, I01b Atlantic, I01m Pacific MAM starts, I02 indices vs lead day,
 I03 strip size vs SST / wind bias across starts. Figure rules of brief 2026-11-12_aurora_bing-figures-v2 (6.1 x 3.43 in, >= 12 pt,
 labelled axes with units, <= 4 panels, no titles, fixed colours, no green). Reads the outputs of ``bing_itcz_analysis.py``.
 

@@ -14,18 +14,18 @@ from pathlib import Path
 import numpy as np
 
 THREE = os.environ.get('S41_V6_3S') == '1'
-R = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
+R = Path(os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm'))
 EV = R / 'runs' / 'bing' / 'eval'
 V6 = EV / 'v1.5' / 'slides_v6'
 V5 = EV / 'v1.5' / 'slides_v5'
-os.environ['S41_SLIDES'] = str(V6 / 'blocking_test_C' if THREE else V6)
-os.environ['S41_TABLES'] = str(V5 / ('tables_C' if THREE else 'tables_C_oldnew'))
+os.environ['AURORA_SLIDES'] = str(V6 / 'blocking_test_C' if THREE else V6)
+os.environ['AURORA_TABLES'] = str(V5 / ('tables_C' if THREE else 'tables_C_oldnew'))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bing_slides_v5_C as B5  # noqa: E402  (base: helpers, WK smoothing, loaders)
 import bing_slides_v2_C as V2  # noqa: E402
 import bing_v5_C_cfg as CFG  # noqa: E402
-from s41eval.sci import palette as PAL  # noqa: E402
+from aurora_eval.sci import palette as PAL  # noqa: E402
 
 plt, rd, fl, save, ERA5_C, FIGSIZE = V2.plt, V2.rd, V2.fl, V2.save, V2.ERA5_C, V2.FIGSIZE
 NEW, NL, OP = 'ucs2s_v2b', 'UC-S2S v2b', 'UC-S2S plain'
@@ -268,7 +268,7 @@ def c02_all():
 
 # ----------------------------------------------------------------------------------------------- C03r (ratio, 2 x 4)
 def c03r_fig(keys, fid, name, var='olr'):
-    from s41eval import bing_waves as Wv
+    from aurora_eval import bing_waves as Wv
     p = plt()
     keys = [k for k in keys if CFG.waves_file(k).exists()]
     nc = len(keys)
@@ -420,7 +420,7 @@ def wkbg_numbers():
                 extra.append(dict(system=s['label'], freq_band=nm, component=comp, raw_ratio_all_k=float(a)))
     if not THREE:
         TW.mkdir(parents=True, exist_ok=True)
-        from s41eval import bing_helperc as HCm
+        from aurora_eval import bing_helperc as HCm
         HCm.write_csv(rows, TW / 'v6_wk_power_background.csv')
         HCm.write_csv(extra, TW / 'v6_wk_raw_ratio_by_freq.csv')
     return rows, extra

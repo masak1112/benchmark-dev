@@ -5,7 +5,7 @@ import os
 import csv, json, math, sys
 from pathlib import Path
 import numpy as np
-R = Path(os.environ.get('S41_ROOT', '/lus/flare/projects/S2Storm/s2storm') + '/runs/bing/eval')
+R = Path(os.environ.get('AURORA_ROOT', '/lus/flare/projects/S2Storm/s2storm') + '/runs/bing/eval')
 T = R / 'v1.5/slides_v5/blocking_test/ucs2s_plain'
 V15, V4 = R / 'v1.5', R / 'v1.5/slides_v4'
 res = []

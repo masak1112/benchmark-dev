@@ -17,7 +17,7 @@ from pathlib import Path
 
 import numpy as np
 
-from s41eval.bing_eval import core as K
+from aurora_eval.bing_eval import core as K
 
 HEADLINE = dict(fields=['t2m', 'tp24', 'z500', 'sst', 'olr', 'u850'], regions=['global', 'tropics', 'nh_extratropics', 'conus'],
                 window='w34', correction='dc', references=['fixed', 'trend'], block=4, n_draws=1000, ci=0.95,

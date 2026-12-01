@@ -1,4 +1,4 @@
-"""Driver for ``s41eval.bing_modes`` (modes and patterns of the S41 hindcasts, plan 2026-11-11 section 3 B).
+"""Driver for ``aurora_eval.bing_modes`` (modes and patterns of the Aurora hindcasts, plan 2026-11-11 section 3 B).
 
     python scripts/bing_modes.py era5 [--names ...] [--last 2026-11-12] [--workers 4]     # daily ERA5 caches (data/era5_modes/daily)
     python scripts/bing_modes.py mjo_fit                                                  # RMM EOFs 1979-2018 + BoM test
@@ -24,8 +24,8 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from s41eval import bing_modes as BM  # noqa: E402
-from s41eval import bing_scores as BS  # noqa: E402
+from aurora_eval import bing_modes as BM  # noqa: E402
+from aurora_eval import bing_scores as BS  # noqa: E402
 
 SYSTEMS = ['ucs2s_sstanom', 'ucs2s_plain', 'fuxi']
 
