@@ -31,6 +31,7 @@ climatology:
 # existing outputs are linked into <out_root>/<tag>/ (symlink = read only; hardlink = a directory that gets new starts without touching the old files)
 link_from:
   reduce_symlink: {ucs2s_v2b: eval/v2b/work/reduce/ucs2s_v2b, ucs2s_plain: eval/v2b/work/reduce/ucs2s_plain, fuxi: eval/v2b/work/reduce/fuxi}
+  reduce_meta_rebuild: [ucs2s_plain]                    # its meta files list only [sst, swvl1] (later re-reduce); see bing_period_scores.rebuild_meta
   reduce_hardlink: {ifs_rt: eval/ifs/work/reduce/ifs_rt}
   reduce_symlink_self: {ifs_rt_rf: ifs_rt}              # ifs_rt_rf scores the reduce output of ifs_rt (reduce_from); the reliability counts read work/reduce/<system>
   verif_symlink: eval/ifs/work/verif

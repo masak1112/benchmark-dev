@@ -1,0 +1,35 @@
+#!/bin/bash
+# Re-score ucs2s_plain (tag-local reduce meta rebuilt by `bing_period_scores.py setup`), collect, tables (system + paired), reliability counts and Murphy tables.
+# qsub -A S2Storm -q debug -l select=1 -l walltime=01:00:00 -l filesystems=home:flare -N s2storm_period2526_fin scripts/pbs/period_2025_26_finish.pbs
+#PBS -j oe
+cd "${PBS_O_WORKDIR:-$PWD}"
+module load frameworks/2026.1.0
+set -u
+export AURORA_ROOT=${AURORA_ROOT:-/lus/flare/projects/S2Storm/s2storm}
+export PYTHONPATH=$AURORA_ROOT/envs/bing_pylib
+export OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 HDF5_USE_FILE_LOCKING=FALSE
+CFG=configs/bing_eval/period_2025_26.yaml; TAG=period_2025_26; OD=$AURORA_ROOT/runs/bing/eval/$TAG; OUT=$OD/tables
+python3 scripts/bing_eval.py tasks --config $CFG --tag $TAG --phase 2 >/dev/null
+echo "== score ucs2s_plain $(date -u +%T)"
+python3 - <<PY | xargs -P 10 -I{} bash -c '{}'
+import json
+for l in open("$OD/tasks_phase2.jsonl"):
+    t = json.loads(l)
+    if t["id"].startswith("score_ucs2s_plain"): print(t["cmd"])
+PY
+python3 scripts/bing_eval.py collect --config $CFG --tag $TAG | tail -2
+echo "== tables $(date -u +%T)"
+python3 - <<PY | xargs -P 10 -I{} bash -c '{}'
+fields = "t2m tp24 z500 sst olr u850 u200 msl".split()
+pairs = "ucs2s_v2b:ucs2s_plain ucs2s_v2b:fuxi ucs2s_v2b:ifs_rt ucs2s_plain:ifs_rt fuxi:ifs_rt ifs_rt_rf:ifs_rt".split()
+for f in fields:
+    print(f"python3 scripts/bing_period_scores.py tables --config $CFG --tag $TAG --out $OUT --field {f} --what system")
+    for p in pairs:
+        print(f"python3 scripts/bing_period_scores.py tables --config $CFG --tag $TAG --out $OUT --field {f} --pair {p} --what paired")
+PY
+python3 scripts/bing_period_scores.py merge --out $OUT
+cp $OD/scores.csv $OUT/scores_period.csv
+echo "== reliability $(date -u +%T)"
+python3 figures/bing_v6_R_counts.py run --workers 48 --score-tag $TAG --systems ucs2s_v2b ucs2s_plain fuxi ifs_rt_rf --fields t2m tp24 --out $OD/work/reliability_counts
+python3 scripts/bing_period_reliability.py --counts $OD/work/reliability_counts --out $OUT
+echo "== done $(date -u +%T)"

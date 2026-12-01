@@ -49,12 +49,41 @@ def _link(src: Path, dst: Path):
     return 'symlink'
 
 
+def rebuild_meta(cfg, src: Path, dst: Path):
+    """tag-local reduce directory for a system whose ``meta/<start>.json`` files in ``src`` no longer list every field that exists (e.g. ucs2s_plain: a later
+    sst / swvl1 re-reduce rewrote the meta files with fields_written = [sst, swvl1] while the t2m ... npy files are still there): the field directories are
+    symlinked, the meta files of the period's starts are copied with ``fields_written`` recomputed from the existing ``<field>/<start>.npy``. ``src`` is not touched."""
+    if dst.exists():
+        return 'exists'
+    (dst / 'meta').mkdir(parents=True)
+    for p in sorted(src.iterdir()):
+        if p.is_dir() and p.name != 'meta':
+            os.symlink(p, dst / p.name)
+    n = 0
+    for starts in P.all_starts(cfg):
+        day = f'{starts:%Y%m%d}'
+        mf = src / 'meta' / f'{day}.json'
+        if not mf.exists():
+            continue
+        m = json.loads(mf.read_text())
+        have = [f for f in cfg['fields'] if (src / f / f'{day}.npy').exists()]
+        m['fields_written_in_source_meta'] = m.get('fields_written', [])
+        m['fields_written'] = have
+        m['note'] = 'fields_written recomputed from the existing <field>/<start>.npy by bing_period_scores.py setup (source meta lists only the last re-reduce)'
+        (dst / 'meta' / f'{day}.json').write_text(json.dumps(m, indent=1))
+        n += 1
+    return f'rebuilt meta of {n} starts, fields from files'
+
+
 def cmd_setup(cfg, tag):
     root = Path(cfg['root']) / 'runs' / 'bing'
     od = P.mkdir(P.out_dir(cfg, tag))
     lf = cfg['link_from']
     for sy, rel in lf.get('reduce_symlink', {}).items():
-        print('reduce', sy, _link(root / rel, od / 'work' / 'reduce' / sy))
+        if sy in lf.get('reduce_meta_rebuild', []):
+            print('reduce', sy, rebuild_meta(cfg, root / rel, od / 'work' / 'reduce' / sy))
+        else:
+            print('reduce', sy, _link(root / rel, od / 'work' / 'reduce' / sy))
     for sy, rel in lf.get('reduce_hardlink', {}).items():
         dst = od / 'work' / 'reduce' / sy
         if dst.exists():
@@ -113,6 +142,7 @@ def _have(od, sy, f):
 
 def cmd_tables(cfg, tag, out, pair=None, field=None, draws=1000, what='both'):
     od = P.out_dir(cfg, tag)
+    P.set_lsm(cfg)                                   # land / ocean masks of the regions
     out = Path(out)
     (out / 'partial').mkdir(parents=True, exist_ok=True)
     systems = [s for s in cfg['run_systems'] if s != 'ifs_rt_rf']
