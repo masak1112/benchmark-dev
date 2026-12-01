@@ -106,13 +106,13 @@ def _have(od, sy, f):
     return (od / 'score' / sy / f'{f}_g15' / 'done_dc.json').exists() and (od / 'score' / sy / f'{f}_g15' / 'perstart_dc.nc').exists()
 
 
-def cmd_tables(cfg, tag, out, pair=None, field=None, draws=1000):
+def cmd_tables(cfg, tag, out, pair=None, field=None, draws=1000, what='both'):
     od = P.out_dir(cfg, tag)
     out = Path(out)
     (out / 'partial').mkdir(parents=True, exist_ok=True)
     systems = [s for s in cfg['run_systems'] if s != 'ifs_rt_rf']
     fields = [field] if field else cfg['fields']
-    if not pair:
+    if not pair and what in ('both', 'system'):
         for f in fields:
             for sy in systems:
                 if not _have(od, sy, f):
@@ -122,7 +122,7 @@ def cmd_tables(cfg, tag, out, pair=None, field=None, draws=1000):
                     r['members_scored'] = json.loads((od / 'score' / sy / f'{f}_g15' / 'done_dc.json').read_text())['members']
                 SC.write_csv(rows, out / 'partial' / f'system__{sy}__{f}.csv')
                 print('system', sy, f, len(rows), flush=True)
-    for a, b in ([tuple(pair.split(':'))] if pair else PAIRS):
+    for a, b in (([tuple(pair.split(':'))] if pair else PAIRS) if what in ('both', 'paired') else []):
         for f in fields:
             if not (_have(od, a, f) and _have(od, b, f)):
                 continue
@@ -151,6 +151,7 @@ def main(argv=None):
     p.add_argument('--pair', default=None, help='A:B (tables)')
     p.add_argument('--field', default=None)
     p.add_argument('--draws', type=int, default=1000)
+    p.add_argument('--what', default='both', choices=['both', 'system', 'paired'], help='tables: which tables')
     a = p.parse_args(argv)
     if a.cmd == 'merge':
         return cmd_merge(a.out)
@@ -160,7 +161,7 @@ def main(argv=None):
     elif a.cmd == 'coverage':
         cmd_coverage(cfg, a.tag, a.out or P.out_dir(cfg, a.tag) / 'tables')
     else:
-        cmd_tables(cfg, a.tag, a.out or P.out_dir(cfg, a.tag) / 'tables', a.pair, a.field, a.draws)
+        cmd_tables(cfg, a.tag, a.out or P.out_dir(cfg, a.tag) / 'tables', a.pair, a.field, a.draws, a.what)
 
 
 if __name__ == '__main__':

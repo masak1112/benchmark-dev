@@ -1,0 +1,31 @@
+#!/bin/bash
+# One debug node: (1) Part A export (scripts/make_export.py), (2) 2025-26 tables (system and paired scores with CI and grades), (3) 2025-26 modes.
+# qsub -A S2Storm -q debug -l select=1 -l walltime=01:00:00 -l filesystems=home:flare -N s2storm_export_period -W depend=afterok:<score job> scripts/pbs/export_and_period_tables.pbs
+#PBS -j oe
+cd "${PBS_O_WORKDIR:-$PWD}"
+module load frameworks/2026.1.0
+set -u
+export AURORA_ROOT=${AURORA_ROOT:-/lus/flare/projects/S2Storm/s2storm}
+export PYTHONPATH=$AURORA_ROOT/envs/bing_pylib
+export OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 HDF5_USE_FILE_LOCKING=FALSE
+CFG=configs/bing_eval/period_2025_26.yaml; TAG=period_2025_26; OD=$AURORA_ROOT/runs/bing/eval/$TAG; OUT=$OD/tables
+mkdir -p $OUT $AURORA_ROOT/runs/bing/export_metrics
+echo "== export (background) $(date -u +%T)"
+python3 scripts/make_export.py --manifest configs/export_metrics.yaml --out $AURORA_ROOT/runs/bing/export_metrics > $AURORA_ROOT/runs/bing/export_metrics.log 2>&1 &
+EXPPID=$!
+echo "== period modes $(date -u +%T)"
+python3 scripts/bing_period_modes.py --out $OUT > $OUT/modes.log 2>&1 &
+echo "== period tables $(date -u +%T)"
+python3 - <<PY | xargs -P 8 -I{} bash -c '{}'
+fields = "t2m tp24 z500 sst olr u850 u200 msl".split()
+pairs = "ucs2s_v2b:ucs2s_plain ucs2s_v2b:fuxi ucs2s_v2b:ifs_rt ucs2s_plain:ifs_rt fuxi:ifs_rt ifs_rt_rf:ifs_rt".split()
+for f in fields:
+    print(f"python3 scripts/bing_period_scores.py tables --config $CFG --tag $TAG --out $OUT --field {f} --what system")
+    for p in pairs:
+        print(f"python3 scripts/bing_period_scores.py tables --config $CFG --tag $TAG --out $OUT --field {f} --pair {p} --what paired")
+PY
+python3 scripts/bing_period_scores.py merge --out $OUT
+python3 scripts/bing_period_scores.py coverage --config $CFG --tag $TAG --out $OUT
+wait
+wait $EXPPID
+echo "== done $(date -u +%T)"
