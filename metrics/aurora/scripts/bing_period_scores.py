@@ -63,6 +63,11 @@ def cmd_setup(cfg, tag):
         P.mkdir(dst.parent)
         subprocess.run(['cp', '-al', str(root / rel), str(dst)], check=True)
         print('reduce', sy, 'hardlinked', len(list((dst / 'meta').glob('*.json'))), 'starts')
+    for sy, tgt in lf.get('reduce_symlink_self', {}).items():
+        dst = od / 'work' / 'reduce' / sy
+        if not (dst.is_symlink() or dst.exists()):
+            os.symlink(od / 'work' / 'reduce' / tgt, dst)
+        print('reduce', sy, '-> reduce', tgt)
     if lf.get('verif_symlink'):
         print('verif', _link(root / lf['verif_symlink'], od / 'work' / 'verif'))
     for sy, rel in lf.get('score_symlink', {}).items():

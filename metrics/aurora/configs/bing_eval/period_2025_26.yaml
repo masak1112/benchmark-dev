@@ -32,6 +32,7 @@ climatology:
 link_from:
   reduce_symlink: {ucs2s_v2b: eval/v2b/work/reduce/ucs2s_v2b, ucs2s_plain: eval/v2b/work/reduce/ucs2s_plain, fuxi: eval/v2b/work/reduce/fuxi}
   reduce_hardlink: {ifs_rt: eval/ifs/work/reduce/ifs_rt}
+  reduce_symlink_self: {ifs_rt_rf: ifs_rt}              # ifs_rt_rf scores the reduce output of ifs_rt (reduce_from); the reliability counts read work/reduce/<system>
   verif_symlink: eval/ifs/work/verif
   score_symlink: {ifs_rf: eval/ifs/score/ifs_rf}     # em_raw of the 2019-24 reforecasts: drift source of ifs_rt_rf
 

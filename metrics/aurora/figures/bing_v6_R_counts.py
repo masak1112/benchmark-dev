@@ -108,7 +108,7 @@ def one(args):
                 ok = fo[iw] & np.isfinite(ed) & valid[ie][iw]
                 o = (O[iw] < ed) if lower[ie] else (O[iw] > ed)
                 for v in range(nv):
-                    m = 11 if v == 0 else c['M']
+                    m = 11 if v == 0 else min(c['M'], 30)           # variant 1 = all members, at most the first 30 (k axis 0..30; IFS real time: first 30 of 101)
                     Xm = X[:m, iw]
                     k = ((Xm < ed[None]) if lower[ie] else (Xm > ed[None])).sum(0)
                     kk, oo = k[ok], o[ok].astype(np.float64)
@@ -127,7 +127,11 @@ def main():
     p.add_argument('--systems', nargs='+', default=['ucs2s_v2b', 'ucs2s_plain', 'fuxi', 'ifs_rf'])
     p.add_argument('--fields', nargs='+', default=['t2m', 'tp24'])
     p.add_argument('--out', default=str(EVAL / 'v1.5/slides_v6/work_R/counts'))
+    p.add_argument('--score-tag', default=None, help='read score / reduce / drift of every system from runs/bing/eval/<tag>/ (period evaluation, e.g. period_2025_26)')
     a = p.parse_args()
+    if a.score_tag:
+        for k in set(SCORE) | set(a.systems):
+            SCORE[k] = EVAL / a.score_tag
     od = Path(a.out)
     od.mkdir(parents=True, exist_ok=True)
     init()
