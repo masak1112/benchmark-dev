@@ -125,14 +125,14 @@ def fig_paired(d, out):
     fields = ['t2m', 'tp24', 'z500', 'olr']
     lines = []
     for ax, wn in zip(axs, ('w34', 'w56')):
-        for j, b in enumerate(['ucs2s_plain', 'fuxi', 'ifs_rt']):
+        for j, b in enumerate(['ucs2s_plain', 'fuxi', 'ifs_rt_rf']):
             r = P[(P.b_sys == b) & (P.window == wn)].set_index('field').reindex(fields)
             xs = np.arange(len(fields)) + (j - 1) * 0.22
             for x, (fl, row) in zip(xs, r.iterrows()):
                 if not np.isfinite(row['diff']):
                     continue
                 g = row['grade']
-                col = PAL.colour('ifs_rt' if b == 'ifs_rt' else b)
+                col = PAL.colour(b)
                 ax.plot([x, x], [row.ci_lo, row.ci_hi], color=col, lw=1.2)
                 ax.plot([x], [row['diff']], marker='o' if g != 'noise' else 'x', mfc=col if g == 'robust' else 'none', mec=col if g != 'noise' else PAL.ERA5, ms=5, ls='')
                 lines.append(f'{wn} {fl} fixed − {SHORT.get(b, b)}: {row["diff"]:+.3f} [{row.ci_lo:+.3f}, {row.ci_hi:+.3f}] {g}, n = {int(row.n_starts)}')
@@ -142,7 +142,7 @@ def fig_paired(d, out):
         ax.text(0.03, 0.97, 'weeks 3–4' if wn == 'w34' else 'weeks 5–6', transform=ax.transAxes, va='top')
     axs[0].set_ylabel('CRPSS difference, fixed − other')
     from matplotlib.lines import Line2D
-    hs = [Line2D([], [], marker='s', ls='', color=PAL.colour(k), label=l) for k, l in (('ucs2s_plain', 'minus old inputs'), ('fuxi', 'minus FuXi'), ('ifs_rt', 'minus IFS real time'))]
+    hs = [Line2D([], [], marker='s', ls='', color=PAL.colour(k), label=l) for k, l in (('ucs2s_plain', 'minus old inputs'), ('fuxi', 'minus FuXi'), ('ifs_rt_rf', 'minus IFS real time'))]
     f.legend(handles=hs, loc='upper center', ncol=3, frameon=False, bbox_to_anchor=(0.5, 1.04), fontsize=FS - 2)
     ns = sorted({(b, int(P[P.b_sys == b].n_starts.min()), int(P[P.b_sys == b].n_starts.max())) for b in P.b_sys.unique()})
     f.text(0.5, -0.17, 'common starts: ' + '; '.join(f'vs {SHORT.get(b, b)} n = {a}–{c}' if a != c else f'vs {SHORT.get(b, b)} n = {a}' for b, a, c in ns) + ' · filled = robust, open = suggestive, × = noise', ha='center', va='top', fontsize=FS - 3)

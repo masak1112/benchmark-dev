@@ -35,8 +35,8 @@ from aurora_eval.bing_eval import core as K  # noqa: E402
 from aurora_eval.bing_eval import pipeline as P  # noqa: E402
 from aurora_eval.bing_eval import scorecard as SC  # noqa: E402
 
-PAIRS = [('ucs2s_v2b', 'ucs2s_plain'), ('ucs2s_v2b', 'fuxi'), ('ucs2s_v2b', 'ifs_rt'), ('ucs2s_plain', 'ifs_rt'), ('fuxi', 'ifs_rt'),
-         ('ifs_rt_rf', 'ifs_rt')]
+PAIRS = [('ucs2s_v2b', 'ucs2s_plain'), ('ucs2s_v2b', 'fuxi'), ('ucs2s_v2b', 'ifs_rt_rf'), ('ucs2s_plain', 'ifs_rt_rf'), ('fuxi', 'ifs_rt_rf')]
+# IFS real time enters the paired tables as ifs_rt_rf (corrected with the 2019-24 reforecast drift): with only 2025 starts its own leave-one-year-out correction does not exist
 REGIONS = ['global', 'tropics', 'nh_extratropics', 'conus', 'land']
 PART_FIELDS = {'p1d': ['t2m'], 'p1i': ['tp24', 'msl', 'olr'], 'p1z': ['z500'], 'p1u': ['u850', 'u200'], 'p2sfc': ['sst']}
 
@@ -145,7 +145,7 @@ def cmd_tables(cfg, tag, out, pair=None, field=None, draws=1000, what='both'):
     P.set_lsm(cfg)                                   # land / ocean masks of the regions
     out = Path(out)
     (out / 'partial').mkdir(parents=True, exist_ok=True)
-    systems = [s for s in cfg['run_systems'] if s != 'ifs_rt_rf']
+    systems = list(cfg['run_systems'])
     fields = [field] if field else cfg['fields']
     if not pair and what in ('both', 'system'):
         for f in fields:

@@ -77,3 +77,11 @@ systems:
     sources: [monday]
     drift_from: ifs_rf
     missing_fields: [sst, msl]                   # no reforecast em_raw for these fields
+  ifs_rf:                                        # source of the drift of ifs_rt_rf (score directory linked from the 2019-24 run; not scored here)
+    label: IFS reforecasts 2019-24 (model version 2025, 11 members)
+    format: ifs_ecds_grib
+    path: ${root}/runs/bing/ifs_rf/data/{date}
+    members: 11
+    time: 00z
+    sampling_override: {t2m: prev}
+    last: '2024-12-31'
