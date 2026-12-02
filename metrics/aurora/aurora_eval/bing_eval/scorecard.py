@@ -189,7 +189,7 @@ def system_rows(od, system, field, windows=None, regions=None, seed=20261111, gr
 
                 def stat(ix, c=c, cr=cr):
                     return 1 - np.nansum(c[ix]) / np.nansum(cr[ix])
-                full, ci, _ = ST.boot_scalar(stat, len(u), 4, n_draws, seed)
+                full, ci, _ = ST.boot_scalar(stat, len(u), ST.HEADLINE['block'], n_draws, seed)
                 rows.append(dict(system=system, field=field, window=wn, region=rn, metric='crpss', reference=ref, value=full,
                                  ci_lo=ci[0], ci_hi=ci[1], n_starts=len(u),
                                  **{f'v_{p}': stat(np.flatnonzero(m)) if m.any() else np.nan for p, m in per.items()}))
@@ -200,7 +200,7 @@ def system_rows(od, system, field, windows=None, regions=None, seed=20261111, gr
 
                     def rst(ix, a_=a_, cl=cl, D=D):
                         return 1 - np.nanmean(a_[ix]) / (np.nanmean(cl[ix]) + D)
-                    full, ci, _ = ST.boot_scalar(rst, len(u), 4, n_draws, seed)
+                    full, ci, _ = ST.boot_scalar(rst, len(u), ST.HEADLINE['block'], n_draws, seed)
                     rows.append(dict(system=system, field=field, window=wn, region=rn, metric='rpss', reference=ref, value=full,
                                      ci_lo=ci[0], ci_hi=ci[1], n_starts=len(u),
                                      **{f'v_{p}': rst(np.flatnonzero(m)) if m.any() else np.nan for p, m in per.items()}))
