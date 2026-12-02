@@ -280,3 +280,24 @@ New files: `figures/plot_monsoon_v6c.py`, `figures/plot_monsoon_v6d.py` (monsoon
 Also touched outside this folder, only references: the repository `README.md` (section "Aurora evaluation", 3 lines) and path / name pointers in
 `metrics/monsoon/README.md` and `metrics/monsoon/codes/ucs2s_benchmark/{README.md,bias_correct.py,config.py}` (they pointed to `metrics/S41_aurora/s41eval/biascorr.py`).
 `inference/` is unchanged (self-contained and documented in its own three files).
+
+## Update 2026-12-02 (branch `aurora_export_2526`: export of the pre-plot metrics and the 2025-26 period evaluation)
+New code written for this task on top of `dev` (merge commit 16d594c of `aurora_tidy`); existing code changed only by default-off hooks (rows marked "edited"). Everything was run from this checkout
+(the export README and `export_log.json` name the commit). One row per new file; none of it was ported from another repository.
+| File | What | Status |
+|---|---|---|
+| `scripts/make_export.py` | one export script: reads the manifest, copies / converts the listed tables and derived arrays (never member-level fields), writes README.md, SHA256SUMS, export_log.json | new |
+| `configs/export_metrics.yaml` | manifest of the pre-plot export (79 entries: what, dims, systems, starts, members, reference, drift, grading, producer, figures) | new |
+| `configs/export_metrics_period_2025_26.yaml` | manifest of the 2025-26 export (same script) incl. the requirements of AIFS-ENS / FGN forecasts | new |
+| `configs/bing_eval/period_2025_26.yaml` | period config: starts 2025-01-06 … 2026-09-21, systems ucs2s_v2b, ucs2s_plain, fuxi, ifs_rt, ifs_rt_rf (IFS with the 2019-24 reforecast drift), extra periods 2025 / 2026, grading halves, links to the earlier reduce / verification outputs | new |
+| `scripts/bing_period_scores.py` | driver: `setup` (links, tag-local reduce meta), `coverage` (IFS real time per start and field), `tables` (system and paired scores with CI and grades), `merge` | new |
+| `scripts/bing_period_modes.py` | MJO COR / RMSE by lead, skill days with CI, NAO / PNA / AO / SAM for the period from the per-start modes files (drift: LOYO 2025<->2026, IFS: reforecast drift) | new |
+| `scripts/bing_period_reliability.py` | Murphy decomposition of the period counts (re-uses `figures/bing_v6_R_rel.py`) | new |
+| `scripts/pbs/period_2025_26.pbs`, `period_2025_26_finish.pbs`, `period_2025_26_reliability.pbs`, `export_and_period_tables.pbs` | the debug-queue jobs as run (1 node each) | new |
+| `figures/bing_period_figs.py` | figures P01-P09 of the 2025-26 set (palette of 2026-11-24) | new |
+| `tests/test_period_export.py` | synthetic tests of the grading halves / cap, config hooks, reforecast drift, brace patterns, NetCDF round trip, converters, reliability driver, coverage table | new |
+| `aurora_eval/bing_eval/pipeline.py` | `load_config`: optional keys `periods_extra`, `grade_halves`, `grade_min_half_starts` (3 lines + import of `stats`) | edited, default off |
+| `aurora_eval/bing_eval/stats.py` | `HALVES`, `MIN_HALF_N`, `grade_by_halves` (default halves 2019-24 / 2025-26, no cap = unchanged results) | edited, default off |
+| `aurora_eval/bing_eval/scorecard.py` | the four `ST.grade(..., means['2019-24'], means['2025-26'])` calls now call `ST.grade_by_halves(..., means, per)` | edited, same results by default |
+| `aurora_eval/sci/palette.py` | role of `ifs_rt_rf` | edited |
+| `figures/bing_v6_R_counts.py` | option `--score-tag` (read score / reduce / drift from another tag) and the "all members" variant limited to 30 members (k axis 0..30; unchanged for 30 and 11 members) | edited |

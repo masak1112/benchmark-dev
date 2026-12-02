@@ -49,7 +49,7 @@ LEGACY_V5 = PALETTES['legacy_v5']
 LEGACY_V4 = PALETTES['legacy_v4']
 
 KEY_ROLE = {'ucs2s_v2b': 'current', 'ucs2s_plain': 'old', 'ucs2s_sstanom': 'sstanom', 'fuxi': 'fuxi',
-            'ifs': 'ifs', 'ifs_rf': 'ifs', 'ifs_rt': 'ifs', 'ifs_rtgap': 'ifs', 'era5': 'era5', 'ERA5': 'era5'}
+            'ifs': 'ifs', 'ifs_rf': 'ifs', 'ifs_rt': 'ifs', 'ifs_rt_rf': 'ifs', 'ifs_rtgap': 'ifs', 'era5': 'era5', 'ERA5': 'era5'}
 # the same by display label (labels used in the score tables)
 LABEL_ROLE = {'UC-S2S': 'current', 'UC-S2S v2b': 'current', 'UC-S2S (fixed inputs)': 'current', 'UC-S2S plain': 'old',
               'UC-S2S (old inputs)': 'old', 'UC-S2S SST-anomaly': 'sstanom', 'FuXi-S2S': 'fuxi', 'IFS': 'ifs', 'IFS reforecast': 'ifs',

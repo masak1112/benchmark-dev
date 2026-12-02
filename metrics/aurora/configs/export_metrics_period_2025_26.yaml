@@ -1,0 +1,341 @@
+readme_header: "# period_2025_26 — separate evaluation of the 2025–26 starts (UC-S2S fixed / old inputs, FuXi-S2S, IFS real-time ENS)\n\nMade {made} on Aurora from branch `{branch}` of github.com/masak1112/benchmark-dev, commit\
+  \ `{commit}` (config `metrics/aurora/configs/bing_eval/period_2025_26.yaml`,\nscripts `scripts/bing_period_scores.py`, `bing_period_modes.py`, `bing_period_reliability.py`, `bing_eval.py`, `make_export.py`; PBS: `scripts/pbs/period_2025_26.pbs`,\
+  \ `scripts/pbs/export_and_period_tables.pbs`).\nSame layout and conventions as the parent README (`../README.md`: windows, regions, references, fair CRPS, bootstrap, grades, time axes); what is different here:\n- **Starts:**\
+  \ the 90 Monday starts 2025-01-06 … 2026-09-21 at 00 UTC, scored as their own period (not pooled with 2019–24). 2026-09-28 is excluded: ERA5 is staged to 2026-11-02/03 only, the 42-day windows of that start end 2026-11-09.\n\
+  \  Per-system starts: UC-S2S fixed inputs 90, UC-S2S old inputs 90, FuXi 90 (raw scores); the **drift-corrected scores use 84 of them**: the six starts 2025-10-27 … 2025-12-01 have no 2026 start within ±30 days of calendar\
+  \ date, so the 2025↔2026 correction does not exist for them; **IFS real time: 35 starts, all in 2025** (2025-01-06 … 2025-07-28 and 2025-12-01 … 2025-12-29; none in 2026), see `coverage/`.\n  IFS fields: t2m, tp24, msl,\
+  \ olr for all 35 starts; z500, u850, u200 for 26 starts (Jan–May and Dec); **sst was not downloaded**.\n- **Systems and members:** UC-S2S 30 members, FuXi 30, IFS real-time ENS 101 members (ECDS `s2s-forecasts`, control\
+  \ + 100 perturbed; the product is the operational real-time extended-range ENS, **not** the 2019–24 reforecast product).\n  IFS: ensemble-mean statistics (ACC, RMSE, spread, MJO, indices) use the first 11 members (the 11-member\
+  \ subsample, as for the reforecast comparison); the fair CRPS uses all 101 (rows with `members` = 101); scores with `members` = 11 are means over 10 random 11-member draws.\n  Reliability counts: variant \"11\" = members\
+  \ 0–10, variant \"all\" = the first 30 members.\n- **Drift correction:** main = leave-one-year-out **2025 ↔ 2026** (training = the other year's starts of the period within ±30 days of calendar date), for every system that\
+  \ has both years. **For IFS real time this is impossible** (no 2026 start: a 2025 start has no other year to train on), so system `ifs_rt` is scored raw only and the corrected IFS rows are system **`ifs_rt_rf`** = the same\
+  \ forecasts corrected with the 2019–24 IFS reforecast drift (±30 days of calendar date; operational practice). The MJO / index tables follow the same rule.\n  **Caution:** a two-year LOYO is noisy (each year is corrected\
+  \ with a single other year); the MJO skill of the AI systems is lower after this correction than raw (see `modes/`), so look at `raw` and `dc` side by side.\n- **Grading:** as the parent README, but the halves are **2025\
+  \ vs 2026** and a half with fewer than **20 starts caps the grade at \"suggestive\"** (so IFS real-time grades can never be \"robust\"; the n of every comparison is in the tables).\n  Paired tables are on the starts both\
+  \ systems have (columns `n_starts`, `a_sys`, `b_sys`, `a`, `b` = CRPSS of each system on those starts); comparisons with IFS real time use its 18–35 starts, AI-only comparisons ~90.\n- **Not available for these starts on\
+  \ Aurora:** AIFS-ENS and FGN (see the requirements at the end of this file).\n"
+readme_footer: '
+
+  ## What AIFS-ENS and FGN forecasts need in order to be scored on the same footing with this code (nothing was downloaded)
+
+  Everything is scored by `aurora_eval.bing_eval` (config-driven readers: `data.py`, formats `netcdf_generic`, `ucs2s_h25`, `fuxi_h25`, `ifs_ecds_grib`). For a new system add a block to `configs/bing_eval/period_2025_26.yaml`
+  (`systems:`) with `format: netcdf_generic`, `path` template, `members`, `time: 00z`, and a `var_map`; nothing else changes.
+
+  - **Start dates:** the 90 Mondays 2025-01-06 … 2026-09-21 (list: `runs/bing/starts/starts.csv`, rows with start ≥ 2025-01-01; initialisation 00 UTC). The same dates for the 2019–24 comparison are the 307 IFS-reforecast-matched
+  starts of that file if a hindcast set exists.
+
+  - **Members:** all available (AIFS-ENS 50 + control, FGN the released ensemble size); at least 11 for the ensemble-mean statistics, ≥ 30 preferred; the fair CRPS corrects for the member count.
+
+  - **Lead convention:** daily steps, lead 0 … 45 days (at least 1 … 42 for the windows w1 … w6, w34, w56; 1 … 45 for MJO / spectra), lead k valid at start + k days. Instantaneous fields = the 00 UTC state of day start + k.
+  Accumulated or flux fields (total precipitation, OLR) = the 24 h ending at 00 UTC of start + k (i.e. the step k−1 → k). 2 m temperature and SST may be either the 00 UTC state or the daily mean; say which (it sets the verification
+  sampling: `00z` state, `prev` = 24 h ending, `day` = calendar-day mean).
+
+  - **Fields and units (file variable → quantity):** `t2m` 2 m temperature [K]; `tp24` total precipitation of the 24 h [m, converted ×1000 to mm day⁻¹]; `z500` geopotential at 500 hPa [m² s⁻², not height]; `u850`, `u200` zonal
+  wind at 850 and 200 hPa [m s⁻¹] (if 200 hPa is missing, 150 and 250 hPa are interpolated log-p, weight 0.437 on 150 hPa); `msl` mean sea level pressure [Pa]; `sst` sea surface temperature [K] (optional: IFS has none); `olr`
+  top net thermal radiation [W m⁻², negative = outgoing, as ECMWF/UC-S2S files; `olr_sign: 1` if the file already holds positive-up OLR] (needed for MJO / ITCZ / waves). For the MJO also u850, u200 and OLR every day to lead
+  45. For the vertical-profile / QBO / vortex diagnostics: u, t, z on pressure levels (5 … 1000 hPa, optional).
+
+  - **Grid:** a regular latitude–longitude grid, either the 1.5° WeatherBench2 grid (121 × 240, lat −90…90 or 90…−90, lon 0…358.5) or the 1° grid 180 × 360 (lat −89.5…89.5), which the reader remaps conservatively to 1.5°;
+  a reduced Gaussian grid must be interpolated to one of these first. Latitude order is detected from the file.
+
+  - **File layout:** one NetCDF file per start and member, e.g. `<root>/<system>/<YYYYMMDD>/m<MM>.nc` (any template with `{date}`, `{member}`, `{year}`), dims `[lead, lat, lon]` per variable, plus a `time` coordinate (CF units
+  `days since <start date>`) or an integer `lead_day` variable (the reader uses either), float32; missing leads are not allowed inside a window (the window mean is then NaN).
+
+  - **ERA5 verification and climatology are already on Aurora** for all these starts (`data/era5_bing_1p5`, 1991–2020 references); the forecasts only need to be on the same start dates and leads. The leave-one-year-out drift
+  correction needs the 2025 and 2026 starts of the same system; for a system with a single year use `drift_from:` another set (e.g. its own 2019–24 hindcast).
+
+  '
+entries:
+- id: p_scores
+  family: scores
+  conv: copy
+  optional: false
+  srcs: []
+  dst: scores_period_2025_26.csv
+  params:
+    pairs:
+    - - period_2025_26/scores.csv
+      - scores_period_2025_26.csv
+  what: 'Long table of every score of the period run (all fields, regions, windows, seasons, raw and dc): the `scores.csv` written by `bing_eval.py collect` for the tag `period_2025_26`.'
+  dims_units: columns system, variable, grid (g15), period (2025-26 | 2025 | 2026 | pooled = same set | 2019-24 empty), season (all|DJF|MAM|JJA|SON), region, window, correction (raw|dc), members (11|30|101), reference (|fixed|trend),
+    metric (crps, crps_clim, crpss, crpss_inflated, rpss, rmse, bias, spread, ssr, acc, acc_pattern, inflation_factor), value, n_starts, sampling
+  systems: 'ucs2s_v2b, ucs2s_plain, fuxi, ifs_rt (raw; dc rows empty: no 2026 start), ifs_rt_rf (dc: reforecast drift); ifs_rf is not scored here (used only as drift source)'
+  starts: 'n_starts column: 89–90 for the AI systems, 18–35 for IFS (field dependent), period 2025-01-06 … 2026-09-21'
+  members: 30 (AI), 101 and 11 (IFS)
+  reference: fixed and trend (1991–2020 30-member ERA5 ensembles)
+  drift: raw, and dc = LOYO 2025<->2026 (AI) / 2019-24 reforecast drift (ifs_rt_rf)
+  grading_rule: none (grades are in paired_scores.csv)
+  producer: scripts/bing_eval.py tasks/run/collect --config configs/bing_eval/period_2025_26.yaml --tag period_2025_26 (scripts/pbs/period_2025_26.pbs)
+- id: p_system
+  family: skill
+  conv: copy
+  optional: false
+  srcs: []
+  dst: system_scores.csv
+  params:
+    pairs:
+    - - period_2025_26/tables/system_scores.csv
+      - system_scores.csv
+  what: CRPSS and tercile RPSS per system, field, window, region and reference with block-bootstrap CI, from the per-start region means (dc). One row per system x field x window x region x metric x reference.
+  dims_units: 'columns system, field, window, region (global, tropics, nh_extratropics, conus, land), metric (crpss|rpss), reference, value, ci_lo, ci_hi, n_starts, v_<period> (value on that sub-period: 2025, 2026, 2025-26,
+    ...), members_scored'
+  systems: ucs2s_v2b, ucs2s_plain, fuxi, ifs_rt_rf
+  starts: each system on its own starts of the period (n_starts)
+  members: 30; IFS 101 (fair CRPS)
+  reference: fixed, trend
+  drift: 'dc (LOYO 2025<->2026; IFS: reforecast drift)'
+  grading_rule: CI = 95 % moving-block bootstrap over starts (block 4, 1,000 draws, seed 20261111); no grade (see paired_scores.csv)
+  producer: scripts/bing_period_scores.py tables --what system (scorecard.system_rows)
+- id: p_paired
+  family: skill
+  conv: copy
+  optional: false
+  srcs: []
+  dst: paired_scores.csv
+  params:
+    pairs:
+    - - period_2025_26/tables/paired_scores.csv
+      - paired_scores.csv
+  what: Paired differences A − B (CRPSS, tercile RPSS, centred ACC) on the starts both systems have, with CI and grade, for UC-S2S fixed − old inputs / − FuXi / − IFS real time, old − IFS, FuXi − IFS and the drift check IFS
+    (reforecast drift) − IFS (raw).
+  dims_units: columns field, window, a_sys, b_sys, n_starts (common starts), same_verif, region, metric (crpss|rpss|acc), reference, a, b (the two systems on the common starts), diff, ci_lo, ci_hi, diff_<period> (2025, 2026,
+    2025-26, ...), grade (robust|suggestive|noise), status (exploratory)
+  systems: see a_sys / b_sys
+  starts: 'common starts of each pair (n_starts): AI-only ~90, with IFS real time 18–35'
+  members: 30 vs 101 (IFS fair CRPS) / 11 (ACC)
+  reference: fixed, trend
+  drift: dc
+  grading_rule: 95 % moving-block bootstrap (block 4, 1,000 draws, seed 20261111); robust = CI excludes 0 and the 2025 and 2026 means have the CI sign; capped at suggestive when a half has < 20 starts; noise = CI includes
+    0
+  producer: scripts/bing_period_scores.py tables --what paired (scorecard.paired_rows)
+- id: p_perstart
+  family: skill
+  conv: perstart_copy
+  optional: false
+  srcs: []
+  dst: perstart/
+  params:
+    systems:
+      ucs2s_v2b: period_2025_26/score
+      ucs2s_plain: period_2025_26/score
+      fuxi: period_2025_26/score
+      ifs_rt: period_2025_26/score
+      ifs_rt_rf: period_2025_26/score
+    fields:
+    - t2m
+    - tp24
+    - z500
+    - u850
+    - olr
+    - sst
+    - u200
+    - msl
+    dst_dir: perstart
+  what: Per-start region-mean scores of the period run (fair CRPS, reference CRPS, squared error, variance, bias, tercile RPS, rank histograms, w34 reliability counts) as in the parent export, raw and dc.
+  dims_units: 'see parent README (skill/perstart): start x window(8) x region(7)'
+  systems: ucs2s_v2b, ucs2s_plain, fuxi, ifs_rt, ifs_rt_rf
+  starts: per-system starts of the period
+  members: 30 / 101
+  reference: fixed, trend
+  drift: raw and dc
+  grading_rule: none
+  producer: scripts/bing_eval.py run --task score:<system>:<field>:g15:<raw|dc>
+- id: p_maps
+  family: skill
+  conv: maps_crpss
+  optional: false
+  srcs: []
+  dst: maps/
+  params:
+    systems:
+      ucs2s_v2b: period_2025_26/score
+      ucs2s_plain: period_2025_26/score
+      fuxi: period_2025_26/score
+      ifs_rt_rf: period_2025_26/score
+    fields:
+    - t2m
+    - tp24
+    - z500
+    - u850
+    - olr
+    - sst
+    vars:
+    - crpss_fixed_dc
+    - crpss_trend_dc
+    subsets:
+    - 2025-26|all
+    dst_dir: maps
+  what: CRPSS maps (dc, both references) of the period, weeks 1-6, w34, w56.
+  dims_units: crpss_<ref>_dc[system, subset, window, lat, lon], dimensionless, lat 90…-90
+  systems: ucs2s_v2b, ucs2s_plain, fuxi, ifs_rt_rf
+  starts: per-system starts of the period
+  members: 30 / 101
+  reference: fixed, trend
+  drift: dc
+  grading_rule: none
+  producer: scripts/bing_eval.py run --task score:… (maps_dc.nc)
+- id: p_cov_start
+  family: coverage
+  conv: copy
+  optional: false
+  srcs: []
+  dst: ifs_rt_coverage_by_start.csv
+  params:
+    pairs:
+    - - period_2025_26/tables/ifs_rt_coverage_by_start.csv
+      - ifs_rt_coverage_by_start.csv
+  what: 'IFS real-time coverage per start: GRIB parts downloaded (runs/bing/ifs/data), field-wise downloaded / reduced flags and the member count.'
+  dims_units: 'one row per start of the period (90): start, parts_downloaded, reduced, members, <field>_downloaded, <field>_reduced'
+  systems: ifs_rt
+  starts: 90 Mondays (35 downloaded)
+  members: '101'
+  reference: n/a
+  drift: n/a
+  grading_rule: none
+  producer: scripts/bing_period_scores.py coverage
+- id: p_cov_field
+  family: coverage
+  conv: copy
+  optional: false
+  srcs: []
+  dst: ifs_rt_coverage_by_field.csv
+  params:
+    pairs:
+    - - period_2025_26/tables/ifs_rt_coverage_by_field.csv
+      - ifs_rt_coverage_by_field.csv
+  what: 'IFS real-time coverage per field: starts in period, downloaded, reduced and scoreable, per year.'
+  dims_units: field, starts_in_period, downloaded, reduced_and_scoreable, scoreable_2025, scoreable_2026
+  systems: ifs_rt
+  starts: '90'
+  members: '101'
+  reference: n/a
+  drift: n/a
+  grading_rule: none
+  producer: scripts/bing_period_scores.py coverage
+- id: p_mjo
+  family: modes
+  conv: copy
+  optional: false
+  srcs: []
+  dst: mjo/
+  params:
+    pairs:
+    - - period_2025_26/tables/mjo_by_lead_2025_26.csv
+      - mjo/
+    - - period_2025_26/tables/mjo_w34_summary_2025_26.csv
+      - mjo/
+    - - period_2025_26/tables/mjo_skill_days_2025_26.csv
+      - mjo/
+  what: MJO (RMM) COR / RMSE / amplitude and phase error by lead (rows with lead = day), the weeks 3-4 summary (lead = w34) and skill days with bootstrap CI, for the 2025-26 starts. RMM EOFs / normalisation 1979–2018 (see
+    the RMM export).
+  dims_units: 'columns system, members (30|11), correction (raw|dc), period, group (all|active|inactive|phase groups|season), lead, cor, rmse, amp_err, phase_err, n; skill days: skill_day, ci_lo, ci_hi, n'
+  systems: ucs2s_v2b, ucs2s_plain, fuxi, ifs_rt (raw), ifs_rt_rf (dc)
+  starts: UC-S2S/FuXi 82–90 (starts with a complete 120-day ERA5 window and 45-day forecast), IFS 18 (valid RMM)
+  members: RMM ensemble mean of 30 and of 10 random 11-member draws; IFS first 11
+  reference: ERA5 RMM, EOFs 1979–2018
+  drift: 'raw, and dc = LOYO 2025<->2026 on the lead-dependent ensemble-mean RMM error (IFS: 2019–24 reforecast drift)'
+  grading_rule: 'skill-day CI: moving-block bootstrap over starts (block 4, 1,000 draws, seed 1); no grades'
+  producer: scripts/bing_period_modes.py
+- id: p_tele
+  family: modes
+  conv: copy
+  optional: false
+  srcs: []
+  dst: tele/
+  params:
+    pairs:
+    - - period_2025_26/tables/tele_scores_2025_26.csv
+      - tele/
+  what: 'NAO / PNA / AO / SAM weekly indices: COR, RMSE, spread and CRPSS of the ensemble mean per window and season group (all, DJF, ...), with a bootstrap CI of the correlation.'
+  dims_units: columns system, index, correction, period, group, window, n, members, cor30, cor30_ci_lo, cor30_ci_hi, cor11, rmse30, spread30, crps, crps_clim, crpss
+  systems: ucs2s_v2b, ucs2s_plain, fuxi, ifs_rt (raw), ifs_rt_rf (dc)
+  starts: all 2025-26 starts; DJF n = 20–21 (AI), 13 (IFS)
+  members: '30 slots (IFS: first 30 of 101)'
+  reference: ERA5 indices, standardised by the 1979–2018 std; CRPSS vs the 1991–2020 same-window climatology
+  drift: 'raw, dc (LOYO 2025<->2026; IFS: reforecast drift)'
+  grading_rule: 'CI of the correlation: block bootstrap (block 4, 1,000 draws, seed 1); exploratory (small n)'
+  producer: scripts/bing_period_modes.py
+- id: p_rel_counts
+  family: ensemble
+  conv: rel_counts
+  optional: false
+  srcs: []
+  dst: reliability/
+  params:
+    systems:
+    - ucs2s_v2b
+    - ucs2s_plain
+    - fuxi
+    - ifs_rt_rf
+    fields:
+    - t2m
+    - tp24
+    src_dir: period_2025_26/work/reliability_counts
+  what: Member-count histograms for reliability diagrams and Murphy terms (tercile and 10 % / 90 % events, weeks 3-4 and 5-6; regions global, tropics, land), 2025-26 starts, drift-corrected.
+  dims_units: counts[start, variant, window, ref, event, region, k, stat]; see the parent README (ensemble/reliability)
+  systems: ucs2s_v2b, ucs2s_plain, fuxi, ifs_rt_rf
+  starts: per-system starts of the period
+  members: 'variant 0 = members 0–10, variant 1 = first 30 (IFS: first 30 of 101)'
+  reference: fixed, trend
+  drift: dc
+  grading_rule: none
+  producer: figures/bing_v6_R_counts.py run --score-tag period_2025_26
+- id: p_rel_terms
+  family: ensemble
+  conv: copy
+  optional: false
+  srcs: []
+  dst: reliability/reliability_terms_2025_26.csv
+  params:
+    pairs:
+    - - period_2025_26/tables/reliability_terms_2025_26.csv
+      - reliability/
+  what: Murphy decomposition (BS, REL, RES, UNC, BSS_D with 95 % CI) of the same events, on the common starts of the AI systems (`ai_only`) and with IFS real time (`with_ifs_rt`).
+  dims_units: columns system, field, window, region, event, reference, members, n_starts, BS, REL, RES, UNC, obar, BSS_D_ref_pc, *_lo/_hi (95 % CI), resolution_check, start_set
+  systems: ucs2s_v2b, ucs2s_plain, fuxi, ifs_rt_rf
+  starts: common starts of the set (AI-only ~90, with IFS 18–35)
+  members: 11 and 30
+  reference: fixed, trend
+  drift: dc
+  grading_rule: none
+  producer: scripts/bing_period_reliability.py
+- id: p_drift
+  family: skill
+  conv: copy
+  optional: false
+  srcs: []
+  dst: crpss_by_drift_choice.csv
+  params:
+    pairs:
+    - - period_2025_26/tables/crpss_by_drift_choice.csv
+      - crpss_by_drift_choice.csv
+  what: 'CRPSS of the 2025-26 starts (globe, both references, windows w1 … w6, w34, w56, all fields) under three drift choices: no correction, LOYO 2025<->2026 (main of this evaluation, trained on one other year), and the
+    leave-one-year-out drift trained on all other years 2019–26 (the 2025-26 rows of the 2019–26 runs); IFS real time: raw and the 2019–24 reforecast drift.'
+  dims_units: 'columns system, variable, window, reference, crpss_raw (n_raw), crpss_dc_this_run (n_dc_this_run; LOYO 2025<->2026, IFS: reforecast drift), crpss_dc_loyo_2019_26 (n_dc_loyo_2019_26; AI systems only), dc_this_run_means'
+  systems: ucs2s_v2b, ucs2s_plain, fuxi, ifs_rt / ifs_rt_rf
+  starts: n columns (raw 90 / dc 84 for the AI systems because dc needs a training start; IFS 26–35)
+  members: 30 / 101
+  reference: fixed, trend
+  drift: see columns
+  grading_rule: none
+  notes: 'The two-year LOYO lowers the AI-system CRPSS by roughly 0.1–0.2 relative to the 2019–26 LOYO at weeks 3–6: a one-year training set for the drift is noisy. Read the main results with this in mind.'
+  producer: scripts/bing_period_scores.py drift-check
+- id: p_captions
+  family: docs
+  conv: copy
+  optional: false
+  srcs: []
+  dst: ''
+  params:
+    pairs:
+    - - v1.5/slides_2526/captions_2526.md
+      - ./
+  what: Figure captions and numbers of the 2025-26 figure set (figures/bing_period_figs.py).
+  dims_units: markdown
+  systems: '-'
+  starts: '-'
+  members: '-'
+  reference: '-'
+  drift: '-'
+  grading_rule: '-'
+  producer: figures/bing_period_figs.py

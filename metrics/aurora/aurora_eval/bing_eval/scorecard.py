@@ -124,7 +124,7 @@ def paired_rows(od, sys_a, sys_b, field, windows=None, regions=None, seed=202611
                 full, c, _ = ST.boot_scalar(stat, n, H['block'], n_draws, seed)
                 rows.append(dict(base, region=rn, metric='crpss', reference=ref, a=1 - np.nansum(ca) / np.nansum(cra),
                                  b=1 - np.nansum(cb) / np.nansum(crb), diff=full, ci_lo=c[0], ci_hi=c[1],
-                                 **{f'diff_{p}': v for p, v in means.items()}, grade=ST.grade(c, means['2019-24'], means['2025-26']),
+                                 **{f'diff_{p}': v for p, v in means.items()}, grade=ST.grade_by_halves(c, means, per),
                                  status=_status(sys_a, sys_b, wn, 'crpss')))
                 if rpss and f'rps_{ref}_dc' in sa['ps'] and f'rps_{ref}_dc' in sb['ps']:
                     ra_ = sa['ps'][f'rps_{ref}_dc'].values[ia, w, j].astype(np.float64)
@@ -140,7 +140,7 @@ def paired_rows(od, sys_a, sys_b, field, windows=None, regions=None, seed=202611
                     rows.append(dict(base, region=rn, metric='rpss', reference=ref,
                                      a=1 - np.nanmean(ra_) / (np.nanmean(rca) + Da), b=1 - np.nanmean(rb_) / (np.nanmean(rcb) + Db),
                                      diff=full, ci_lo=c[0], ci_hi=c[1], **{f'diff_{p}': v for p, v in means.items()},
-                                     grade=ST.grade(c, means['2019-24'], means['2025-26']), status=_status(sys_a, sys_b, wn, 'rpss')))
+                                     grade=ST.grade_by_halves(c, means, per), status=_status(sys_a, sys_b, wn, 'rpss')))
                 mk = K.masks(grid)[rn]
                 fa, fb, oa, ob = ema - Ca, emb - Cb, Oa - Ca, Ob - Cb
                 r = paired_acc_diff2(fa, oa, fb, ob, mk, grid, H['block'], n_draws, seed)
@@ -150,7 +150,7 @@ def paired_rows(od, sys_a, sys_b, field, windows=None, regions=None, seed=202611
                     means[p] = paired_acc_diff2(fa[ix], oa[ix], fb[ix], ob[ix], mk, grid, n_draws=1)['diff'] if ix.size >= 3 else np.nan
                 rows.append(dict(base, region=rn, metric='acc', reference=ref, a=r['a'], b=r['b'], diff=r['diff'], ci_lo=r['ci'][0],
                                  ci_hi=r['ci'][1], **{f'diff_{p}': v for p, v in means.items()},
-                                 grade=ST.grade(r['ci'], means['2019-24'], means['2025-26']), status=_status(sys_a, sys_b, wn, 'acc')))
+                                 grade=ST.grade_by_halves(r['ci'], means, per), status=_status(sys_a, sys_b, wn, 'acc')))
             if nino34 and field == H['nino34']['field']:
                 mk = ST.box_mask(H['nino34']['box'], grid)
                 xa, xb = K.amean(ema - Ca, mk, grid), K.amean(emb - Cb, mk, grid)
@@ -163,7 +163,7 @@ def paired_rows(od, sys_a, sys_b, field, windows=None, regions=None, seed=202611
                 rows.append(dict(base, field='nino34', region='nino34', metric='acc', reference=ref,
                                  a=float(np.corrcoef(xa, xoa)[0, 1]), b=float(np.corrcoef(xb, xob)[0, 1]), diff=full, ci_lo=c[0],
                                  ci_hi=c[1], **{f'diff_{p}': v for p, v in means.items()},
-                                 grade=ST.grade(c, means['2019-24'], means['2025-26']),
+                                 grade=ST.grade_by_halves(c, means, per),
                                  status='pre-registered' if _status(sys_a, sys_b, wn, 'acc') == 'pre-registered' else 'exploratory'))
         log(f'{sys_a} vs {sys_b} {field} {wn}: {n} starts')
     return rows
