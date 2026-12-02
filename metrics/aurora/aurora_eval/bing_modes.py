@@ -68,8 +68,8 @@ BAND = 15.0
 FIRST = {'default': date(1991, 1, 1), 'mjo': date(1979, 1, 1), 'z500': date(1979, 1, 1)}
 CLIM_BASE = (1991, 2020)
 EOF_YEARS = (1979, 2018)
-SAMPLING = {'ucs2s_sstanom': '00z', 'ucs2s_plain': '00z', 'ucs2s_v2b': '00z', 'fuxi': 'day', 'ifs': 'ifs', 'ifs_rf': 'ifs', 'ifs_rt': 'ifs'}   # 'ifs': states 00 UTC, 2t/sst/fluxes (D-1, D]
-SYSTEM_LABEL = {'ucs2s_sstanom': 'UC-S2S SST-anomaly', 'ucs2s_plain': 'UC-S2S plain', 'ucs2s_v2b': 'UC-S2S v2b', 'fuxi': 'FuXi-S2S', 'ifs': 'IFS',
+SAMPLING = {'ucs2s_sstanom_v2c': '00z', 'ucs2s_multicond_v2c': '00z', 'ucs2s_sstanom': '00z', 'ucs2s_plain': '00z', 'ucs2s_v2b': '00z', 'fuxi': 'day', 'ifs': 'ifs', 'ifs_rf': 'ifs', 'ifs_rt': 'ifs'}   # 'ifs': states 00 UTC, 2t/sst/fluxes (D-1, D]
+SYSTEM_LABEL = {'ucs2s_sstanom_v2c': 'UC-S2S SST-anomaly fixed inputs', 'ucs2s_multicond_v2c': 'UC-S2S multi-condition fixed inputs', 'ucs2s_sstanom': 'UC-S2S SST-anomaly', 'ucs2s_plain': 'UC-S2S plain', 'ucs2s_v2b': 'UC-S2S v2b', 'fuxi': 'FuXi-S2S', 'ifs': 'IFS',
                 'ifs_rf': 'IFS reforecasts 2019-24 (11 members)', 'ifs_rt': 'IFS real-time 2025-26 (101 members)'}
 NINO34 = (-5.0, 5.0, 190.0, 240.0)
 SEASONS = {'DJF': (12, 1, 2), 'MAM': (3, 4, 5), 'JJA': (6, 7, 8), 'SON': (9, 10, 11)}
@@ -920,9 +920,12 @@ def extract_start(system, init: date, files, out_path: Path, log=print):
 
 
 HC_V2 = Path(os.environ.get('BING_HC_V2', '/lus/flare/projects/S2Storm/s2storm/runs/bing/hc_v2'))
+HC_V2C = Path(os.environ.get('AURORA_HC_V2C', '/lus/flare/projects/S2Storm/s2storm/runs/bing/hc_v2c'))
 # (root, sub, run-name prefix); ucs2s_v2b = plain UC-S2S with corrected inputs (run names S41b_plain_<date>, root hc_v2)
 UC_SUB = {'ucs2s_sstanom': (BS.HC, 'sstanom/S2S_SSTANOM', 'S41u_sstanom'), 'ucs2s_plain': (BS.HC, 'plain/S2S', 'S41u_plain'),
-          'ucs2s_v2b': (HC_V2, 'plain/S2S', 'S41b_plain')}
+          'ucs2s_v2b': (HC_V2, 'plain/S2S', 'S41b_plain'),
+          # conditioning v2c (hc_v2c, fixed inputs, 11 members; run names S41c_<model>_<date>)
+          'ucs2s_sstanom_v2c': (HC_V2C, 'sstanom/S2S_SSTANOM', 'S41c_sstanom'), 'ucs2s_multicond_v2c': (HC_V2C, 'multicond/S2S_MULTICOND', 'S41c_multicond')}
 NATIVE_DOMAIN = {'sst': 'sea', 'swvl1': 'land', 'stl1': 'land'}   # mask fix of bing-eval 4b9a4ea (v1.5): NaN outside the ERA5 domain before the remap
 NATIVE_MASKS = os.environ.get('BING_NATIVE_MASKS', '/lus/flare/projects/S2Storm/s2storm/data/era5_bing_1p5/ucs2s_1deg_masks.npz')
 

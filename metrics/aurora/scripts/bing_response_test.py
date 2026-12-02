@@ -137,6 +137,7 @@ def main(argv=None):
     p.add_argument("--b", default="ucs2s_plain")
     p.add_argument("--out", required=True)
     p.add_argument("--fields", nargs="+", default=FIELDS)
+    p.add_argument("--block", type=int, default=4, help="bootstrap block in starts (default 4; 2 for the every-second-start subsets)")
     a = p.parse_args(argv)
     rows = []
     P_cache = {}
@@ -161,7 +162,7 @@ def main(argv=None):
             Eo = win(O[iv], w) - win(C[iv], w)
             for rg, (lo, hi) in REG.items():
                 r, slope = pattern_r(D, P, lo, hi)
-                g = grade_stat(r, years)
+                g = grade_stat(r, years, block=a.block)
                 re, _ = pattern_r(Eo, P, lo, hi)
                 rows.append(dict(field=f, window=w, region=rg, **g, slope_per_K=float(np.nanmean(slope)),
                                  era5_r_context=float(np.nanmean(re)), a=a.a, b=a.b))
