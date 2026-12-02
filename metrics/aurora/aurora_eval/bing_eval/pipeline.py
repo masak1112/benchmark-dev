@@ -50,6 +50,9 @@ def load_config(path, overrides=None):
     if cfg.get('grade_halves'):
         ST.HALVES = tuple(str(x) for x in cfg['grade_halves'])
     ST.MIN_HALF_N = int(cfg.get('grade_min_half_starts', 0))
+    # start-subset evaluations (configs/bing_eval/conditioning_v2c.yaml): bootstrap block length in starts (default 4 = ~4 weeks of weekly starts)
+    if cfg.get('bootstrap_block'):
+        ST.HEADLINE['block'] = int(cfg['bootstrap_block'])
     return cfg
 
 
@@ -94,6 +97,10 @@ def system_starts(cfg, system):
     st = D.list_starts(cfg['starts_csv'], cfg.get('first', '2019-01-01'), cfg.get('last', '2026-12-31'))
     if sc.get('first') or sc.get('last'):
         st = [s for s in st if str(s) >= sc.get('first', '0') and str(s) <= sc.get('last', '9')]
+    if cfg.get('starts_subset'):    # only the starts listed (column ``start``) in this CSV, for every system (conditioning_v2c: every second start)
+        import csv as _csv2
+        sub = {r['start'] for r in _csv2.DictReader(open(cfg['starts_subset']))}
+        st = [s for s in st if str(s) in sub]
     if sc.get('sources'):           # restrict to rows of starts.csv whose ``source`` column is listed (e.g. [monday] for IFS real time)
         import csv as _csv
         src = {r['start']: r['source'] for r in _csv.DictReader(open(cfg['starts_csv']))}

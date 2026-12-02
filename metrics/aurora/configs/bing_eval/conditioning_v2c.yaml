@@ -1,0 +1,91 @@
+# Conditioning v2c: plain vs SST-anomaly vs multi-condition UC-S2S, all with the fixed inputs (aurora_bundle_v6), on every second start of starts.csv (201 starts),
+# members 0-10 for every UC-S2S system (members_use 11), plus context systems scored only on the subset starts they share (brief 2026-12-02).
+# Same package, scores, drift correction (leave-one-year-out, +-30 days, per system on its own scored starts) and grading as the 2019-26 runs; what differs:
+# `starts_subset` (only the listed starts), `members_use: 11`, `bootstrap_block: 2` (blocks of 2 subset starts = about 4 weeks).
+# Run: scripts/bing_conditioning_scores.py setup | tables ; scoring through scripts/bing_eval.py (tag conditioning_v2c). Paths: ${root} is substituted.
+site: aurora
+root: /lus/flare/projects/S2Storm/s2storm
+python: /opt/aurora/26.181.0/frameworks/aurora_frameworks-2026.1.0/bin/python3
+out_root: ${root}/runs/bing/eval
+starts_csv: ${root}/runs/bing/starts/starts.csv
+starts_subset: ${root}/runs/bing/hc_v2c/starts_subset.csv
+first: '2019-01-01'
+last: '2026-09-21'              # 2026-09-28 is not in the subset (no baseline run)
+fields: [t2m, tp24, z500, sst, olr, u850, u200, msl]
+grids: [g15]
+n_draws: 10                     # random 11-member draws (every system has <= 11 members in use, so no sub-sampling happens)
+bootstrap_block: 2
+run_systems: [ucs2s_v2b, ucs2s_sstanom_v2c, ucs2s_multicond_v2c, ucs2s_plain, ucs2s_sstanom, fuxi, ifs_rf]
+est_s: {reduce: 300, verif: 3000, score: 900}
+
+verification:
+  source: store
+  store: ${root}/data/era5_bing_1p5
+  lsm: ${root}/data/era5_bing_1p5/lsm.npy
+climatology:
+  member_years: [1991, 2020]
+  stage_dirs: [${root}/data/clim_trend/stage, ${root}/data/clim_trend_bing/stage, ${root}/data/clim_trend_bing_v1/stage]
+  trend_dirs: [${root}/data/clim_trend, ${root}/data/clim_trend_bing, ${root}/data/clim_trend_bing_v1]
+
+# existing outputs are linked into <out_root>/<tag>/ (symlink = read only); nothing existing is modified
+link_from:
+  reduce_symlink: {ucs2s_v2b: eval/v2b/work/reduce/ucs2s_v2b, ucs2s_plain: eval/v2b/work/reduce/ucs2s_plain, ucs2s_sstanom: eval/v2b/work/reduce/ucs2s_sstanom,
+                   fuxi: eval/v2b/work/reduce/fuxi, ifs_rf: eval/ifs/work/reduce/ifs_rf}
+  reduce_meta_rebuild: [ucs2s_plain, ucs2s_sstanom]     # their meta files list only [sst, swvl1] (later re-reduce); see bing_period_scores.rebuild_meta
+  verif_symlink: eval/ifs/work/verif                    # 00z / day / prev samplings of every field, all 404 starts
+
+systems:
+  ucs2s_v2b:
+    label: UC-S2S plain, fixed inputs (v2b; members 0-10)
+    format: ucs2s_h25
+    path: ${root}/runs/bing/hc_v2/plain/S2S/S41b_plain_{date}/predictions/pangu_plasim_S41b_plain_{date}_24h_45step_{date}00_ens_{member}_h25.nc
+    members: 30
+    members_use: 11
+    time: 00z
+  ucs2s_sstanom_v2c:
+    label: UC-S2S SST-anomaly, fixed inputs (rollout ckpt 650, persistent SST anomaly; members 0-10)
+    format: ucs2s_h25
+    path: ${root}/runs/bing/hc_v2c/sstanom/S2S_SSTANOM/S41c_sstanom_{date}/predictions/pangu_plasim_S41c_sstanom_{date}_24h_45step_{date}00_ens_{member}_h25.nc
+    members: 11
+    members_use: 11
+    time: 00z
+  ucs2s_multicond_v2c:
+    label: UC-S2S multi-condition, fixed inputs (rollout ckpt 1050, evolving conditioning; members 0-10)
+    format: ucs2s_h25
+    path: ${root}/runs/bing/hc_v2c/multicond/S2S_MULTICOND/S41c_multicond_{date}/predictions/pangu_plasim_S41c_multicond_{date}_24h_45step_{date}00_ens_{member}_h25.nc
+    members: 11
+    members_use: 11
+    time: 00z
+  ucs2s_plain:
+    label: UC-S2S plain, old inputs (affected by the skin-temperature bug; members 0-10)
+    format: ucs2s_h25
+    path: ${root}/runs/bing/hc/plain/S2S/S41u_plain_{date}/predictions/pangu_plasim_S41u_plain_{date}_24h_45step_{date}00_ens_{member}_h25.nc
+    members: 30
+    members_use: 11
+    time: 00z
+  ucs2s_sstanom:
+    label: UC-S2S SST-anomaly, old inputs (affected by the skin-temperature bug; members 0-10)
+    format: ucs2s_h25
+    path: ${root}/runs/bing/hc/sstanom/S2S_SSTANOM/S41u_sstanom_{date}/predictions/pangu_plasim_S41u_sstanom_{date}_24h_45step_{date}00_ens_{member}_h25.nc
+    members: 30
+    members_use: 11
+    time: 00z
+  fuxi:
+    label: FuXi-S2S (members 0-10)
+    format: fuxi_h25
+    path: ${root}/runs/bing/hc/fuxi/{date}/m{member:02d}_h25.nc
+    members: 30
+    members_use: 11
+    time: day
+    missing_fields: [swvl1]
+  ifs_rf:
+    label: IFS reforecasts 2019-24 (model version 2025, 11 members); no SST / MSLP
+    format: ifs_ecds_grib
+    path: ${root}/runs/bing/ifs_rf/data/{date}
+    members: 11
+    members_use: 11
+    time: 00z
+    sampling_override: {t2m: prev}
+    last: '2024-12-31'
+    sources: [ifs, monday]
+    missing_fields: [sst, msl]
