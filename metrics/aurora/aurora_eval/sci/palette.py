@@ -36,6 +36,7 @@ BLACK, GREY_ERA5 = '#000000', '#6B6B6B'
 # role -> (colour, linestyle)
 PALETTES = {
     'current': {'current': (BLACK, '-'), 'old': (BLACK, '--'), 'old_alt': (BLACK, '--'), 'sstanom': (BLACK, '-.'),
+                'sstanom_v2c': (BLACK, '-.'), 'multicond_v2c': (BLACK, ':'), 'old_grey': (GREY_ERA5, '--'),
                 'fuxi': ('#0072B2', '-'), 'ifs': ('#CC79A7', '-'), 'era5': (GREY_ERA5, '-')},
     'legacy_v6': {'current': ('#0072B2', '-'), 'old': ('#56B4E9', '--'), 'old_alt': ('#E69F00', '--'), 'sstanom': ('#D55E00', '-'),
                   'fuxi': ('#000000', '-'), 'ifs': ('#CC79A7', '-'), 'era5': ('#6B6B6B', '-')},
@@ -48,7 +49,7 @@ LEGACY_V6 = PALETTES['legacy_v6']
 LEGACY_V5 = PALETTES['legacy_v5']
 LEGACY_V4 = PALETTES['legacy_v4']
 
-KEY_ROLE = {'ucs2s_v2b': 'current', 'ucs2s_plain': 'old', 'ucs2s_sstanom': 'sstanom', 'fuxi': 'fuxi',
+KEY_ROLE = {'ucs2s_sstanom_v2c': 'sstanom_v2c', 'ucs2s_multicond_v2c': 'multicond_v2c', 'ucs2s_v2b': 'current', 'ucs2s_plain': 'old', 'ucs2s_sstanom': 'sstanom', 'fuxi': 'fuxi',
             'ifs': 'ifs', 'ifs_rf': 'ifs', 'ifs_rt': 'ifs', 'ifs_rt_rf': 'ifs', 'ifs_rtgap': 'ifs', 'era5': 'era5', 'ERA5': 'era5'}
 # the same by display label (labels used in the score tables)
 LABEL_ROLE = {'UC-S2S': 'current', 'UC-S2S v2b': 'current', 'UC-S2S (fixed inputs)': 'current', 'UC-S2S plain': 'old',
