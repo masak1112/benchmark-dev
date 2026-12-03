@@ -26,8 +26,17 @@ MODES = ROOT / 'runs' / 'bing' / 'eval' / 'modes'
 SUBSET = Path(os.environ.get('AURORA_V2C_SUBSET', str(ROOT / 'runs/bing/hc_v2c/starts_subset.csv')))
 
 
+def _find(d, stem):
+    """``bing_modes.py score`` with a non-default system list appends '__<systems>' to the per-start file names of the later systems: take either name."""
+    f = MODES / d / f'{stem}.nc'
+    if f.exists():
+        return f
+    g = sorted((MODES / d).glob(f'{stem}__*.nc'))
+    return g[0] if g else f
+
+
 def _pair(key, label, mjo_dir, tele_dir):
-    return key, (label, MODES / mjo_dir / f'perstart_mjo_full_{key}.nc', MODES / tele_dir / f'perstart_tele_{key}.nc')
+    return key, (label, _find(mjo_dir, f'perstart_mjo_full_{key}'), _find(tele_dir, f'perstart_tele_{key}'))
 
 
 SYSTEMS = dict([
