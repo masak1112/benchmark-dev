@@ -309,3 +309,4 @@ New code written for this task on top of `dev` (merge commit 16d594c of `aurora_
 | `aurora_eval/bing_eval/scorecard.py` | `system_rows` bootstrap block follows `HEADLINE['block']` (was 4; same default) | edited |
 | `aurora_eval/bing_modes.py` | `HC_V2C`, `UC_SUB`, `SAMPLING`, `SYSTEM_LABEL` entries of `ucs2s_sstanom_v2c`, `ucs2s_multicond_v2c` | edited |
 | `scripts/bing_response_test.py` | option `--block` (default 4) | edited |
+| `tests/test_conditioning_v2c.py` | synthetic tests of the conditioning-comparison hooks (config block / subset, per-start file lookup, parametrised period modes) | new |
