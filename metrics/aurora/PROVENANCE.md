@@ -301,3 +301,11 @@ New code written for this task on top of `dev` (merge commit 16d594c of `aurora_
 | `aurora_eval/bing_eval/scorecard.py` | the four `ST.grade(..., means['2019-24'], means['2025-26'])` calls now call `ST.grade_by_halves(..., means, per)` | edited, same results by default |
 | `aurora_eval/sci/palette.py` | role of `ifs_rt_rf` | edited |
 | `figures/bing_v6_R_counts.py` | option `--score-tag` (read score / reduce / drift from another tag) and the "all members" variant limited to 30 members (k axis 0..30; unchanged for 30 and 11 members) | edited |
+| `configs/bing_eval/conditioning_v2c.yaml` | evaluation config of the conditioning comparison (plain vs SST-anomaly vs multi-condition, fixed inputs): subset starts, 11 members, block 2, context systems | new |
+| `scripts/bing_conditioning_scores.py` | driver of the conditioning comparison: setup, pre-registered headline (paired contrasts, subset starts), tables, merge | new |
+| `scripts/bing_conditioning_modes.py` | MJO / RMM and NAO / PNA / AO / SAM scores of the conditioning comparison (subset starts, members 0-10, block 2; periods all, 2019-24, 2025-26) | new |
+| `scripts/bing_period_modes.py` | `mjo_rows` / `tele_rows` take optional `systems`, `subset`, `nmem`, `block`, `period` | edited, defaults unchanged |
+| `aurora_eval/bing_eval/pipeline.py` | `load_config`: optional `bootstrap_block`; `system_starts` honours optional `starts_subset` | edited, default off |
+| `aurora_eval/bing_eval/scorecard.py` | `system_rows` bootstrap block follows `HEADLINE['block']` (was 4; same default) | edited |
+| `aurora_eval/bing_modes.py` | `HC_V2C`, `UC_SUB`, `SAMPLING`, `SYSTEM_LABEL` entries of `ucs2s_sstanom_v2c`, `ucs2s_multicond_v2c` | edited |
+| `scripts/bing_response_test.py` | option `--block` (default 4) | edited |

@@ -69,16 +69,20 @@ def write_csv(rows, path):
             w.writerow({k: (f'{v:.6g}' if isinstance(v, float) else v) for k, v in r.items()})
 
 
-def mjo_rows(first, last, draws):
+def mjo_rows(first, last, draws, systems=None, subset=None, nmem=None, block=4, period='2025-26'):
+    """systems: dict like SYSTEMS (default SYSTEMS); subset: set of start dates kept; nmem: first nmem members; block: bootstrap block; period: label kept
+    ('all' = every selected start)."""
     import netCDF4 as nc
     out_lead, out_sd = [], []
-    for key, (label, fmjo, _) in SYSTEMS.items():
+    for key, (label, fmjo, _) in (systems or SYSTEMS).items():
         ds = nc.Dataset(fmjo)
         ds.set_auto_mask(False)
         st = read_starts(ds)
-        sel = np.array([first <= d <= last for d in st])
+        sel = np.array([first <= d <= last and (subset is None or d in subset) for d in st])
         stp = [d for d, s in zip(st, sel) if s]
         F = np.asarray(ds['rmm_members_raw'][:], np.float64)[sel]
+        if nmem:
+            F = F[:, :nmem]
         O = np.asarray(ds['rmm_obs'][:], np.float64)[sel]
         init = np.asarray(ds['rmm_init_obs'][:], np.float64)[sel]
         ext = key == 'ifs_rt_rf'
@@ -95,7 +99,7 @@ def mjo_rows(first, last, draws):
         elif key == 'ifs_rt':
             rows = [r for r in rows if r['correction'] == 'raw']
         for r in rows:
-            if r['period'] != '2025-26':
+            if r['period'] != period:
                 continue
             r.update(system_key=key, index='full')
             (out_sd if r['lead'] == 'w34' else out_lead).append(r)
@@ -109,7 +113,7 @@ def mjo_rows(first, last, draws):
             ix0 = np.flatnonzero(gm)
             if ix0.size < 8:
                 continue
-            idx = ST.mbb_indices(ix0.size, 4, draws, seed=1)
+            idx = ST.mbb_indices(ix0.size, block, draws, seed=1)
             sds = []
             for b in idx:
                 sel_b = ix0[b]
@@ -117,25 +121,27 @@ def mjo_rows(first, last, draws):
                 sds.append(BM.skill_day(np.nanmean(np.array(cors), 0), list(range(1, BM.NLEAD))))
             full = [[BM.bivar(e[ix0, k], O[ix0, k])[0] for k in range(1, BM.NLEAD)] for e in em]
             lo, hi = np.nanquantile(sds, [0.025, 0.975])
-            out_sd.append(dict(system=label, system_key=key, group=g, correction='dc', members=11, period='2025-26', n=int(ix0.size), lead_basis='skill day from the 11-member ensemble-mean COR averaged over 10 draws',
+            out_sd.append(dict(system=label, system_key=key, group=g, correction='dc', members=11, period=period, n=int(ix0.size), lead_basis='skill day from the 11-member ensemble-mean COR averaged over 10 draws',
                                skill_day=BM.skill_day(np.nanmean(np.array(full), 0), list(range(1, BM.NLEAD))), ci_lo=float(lo), ci_hi=float(hi),
-                               note=f'moving-block bootstrap over starts (block 4, {draws} draws, seed 1), first 3 of 10 draws of the 11-member means per resample'))
+                               note=f'moving-block bootstrap over starts (block {block}, {draws} draws, seed 1), first 3 of 10 draws of the 11-member means per resample'))
         print('mjo', key, len(stp), 'starts', flush=True)
     return out_lead, out_sd
 
 
-def tele_rows(first, last, draws):
+def tele_rows(first, last, draws, systems=None, subset=None, nmem=None, block=4, period='2025-26'):
     import netCDF4 as nc
     rows = []
     W = BM.WK
-    for key, (label, _, ftele) in SYSTEMS.items():
+    for key, (label, _, ftele) in (systems or SYSTEMS).items():
         ds = nc.Dataset(ftele)
         ds.set_auto_mask(False)
         st = read_starts(ds)
-        sel = np.array([first <= d <= last for d in st])
+        sel = np.array([first <= d <= last and (subset is None or d in subset) for d in st])
         stp = [d for d, s in zip(st, sel) if s]
         obs = np.asarray(ds['obs'][:], np.float64)[:, sel]                        # [index, S, W]
         mem = np.asarray(ds['members_raw'][:], np.float64)[:, sel]               # [index, S, M, W]
+        if nmem:
+            mem = mem[:, :, :nmem]
         crc = np.asarray(ds['crps_clim'][:], np.float64)[:, sel]
         M = mem.shape[2]
         names = [str(x) for x in ds['index'][:]] if ds['index'].dtype != 'O' else list(ds['index'][:])
@@ -162,9 +168,9 @@ def tele_rows(first, last, draws):
                         if ok.sum() < 5:
                             continue
                         ii = np.flatnonzero(ok)
-                        bs = [BM.pearson(em30[ii[b], j], obs[ik][ii[b], j]) for b in ST.mbb_indices(ii.size, 4, draws, seed=1)] if ii.size >= 8 else [np.nan]
+                        bs = [BM.pearson(em30[ii[b], j], obs[ik][ii[b], j]) for b in ST.mbb_indices(ii.size, block, draws, seed=1)] if ii.size >= 8 else [np.nan]
                         lo, hi = np.nanquantile(bs, [0.025, 0.975]) if np.isfinite(bs).any() else (np.nan, np.nan)
-                        rows.append(dict(system=label, system_key=key, index=k, correction=corr, period='2025-26', group=g, window=w, n=int(ok.sum()),
+                        rows.append(dict(system=label, system_key=key, index=k, correction=corr, period=period, group=g, window=w, n=int(ok.sum()),
                                          members=M, cor30=BM.pearson(em30[ok, j], obs[ik][ok, j]), cor30_ci_lo=float(lo), cor30_ci_hi=float(hi),
                                          cor11=float(np.nanmean([BM.pearson(e[ok, j], obs[ik][ok, j]) for e in em11])),
                                          rmse30=float(np.sqrt(np.nanmean((em30[ok, j] - obs[ik][ok, j]) ** 2))),
